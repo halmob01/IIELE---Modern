@@ -16,6 +16,7 @@ const ERRORS={
  'invalid-alias':'Codice studente non valido: da 1 a 24 caratteri.',
  'invalid-players':'Elenco studenti non valido: da 1 a 60 codici.',
  'class-full':'La classe ha già 60 studenti.',
+ 'too-many-sessions':'Hai già 100 classi: elimina quelle vecchie prima di crearne una nuova.',
  'invalid-operation':'Il database non è aggiornato: va applicata la migrazione supabase/modernita-classroom-roster.sql.',
  'Invalid login credentials':'Email o password non corrette.',
  'Email not confirmed':'Email non ancora confermata: apri il messaggio ricevuto e poi accedi.'

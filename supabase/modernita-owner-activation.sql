@@ -1,0 +1,18 @@
+-- Modernità: abilitazione del proprietario come docente (da applicare dopo modernita-classroom.sql).
+-- Questo file NON contiene indirizzi personali: l'istruzione è commentata e va completata dal titolare in fase di deploy.
+--
+-- 1. Il titolare crea il proprio account dalla pagina "Area docenti" (Prima registrazione) e conferma l'email.
+-- 2. In Supabase, "SQL Editor": togliere i due trattini davanti a ciascuna riga qui sotto, sostituire <EMAIL-DEL-TITOLARE>
+--    con l'indirizzo con cui si è registrato, ed eseguire. L'indirizzo non va mai salvato nel repository.
+--    L'abilitazione richiede un indirizzo verificato (email_confirmed_at valorizzato).
+--
+-- insert into public.classroom_teachers(user_id)
+--  select id from auth.users where lower(email)=lower('<EMAIL-DEL-TITOLARE>') and email_confirmed_at is not null
+--  on conflict do nothing;
+--
+-- Altri docenti si abilitano allo stesso modo, uno alla volta, dopo che hanno confermato l'email.
+-- Per toglierne uno: delete from public.classroom_teachers where user_id=(select id from auth.users where lower(email)=lower('<EMAIL>'));
+--
+-- Verifica (non modifica nulla): elenco dei docenti abilitati.
+-- select t.user_id, t.created_at from public.classroom_teachers t order by t.created_at;
+select 1 as modernita_owner_activation_non_applicata where false;

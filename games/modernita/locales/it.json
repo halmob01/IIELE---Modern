@@ -448,5 +448,6 @@
   "join.error.invalid-request": "Link della classe non valido: controlla di averlo copiato per intero.",
   "join.error.not-configured": "Il database delle classi non è configurato in questa copia del gioco: non è possibile entrare in una classe.",
   "join.error.generic": "Collegamento non riuscito. Controlla la rete e riprova.",
-  "class.syncWarning": "Il tuo progresso non è arrivato alla classe: si riproverà dopo il prossimo turno."
+  "class.syncWarning": "Il tuo progresso non è arrivato alla classe: si riproverà dopo il prossimo turno.",
+  "join.error.alias-taken": "Questo codice è già usato in questa classe da un altro dispositivo: scegline un altro o chiedi il QR personale all’insegnante."
 }

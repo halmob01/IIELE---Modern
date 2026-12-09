@@ -306,6 +306,8 @@ function joinPage(){
    identity=await join(field.value.trim());
    if(!s.index)s=start(identity.seed);
    if(s.index>identity.revision)await sync(identity,s.index,!current(s),{consent:Math.round(s.economy.consent),tension:Math.round(s.economy.tension)});
+   // La chiave personale del QR non resta nell'indirizzo (cronologia, registri del sito): da ora l'identita' e' nella memoria del dispositivo.
+   try{history.replaceState(null,'','?classe='+encodeURIComponent(classCode));}catch{/* indirizzo non modificabile */}
    screen='home';pendingFocus=true;render();
   }catch(err){status.textContent=t(joinErrorKey(err.message));go.disabled=false;}
  };
