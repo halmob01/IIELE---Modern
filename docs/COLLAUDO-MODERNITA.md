@@ -1,6 +1,6 @@
 # Collaudo Modernità, parte F (regole e turno)
 
-Stato: verificato dalla suite automatica (`npm test`, 100 test) e dal test browser (`npm run test:browser`, Chromium). Nessuna prova umana, nessuna dichiarazione di giocabilità o approvazione. Base: branch `claude/nifty-gates-oheyb9`; fonti di riferimento in sola lettura: `guerra-3info` @ 079ba8f (commit dd662d8, 57004a2, 3b7d6f5, `docs/COLLAUDO.md`, `docs/MICRONARRATIVA.md`).
+Stato: verificato dalla suite automatica (`npm test`) e dal test browser (`npm run test:browser`, Chromium). Nessuna prova umana, nessuna dichiarazione di giocabilità o approvazione. Base: branch `claude/nifty-gates-oheyb9`; fonti di riferimento in sola lettura: `guerra-3info` @ 079ba8f (commit dd662d8, 57004a2, 3b7d6f5, `docs/COLLAUDO.md`, `docs/MICRONARRATIVA.md`).
 
 ## Che cosa è stato analizzato
 
@@ -62,3 +62,48 @@ Verificato dalla suite automatica e dal test browser (Chromium); nessuna revisio
 - Non verificato: WebKit e dispositivi reali, prestazioni su telefoni lenti, screen reader (l'`aria-label` e la didascalia sono controllati solo come DOM), giudizio storico e grafico di un docente, arabo letto da una persona.
 - Limiti: simboli riusati anacronistici o russi (`ambiente-panetteria`, `luogo-tenuta`, `corte-residenza-legno`, cartello in cirillico di `oggetto-cassa`), una "folla" di quattro figure che si sovrappongono e ne mostra due, foschia a bande rettangolari, rovina ottenuta con scheletro di legno più foschia.
 - Richieste al motore: nessuna modifica; `scenes.js` legge solo `stocks.food`, `stocks.goods`, `pressure`, `tension`, `consent`, `projects` e il turno corrente. Un campo "stagione" o "ultimo evento" nello stato permetterebbe scene più mirate.
+
+## Parte H (area docenti, classi e backend copiati dal gemello)
+
+Esito dichiarabile: **verificato dalla suite automatica, dal test SQL locale e dal test browser con backend simulato**. Nessuna migrazione è stata applicata a un database reale, nessuna richiesta è stata fatta a Supabase, nessun account reale è stato usato, nessuna persona ha provato l'area docenti. Il backend non è approvato: vale `docs/AUDIT-BACKEND-MODERNITA.md` (checklist).
+
+Sorgente: `guerra-3info` in sola lettura. La copia locale era già a 5bff7c9 (due commit dopo 079ba8f: classe che non resta in memoria, link personale accanto al QR); i file portati sono quelli di quella versione.
+
+### Che cosa è stato portato e adattato
+
+- **H1** `config.js` (valori vuoti), `classroom.js` (RPC `modernita_student` e `modernita_teacher`, `p_game:'modernita'`, memoria `modernita:identity:<codice>`, `sync` con turno, stato, consenso e tensione, modalità locale senza richieste), link «Area docenti» in testata e riquadro nella home (nascosti con `?classe=`), schermata «Entra nella classe» con codice, chiave del QR (`&codice=`, `&chiave=`), errori leggibili (classe piena, chiusa, scaduta, ingressi sospesi, codice già usato, link non valido, database non configurato), salvataggio con il codice classe (`modernita.v1:classe:<codice>`), sincronizzazione dopo ogni turno con avviso non bloccante, seme della classe, nessun «Ricomincia» in classe. IT e AR con parità.
+- **H2** `teacher.js`, `docente.html` (italiano), `qrcode.js` (identico al gemello, byte per byte; intestazione MIT di Kazuhiko Arase intatta, verificata da un test), CSS (accesso, classi, studenti, schede QR, `@media print`), pagina «Database non configurato» con `config.js` vuoto. CSV con codice, turno, stato, consenso, tensione e link.
+- **H3** `supabase/modernita-*.sql`, `tests/sql/modernita-roster.sql` e `modernita-shared-teachers.sql`, `scripts/test-sql-modernita.sh`, `docs/BACKEND-MODERNITA.md`, `docs/AUDIT-BACKEND-MODERNITA.md`.
+- **H4** test browser, documenti, confronto del layout.
+
+### Differenze di meccanica e di flusso trovate nel gemello (HEAD 5bff7c9)
+
+Controllati: ripresa dopo ricarica, replay del log dei comandi, limite di 20 comandi nel salvataggio, comportamento a collasso, esito del capitolo, tutorial saltabile. Modernità li aveva già tutti (`restore` di `model.js` con lo stesso limite; `advance` e `current` con `collapsed` identici; esito del capitolo nel resoconto; tutorial saltabile). Differenze portate: la chiave di salvataggio per classe, il ritorno senza «Ricomincia» in classe, la risincronizzazione quando la partita locale è più avanti del server. Nessuna differenza richiede modifiche a `economy.js` o `campaign.js`.
+
+Nel gemello il progresso inviato ha `score` sempre 0 e il CSV non mostra gli indicatori: in Modernità il server riceve consenso e tensione (interi 0-100) per la tabella e il CSV del docente.
+
+### Test eseguiti
+
+- `npm test` (Node 22): suite completa verde, con i nuovi `tests/modernita-classroom.test.js` (modalità locale senza nessuna chiamata a `fetch`; configurazione fittizia: percorsi `/rest/v1/rpc/modernita_student|teacher`, intestazioni, corpo, chiave del QR, errori; semi da 0 a 4294967295; licenza e funzionamento di `qrcode.js`; CSV), `tests/modernita-backend.test.js` (prefisso `modernita_`, privilegi, nessun indirizzo personale, accordo fra client e SQL) e `tests/modernita-secrets.test.js` (scansione di tutti i file tranne `.git` e `node_modules`: nessun identificativo di progetto o prefisso di chiave pubblicabile di Guerra, nessuna chiave privata, JWT, token o URL con password; `config.js` vuoto). Il test «nessuna chiave inutilizzata» è rispettato (le chiavi di ingresso in classe sono elencate in `textKeys`).
+- `bash scripts/test-sql-modernita.sh` (PostgreSQL 16 locale con stub): creazione, codice duplicato, limiti, studenti con chiave uuid v4, duplicati, tutto o niente, classe piena, proroga, isolamento fra docenti, utente non abilitato, anonimo senza accesso, iscrizioni sospese, codice errato, progresso e limiti, fine partita, classe chiusa e scaduta, eliminazione a cascata, limite di classi, pulizia, privilegi di `anon` e `authenticated`, idempotenza delle migrazioni, tabella dei docenti condivisa e non toccata.
+- `npm run test:browser` (Chromium): in modalità locale link e riquadro docenti (IT/AR, contrasto, bersagli, nessun overflow a 360 px), pagina docenti senza database, nessuna richiesta con `?classe=`; con backend simulato accesso docente, classe con 12 codici, schede QR, link personale e «copia tutti», stampa, aggiunta, progresso con turno, consenso e tensione nella tabella, classe che resta dopo la ricarica, avviso di database da aggiornare, uscita; studente con QR (codice precompilato e non modificabile, chiave tolta dall'indirizzo, aggiornamento dopo il turno, errore di rete non bloccante, ricarica e ripresa, nessun «Ricomincia»); errori di ingresso in italiano e in arabo; tutte le chiamate solo verso l'indirizzo fittizio e a percorsi `modernita_*`.
+
+### Che cosa non è stato eseguito
+
+Database Supabase reale e account reali; WebKit e dispositivi; scansione dei QR con una fotocamera (i QR sono generati, non letti); stampa su carta; screen reader; prova con docenti e studenti; revisione dell'arabo dei nuovi testi (bozza); revisione legale dell'informativa.
+
+### Font
+
+I font del gemello (Barlow Condensed, Literata, IBM Plex Sans Arabic) **non sono stati copiati**. Il loro `README.md` dichiara la licenza SIL OFL 1.1 ma ammette che i testi di licenza non sono stati scaricati con i font: la condizione del progetto (licenza documentata e portata con i file) non è soddisfatta, e l'OFL richiede che il testo accompagni i file. Modernità resta con i caratteri di sistema (nessuna richiesta esterna). Se in futuro si vorranno i font: scaricare da fonte ufficiale i file con il testo OFL e il copyright di ogni famiglia, metterli in `games/modernita/fonts/` con un `README.md`, e rieseguire i test di contrasto e di overflow.
+
+### Layout
+
+Confrontato `style.css` del gemello con quello di Modernità: portati l'intestazione con link docenti, il riquadro docenti, l'ingresso in classe, la pagina docenti, le schede QR e `@media print`; mantenuti i colori, il focus e le correzioni AA di Modernità. I bersagli dei pulsanti e dei link della pagina docenti sono a 44 px (nel gemello 36 px).
+
+### Richieste al motore (non applicate)
+
+Nessuna nuova. Per il docente servirebbe che `advance` restituisse un riepilogo del turno (già richiesto) e un'uscita pura `snapshot` con consenso e tensione per l'invio; oggi si leggono da `s.economy`.
+
+### Limiti noti
+
+Il progresso inviato è dichiarato dal dispositivo dello studente (vedi audit). Il link personale è una credenziale. Le classi scadute non si cancellano da sole: la pulizia va pianificata dal titolare. Non è stato aggiunto nessun flusso di lavoro CI: nel gemello eseguono `npm test` e il test browser con WebKit, ma qui `playwright` non è tra le dipendenze del `package.json`.

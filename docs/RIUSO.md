@@ -53,3 +53,18 @@ Punto aperto sulla licenza: il catalogo dichiara **«Autore e licenza di ridistr
 - `sito-feudo` (halmob01): non importato; letto solo come ispirazione per le proporzioni delle case e della chiesa. Nessun disegno o file copiato.
 - Le voci riusate (campagna, mir, corte, luogo, ambiente) vengono dal catalogo importato in G1 e sono russe o d'epoca diversa: si usano come archetipi con i limiti dichiarati nella tabella delle scelte.
 - Punto aperto, immutato: **Autore e licenza di ridistribuzione da confermare prima della pubblicazione**. Le quattro voci nuove sono bozze, da rivedere da un docente.
+
+## Parte H: area docenti, classi e backend (da guerra-3info)
+
+Sorgente: `halmob01/guerra-3info`, copia locale in sola lettura già a 5bff7c9 (il progetto indicava 079ba8f; i due commit successivi riguardano solo l'area docenti e sono inclusi). Il repository originale non è stato modificato. Questo capitolo sostituisce, per area docenti e backend, i divieti dei paragrafi precedenti, salvo le regole di sicurezza di `docs/PROGETTO-V3-COPIA-DA-GUERRA-TOTALE.md` §1.
+
+| Dal gemello | In Modernità | Come |
+|---|---|---|
+| `games/guerra-totale/qrcode.js` | `games/modernita/qrcode.js` | copia identica, licenza MIT di Kazuhiko Arase intatta |
+| `classroom.js`, `teacher.js`, `docente.html` | stessi nomi in `games/modernita/` | riscritti: RPC `modernita_*`, gioco `modernita`, indirizzo e chiave da `config.js` (vuoto), modalità locale, chiave di salvataggio per classe, area docenti in italiano, CSV con consenso e tensione |
+| `supabase/guerra-classroom*.sql`, `guerra-owner-activation.sql` | `supabase/modernita-*.sql` | prefisso `modernita_`, idempotenti, limiti, tabella dei docenti condivisibile e non toccata, attivazione del proprietario commentata (nessun indirizzo), pulizia dei dati scaduti |
+| `tests/sql/guerra-roster.sql`, `scripts/test-sql-guerra.sh` | `tests/sql/modernita-*.sql`, `scripts/test-sql-modernita.sh` | stessi scenari più limiti, privilegi, idempotenza, tabella condivisa; salta con avviso senza PostgreSQL 16 |
+| parti docente di `tests/guerra-browser.mjs` | `tests/browser/modernita-browser.mjs` | backend simulato con indirizzo fittizio, nessuna rete |
+| `style.css` (parti docenti, schede, stampa) | `games/modernita/style.css` | con i colori e il focus di Modernità |
+
+**Non copiato:** l'indirizzo del progetto Supabase di Guerra e la sua chiave pubblicabile (presenti nel `classroom.js` del gemello), qualunque dato di classe, codice, QR o nome; `config.json`, `play.html`, `PLAYTEST.md`; i flussi di lavoro `.github/workflows` (non servono qui e non sono stati aggiunti); i font (`fonts/`: la licenza OFL è dichiarata nel loro README ma il testo di licenza non è presente, quindi restano i caratteri di sistema; vedi `docs/COLLAUDO-MODERNITA.md`). Un test (`tests/modernita-secrets.test.js`) vieta in tutto il repository l'identificativo del progetto di Guerra, il prefisso delle chiavi pubblicabili e forme tipiche di segreti.

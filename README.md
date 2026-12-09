@@ -15,4 +15,6 @@ PR1: importazione del gameplay e avvio del dominio storico. Il codice in games/g
 - `npm run simulate -- 100`: simulazione dei bot sul motore Modernità.
 - `npm run simulate:reference`: simulazione del gioco sorgente.
 
-Nessun servizio esterno attivato. Nessuna credenziale o dato studenti importato.
+- [Backend delle classi (parte H)](docs/BACKEND-MODERNITA.md) e [checklist di audit](docs/AUDIT-BACKEND-MODERNITA.md): area docenti, classi e studenti con QR copiati e adattati dal gemello (`games/modernita/{config,classroom,teacher}.js`, `docente.html`, `supabase/modernita-*.sql`). Verificati dalla suite automatica, dal test SQL locale (`bash scripts/test-sql-modernita.sh`, PostgreSQL 16) e dal test browser con backend simulato; **non applicati a nessun database reale e non approvati**. Con `games/modernita/config.js` vuoto (consegna) il gioco resta in modalità locale, senza richieste di rete.
+
+Nessun servizio esterno attivato. Nessuna credenziale o dato studenti importato; l'indirizzo e la chiave di un progetto Supabase vanno inseriti dal titolare in `config.js`.

@@ -64,6 +64,8 @@ async function sceneOk(page,sel,label){
  assert.equal(await f.locator('svg').count()>0,true);
  return {ms,label:svgLabel};
 }
+// Attende che il backend simulato abbia ricevuto una chiamata (la sincronizzazione parte senza aspettare la risposta).
+const expectCall=async(state,pred,ms)=>{const t0=Date.now();while(!state.calls.some(pred)){if(Date.now()-t0>ms)throw Error('chiamata attesa non arrivata');await new Promise(r=>setTimeout(r,50));}};
 const next=page=>page.locator('.narrative-page .primary').click();
 // Avanza home, prologo e capitolo fino al primo turno.
 const toGame=async page=>{for(let i=0;i<12&&await page.locator('.narrative-page').count();i++)await next(page);};
@@ -463,6 +465,253 @@ try{
      await page.locator('.narrative-page .primary').click();
      await sceneOk(page,'.narrative-page .scene','caricamento lento');
      await context.close();
+    }
+   }
+   // ---- Parte H: area docenti e classi. Backend SIMULATO: nessuna richiesta raggiunge un database vero. ----
+   // Modalita' locale (config.js vuoto): link docenti, nessuna richiesta di rete, ingresso in classe che spiega il problema.
+   {
+    const context=await browser.newContext({viewport:{width:360,height:800}});
+    const page=await context.newPage();const log=watch(page);const requests=[];
+    page.on('request',r=>requests.push(r.url()));
+    await page.goto(URL);
+    assert.ok(await page.locator('#teacher').isVisible(),'link Area docenti nella testata');
+    assert.equal(await page.locator('.teacher-box a[href="docente.html"]').count(),1,'riquadro docenti nella home');
+    assert.ok(await overflow(page)<=2,'overflow home con link docenti');
+    assert.deepEqual(await contrastFailures(page),[],'home con riquadro docenti: contrasto');assert.deepEqual(await smallTargets(page),[],'home con riquadro docenti: bersagli');
+    await page.locator('#ar').click();
+    assert.ok(await overflow(page)<=2,'overflow home in arabo con link docenti');
+    assert.match(await page.locator('#teacher').innerText(),/[؀-ۿ]/,'link docenti tradotto');
+    assert.match(await page.locator('.teacher-box').innerText(),/[؀-ۿ]/);
+    assert.deepEqual(await contrastFailures(page),[],'home AR con riquadro docenti: contrasto');
+    await page.locator('#it').click();
+    // Area docenti senza configurazione: spiega, non chiede accesso, non fa richieste.
+    await page.locator('#teacher').click();
+    await page.locator('#no-db').waitFor();
+    assert.ok(await page.locator('#login').isHidden(),'modulo di accesso visibile senza database');
+    assert.match(await page.locator('#no-db').innerText(),/Database non configurato/);
+    assert.ok(await overflow(page)<=2,'overflow area docenti');
+    assert.deepEqual(await contrastFailures(page),[],'area docenti senza database: contrasto');assert.deepEqual(await smallTargets(page),[],'area docenti senza database: bersagli');
+    assert.equal(await h1Count(page),1);
+    await page.locator('#back').click();await page.locator('#teacher').waitFor();
+    // Con ?classe= il link sparisce e l'ingresso spiega che il database non e' configurato, senza nessuna richiesta.
+    await page.goto(URL+'?classe=0123456789ABCDEF');
+    await page.locator('.join-form input').waitFor();
+    assert.ok(await page.locator('#teacher').isHidden(),'link docenti visibile agli studenti');
+    assert.equal(await page.locator('.teacher-box').count(),0);
+    assert.match(await page.locator('.join-page [role=status]').innerText(),/non è configurato/);
+    assert.ok(await page.locator('.join-form .primary').isDisabled());
+    assert.equal(await h1Count(page),1);assert.ok(await overflow(page)<=2);
+    assert.deepEqual(await contrastFailures(page),[],'ingresso in classe: contrasto');assert.deepEqual(await smallTargets(page),[],'ingresso in classe: bersagli');
+    assert.deepEqual(requests.filter(u=>!u.startsWith('http://127.0.0.1')||/\/rest\/v1\/|\/auth\/v1\//.test(u)),[],'richieste di rete in modalita locale');
+    assert.deepEqual(log.errors,[]);assert.deepEqual(log.external,[]);
+    await context.close();
+   }
+   // Backend simulato: stesso formato di supabase/modernita-classroom*.sql. Configurazione fittizia iniettata al volo (config.js non cambia).
+   {
+    const FAKE='https://progetto-di-prova.invalid';
+    const future=new Date(Date.now()+864e5).toISOString();
+    const uuid=i=>'00000000-0000-4000-8000-'+String(i).padStart(12,'0');
+    const CODE='0123456789ABCDEF';
+    const state={sessions:[],players:{},calls:[],oldDatabase:false,joinError:null,failUpdates:0,seed:7,unexpected:[]};
+    const allPlayers=()=>Object.values(state.players).flat();
+    const backend=async ctx=>{
+     await ctx.route('**/games/modernita/config.js',r=>r.fulfill({contentType:'text/javascript',body:`export const config={supabaseUrl:'${FAKE}',supabaseKey:'chiave-di-prova-non-reale'};`}));
+     await ctx.route(u=>u.hostname==='progetto-di-prova.invalid',async r=>{
+      const req=r.request(),path=new globalThis.URL(req.url()).pathname,cors={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'POST,OPTIONS'};
+      if(req.method()==='OPTIONS')return r.fulfill({status:204,headers:cors});
+      const body=req.postDataJSON()??{},ok=json=>r.fulfill({headers:cors,json});
+      state.calls.push({path,apikey:req.headers().apikey,auth:req.headers().authorization,body});
+      if(path==='/auth/v1/token')return ok({access_token:'tok',refresh_token:'ref'});
+      if(path==='/rest/v1/rpc/modernita_teacher'){
+       const {p_op,p_data}=body;
+       if(p_op==='list')return ok({ok:true,sessions:state.sessions});
+       if(p_op==='add-players'&&state.oldDatabase)return ok({ok:false,error:'invalid-operation'});
+       if(p_op==='create'){const id='s'+(state.sessions.length+1);state.sessions.unshift({id,label:p_data.label,code:p_data.code,expires:future,closed:null,enrollmentOpen:true});state.players[id]=[];return ok({ok:true,id});}
+       if(p_op==='add-players'){const list=state.players[p_data.id];let added=0;for(const alias of p_data.aliases)if(!list.some(x=>x.alias===alias)){list.push({player:'p'+list.length,alias,revision:0,cycle:0,consent:null,tension:null,status:'joined',ticket:uuid(list.length+1)});added++;}return ok({ok:true,added,rows:list});}
+       if(p_op==='board')return ok({ok:true,rows:state.players[p_data.id]??[]});
+       return ok({ok:true});
+      }
+      if(path==='/rest/v1/rpc/modernita_student'){
+       const {p_op,p_data}=body;
+       if(p_op==='join'){
+        if(state.joinError)return ok({ok:false,error:state.joinError});
+        const me=allPlayers().find(x=>x.ticket===p_data.secret);if(me)me.joined=true;
+        return ok({ok:true,player:'p0',session:'s1',seed:state.seed,revision:me?.revision??0});
+       }
+       if(p_op==='update'){
+        if(state.failUpdates>0){state.failUpdates--;return r.fulfill({status:500,headers:cors,json:{message:'errore di prova'}});}
+        const me=allPlayers().find(x=>x.ticket===p_data.secret);
+        if(me)Object.assign(me,{revision:p_data.revision,cycle:p_data.cycle,consent:p_data.consent??me.consent,tension:p_data.tension??me.tension,status:p_data.status});
+        return ok({ok:true});
+       }
+      }
+      state.unexpected.push(path);return r.fulfill({status:404,headers:cors,json:{message:'non previsto'}});
+     });
+    };
+    const netWatch=page=>{const log=watch(page);page.removeAllListeners('request');page.on('request',r=>{const u=new globalThis.URL(r.url());if(!['127.0.0.1','localhost',FAKE.slice(8)].includes(u.hostname)&&!['data:','blob:'].includes(u.protocol))log.external.push(r.url());});return log;};
+    // Docente: accesso, classe con 12 studenti, schede, link, aggiunta, ricarica, database vecchio.
+    {
+     const ctx=await browser.newContext({viewport:{width:360,height:800}});const d=await ctx.newPage();const log=netWatch(d);
+     await backend(ctx);
+     await d.goto(URL+'docente.html');
+     assert.ok(await d.locator('#login input[name=email]').isVisible());assert.equal(await d.locator('#no-db').count()>0&&await d.locator('#no-db').isVisible(),false,'avviso di database non configurato con configurazione presente');
+     assert.ok(await overflow(d)<=2,'overflow area docenti (accesso)');
+     await d.fill('#login input[name=email]','docente@example.invalid');await d.fill('#login input[name=password]','password-di-prova');
+     await d.locator('#login .primary').click();
+     await d.locator('#create').waitFor();
+     assert.ok(await d.locator('#login').isHidden(),'modulo di accesso ancora visibile');
+     assert.equal(state.calls.some(c=>/activate/.test(c.path)),false,'nessuna funzione di attivazione chiamata dal client');
+     await d.fill('#create input[name=label]','2E');await d.fill('#create input[name=count]','12');
+     await d.locator('#generate').click();
+     assert.match(await d.locator('#create textarea').inputValue(),/^2E-01\n/);
+     assert.equal((await d.locator('#create textarea').inputValue()).split('\n').length,12,'dodici codici generati');
+     await d.locator('#create .primary').click();
+     const first=d.locator('.session').first();
+     await first.locator('.students tbody tr').nth(11).waitFor();
+     assert.equal(await first.locator('.students tbody tr').count(),12,'studenti non salvati');
+     assert.deepEqual(await first.locator('.students thead th').allInnerTexts(),['Codice','Turno','Consenso','Tensione','Stato','Azioni']);
+     assert.match(await first.locator('.session-state').first().innerText(),/Attiva/);
+     await first.locator('.actions button',{hasText:'Schede con QR'}).click();
+     assert.equal(await first.locator('.cards .card').count(),12,'schede QR non create');
+     assert.equal(await first.locator('.cards .card svg[role=img]').count(),12,'un QR per scheda');
+     assert.match(await first.locator('.cards .card-link').first().innerText(),/classe=.*codice=2E-01.*chiave=/);
+     assert.ok(await overflow(d)<=2,'overflow con le schede a 360 px');
+     assert.deepEqual(await contrastFailures(d),[],'area docenti con classe: contrasto');
+     assert.deepEqual(await smallTargets(d),[],'area docenti con classe: bersagli');
+     assert.equal(await h1Count(d),1);
+     await ctx.grantPermissions(['clipboard-read','clipboard-write'],{origin:new globalThis.URL(URL).origin});
+     await first.locator('.students tbody tr').first().locator('button',{hasText:'Link'}).click();
+     assert.match(await d.evaluate(()=>navigator.clipboard.readText()),/codice=2E-01&chiave=/,'link personale non copiato');
+     await first.locator('.actions button',{hasText:'Copia tutti i link'}).click();
+     assert.equal((await d.evaluate(()=>navigator.clipboard.readText())).split('\n').length,12,'elenco dei link incompleto');
+     // Stampa: in stampa restano solo le schede.
+     await first.locator('.actions button',{hasText:'Stampa schede'}).evaluate(()=>{});
+     await d.evaluate(()=>{document.body.classList.add('printing');document.querySelector('.session').classList.add('print-target');});
+     await d.emulateMedia({media:'print'});
+     assert.equal(await d.evaluate(()=>getComputedStyle(document.querySelector('header')).display),'none','intestazione in stampa');
+     assert.equal(await d.evaluate(()=>getComputedStyle(document.querySelector('.cards')).display),'grid','schede in stampa');
+     assert.equal(await d.evaluate(()=>getComputedStyle(document.querySelector('.students')).display),'none','tabella in stampa');
+     await d.emulateMedia({media:'screen'});await d.evaluate(()=>document.body.classList.remove('printing'));
+     // Aggiunta successiva dalla scheda della classe.
+     if(!(await first.locator('details.roster').first().evaluate(n=>n.open)))await first.locator('.roster summary',{hasText:'Aggiungi studenti'}).click();
+     await first.locator('.roster textarea').fill('2E-13');
+     await first.locator('.roster button',{hasText:'Salva studenti'}).click();
+     await first.locator('.students tbody tr').nth(12).waitFor();
+     // Un progresso arrivato dallo studente compare nella tabella con turno, consenso e tensione.
+     Object.assign(state.players[state.sessions[0].id][0],{revision:3,cycle:3,consent:62,tension:14,status:'playing'});
+     await first.locator('.students .actions button',{hasText:'Aggiorna'}).click();
+     const row=first.locator('.students tbody tr').first();
+     await d.waitForFunction(()=>document.querySelector('.students tbody tr td')?.textContent.startsWith('3/20'));
+     assert.deepEqual(await row.locator('td').allInnerTexts().then(a=>a.slice(0,4)),['3/20','62','14','in gioco'],'turno, consenso e tensione nella riga');
+     assert.ok(await overflow(d)<=2,'overflow pannello docente');
+     // Ricaricando la pagina l'accesso resta e la classe con gli studenti e' ancora li'.
+     await d.reload();
+     await d.locator('.session .students tbody tr').nth(12).waitFor();
+     assert.ok(await d.locator('#login').isHidden(),'accesso non ricordato');
+     // Database senza la migrazione roster: avviso e elenco conservato nel modulo.
+     state.oldDatabase=true;
+     await d.fill('#create input[name=label]','3A');await d.fill('#create textarea','3A-01\n3A-02');
+     await d.locator('#create .primary').click();
+     await d.locator('#status[data-kind=error]').waitFor();
+     assert.match(await d.locator('#status').innerText(),/NON sono stati salvati/);
+     assert.equal(await d.locator('#create textarea').inputValue(),'3A-01\n3A-02','elenco studenti perso');
+     await d.reload();await d.locator('#db-warning').waitFor();
+     assert.ok(await overflow(d)<=2,'overflow con l avviso del database');
+     state.oldDatabase=false;
+     // Esci: il token ricordato sparisce.
+     await d.locator('#logout').click();
+     assert.equal(await d.evaluate(()=>localStorage.getItem('modernita:teacher-auth')),null);
+     // Tutte le chiamate: solo l'indirizzo fittizio, chiave di prova, percorsi modernita_ o auth; mai Guerra.
+     for(const c of state.calls){assert.ok(/^\/(auth\/v1\/|rest\/v1\/rpc\/modernita_(student|teacher)$)/.test(c.path),'percorso '+c.path);assert.equal(c.apikey,'chiave-di-prova-non-reale');assert.ok(!/guerra/i.test(JSON.stringify(c)));}
+     assert.ok(state.calls.filter(c=>c.path.endsWith('modernita_teacher')).every(c=>c.auth==='Bearer tok'&&c.body.p_game==='modernita'));
+     assert.deepEqual(state.unexpected,[]);
+     assert.deepEqual(log.errors.filter(e=>!/status of 4\d\d|Failed to load resource/.test(e)),[]);assert.deepEqual(log.external,[]);
+     await ctx.close();
+    }
+    // Studente con il QR personale: ingresso senza digitare, chiave fuori dall'indirizzo, sync dopo il turno, errore di rete non bloccante, ricarica.
+    {
+     const ctx=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});const page=await ctx.newPage();const log=netWatch(page);
+     await backend(ctx);
+     state.calls.length=0;
+     await page.goto(URL+'?classe='+CODE+'&codice=2E-01&chiave='+uuid(1));
+     await page.locator('.join-form input').waitFor();
+     assert.equal(await page.locator('.join-form input').inputValue(),'2E-01','codice non precompilato');
+     assert.ok(await page.locator('.join-form input').evaluate(n=>n.readOnly),'codice modificabile con la chiave');
+     assert.ok(await page.locator('#teacher').isHidden());assert.equal(await h1Count(page),1);
+     assert.deepEqual(await contrastFailures(page),[],'ingresso con QR: contrasto');assert.deepEqual(await smallTargets(page),[],'ingresso con QR: bersagli');
+     assert.equal(state.calls.length,0,'nessuna chiamata prima di premere Entra');
+     await page.locator('.join-form .primary').click();
+     await page.locator('.narrative-page').waitFor();
+     const join=state.calls.find(c=>c.body.p_op==='join');
+     assert.equal(join.body.p_data.secret,uuid(1),'lo studente non usa la chiave del QR');assert.equal(join.body.p_game,'modernita');assert.equal(join.auth,undefined);
+     assert.ok(!page.url().includes('chiave'),'la chiave resta nell indirizzo');assert.ok(page.url().includes('classe='+CODE));
+     assert.equal(await page.locator('.teacher-box').count(),0,'riquadro docenti in modalita classe');
+     assert.equal(await page.locator('.narrative-page .quiet',{hasText:'Ricomincia'}).count(),0);
+     assert.equal(await page.evaluate(()=>document.activeElement===document.querySelector('h1')),true,'focus sul titolo dopo l ingresso');
+     // La partita usa il seme della classe e una chiave di salvataggio propria.
+     await toGame(page);
+     await chooseOrders(page);
+     await page.locator('.confirm-bar .primary').click();await page.locator('.report-page').waitFor();
+     await page.waitForFunction(()=>true);
+     await expectCall(state,c=>c.body.p_op==='update',2000);
+     const up=state.calls.filter(c=>c.body.p_op==='update').at(-1).body.p_data;
+     assert.equal(up.revision,1);assert.equal(up.cycle,1);assert.equal(up.status,'playing');assert.equal(up.secret,uuid(1));assert.equal(up.code,CODE);
+     assert.ok(Number.isInteger(up.consent)&&up.consent>=0&&up.consent<=100&&Number.isInteger(up.tension)&&up.tension>=0&&up.tension<=100,'indicatori interi 0-100');
+     assert.equal(await page.locator('.sync-warning').count(),0);
+     assert.deepEqual(await page.evaluate(code=>[localStorage.getItem('modernita.v1'),!!localStorage.getItem('modernita.v1:classe:'+code),!!localStorage.getItem('modernita:identity:'+code)],CODE),[null,true,true],'chiavi di salvataggio della classe');
+     assert.equal(await page.locator('.report-page .quiet').count(),0);
+     // Un errore di rete non ferma la partita: avviso visibile, rimosso al turno successivo.
+     await afterReport(page);
+     state.failUpdates=1;
+     await chooseOrders(page);await page.locator('.confirm-bar .primary').click();await page.locator('.report-page').waitFor();
+     await page.locator('.sync-warning').waitFor();
+     assert.equal(await page.locator('.sync-warning').getAttribute('role'),'status');
+     assert.ok(await overflow(page)<=2,'overflow con l avviso di rete');
+     await afterReport(page);
+     await chooseOrders(page);await page.locator('.confirm-bar .primary').click();await page.locator('.report-page').waitFor();
+     await page.waitForFunction(()=>!document.querySelector('.sync-warning'));
+     assert.equal(state.calls.filter(c=>c.body.p_op==='update').at(-1).body.p_data.cycle,3,'il turno successivo ripristina la sincronizzazione');
+     await afterReport(page);
+     // Ricarica: l'ingresso ricorda il codice, la partita riprende dal turno 4.
+     await page.reload();
+     await page.locator('.join-form input').waitFor();
+     assert.equal(await page.locator('.join-form input').inputValue(),'2E-01');
+     assert.equal(await page.locator('.join-form input').evaluate(n=>n.readOnly),false);
+     await page.locator('.join-form .primary').click();await page.locator('.narrative-page').waitFor();
+     await next(page);
+     assert.match(await page.locator('.turn-kicker').first().innerText(),/4/,'ripresa dal turno 4');
+     assert.equal(await page.locator('.quiet',{hasText:'Ricomincia'}).count(),0,'ricomincia in modalita classe');
+     assert.ok(!state.calls.some(c=>/guerra/i.test(JSON.stringify(c))));
+     assert.deepEqual(state.unexpected,[]);
+     assert.deepEqual(log.errors.filter(e=>!/status of 500|Failed to load resource/.test(e)),[]);assert.deepEqual(log.external,[]);
+     await ctx.close();
+    }
+    // Errori di ingresso leggibili, in italiano e in arabo; il pulsante si riabilita.
+    for(const lang of ['it','ar']){
+     const ctx=await browser.newContext({viewport:{width:360,height:800}});const page=await ctx.newPage();const log=netWatch(page);
+     await backend(ctx);
+     await page.addInitScript(l=>localStorage.setItem('modernita.v1:lang',l),lang);
+     await page.goto(URL+'?classe='+CODE);
+     await page.locator('.join-form input').waitFor();
+     assert.equal(await page.locator('html').getAttribute('dir'),lang==='ar'?'rtl':'ltr');
+     assert.ok(await overflow(page)<=2,lang+': overflow ingresso');
+     const expected={'class-full':/60|٦٠/,'session-closed':/./,'session-expired':/./,'enrollment-paused':/./,'alias-taken':/./,'identity-conflict':/./,'invalid-request':/./,'surprise':/./};
+     const seen=new Set();
+     for(const [err,re] of Object.entries(expected)){
+      state.joinError=err;
+      await page.fill('.join-form input','X-01');
+      await page.locator('.join-form .primary').click();
+      await page.waitForFunction(()=>document.querySelector('.join-page [role=status]')?.textContent.length>10&&!document.querySelector('.join-form .primary').disabled);
+      const msg=await page.locator('.join-page [role=status]').innerText();
+      assert.match(msg,re);if(lang==='ar')assert.match(msg,/[؀-ۿ]/);else assert.doesNotMatch(msg,/undefined|Error/);
+      seen.add(msg);
+      assert.ok(await overflow(page)<=2,lang+' '+err+': overflow');
+     }
+     assert.ok(seen.size>=7,lang+': messaggi distinti per codici di errore diversi ('+seen.size+')');
+     assert.deepEqual(await contrastFailures(page),[],lang+': errore di ingresso: contrasto');
+     state.joinError=null;
+     assert.deepEqual(log.errors.filter(e=>!/Failed to load resource/.test(e)),[]);assert.deepEqual(log.external,[]);
+     await ctx.close();
     }
    }
    // Salvataggio non valido: ignorato con avviso
