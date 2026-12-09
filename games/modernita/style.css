@@ -171,3 +171,10 @@ details{overflow:auto}
  .metrics-grid{grid-template-columns:repeat(6,minmax(0,1fr))}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* Ordine verticale su mobile: i wrapper delle colonne sono trasparenti e ogni blocco ha il proprio `order`. */
+@media(max-width:899px){
+ main.game{display:flex;flex-direction:column}
+ .col-left,.col-right{display:contents}
+ .turn-mast{order:1}.main-grid{order:2}.secondary-metrics{order:3}.sector-map{order:4}.decision-panel{order:5}.preview-reasons{order:6}.turn-feedback{order:7}.alarm-note,.crisis-note{order:8}.social-dispatch{order:9}.orders-section{order:10}.confirm-bar{order:11}main.game>.col-right>.quiet{order:12}
+}
