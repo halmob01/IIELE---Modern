@@ -228,7 +228,7 @@ export function textKeys(){
  k.push('fact.food','fact.goods','fact.tension','fact.consent','fact.debt','fact.built','fact.builtNone','fact.orders','fact.workforce','fact.knowledge','fact.sold');
  k.push('intro.skip','intro.indicators','order.why','order.disabled.dilemma','order.disabled.limit','order.disabled.conflict');
  k.push('tutorial.skip','tutorial.next','guide.step','guide.0','guide.1','guide.2','guide.3');
- k.push('preview.heading','trade.note','dilemma.override','dilemma.choose','news.heading','metrics.secondary','metrics.regimes','metrics.main','metrics.change');
+ k.push('preview.heading','trade.note','dilemma.override','news.heading','metrics.secondary','metrics.regimes','metrics.main','metrics.change');
  k.push('social.title','social.relation','social.inspect','social.note');
  k.push('board.orders','board.map','board.site','board.ruin');
  k.push('home.how.0','home.how.1','home.how.2','home.title','home.body','home.start','home.resume','restart','restartConfirm','saveWarning','continue','confirm','unavailable','finished','orders','board','allOrders','ordersSelected','effects.hint','effects.none','projectCost','projectRemaining','projectProgress','turn','year','title','preview','state','economicDetails');

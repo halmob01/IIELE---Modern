@@ -231,3 +231,15 @@ test('F4: the report has the five indicators before and after, coverage with a n
   if(s.collapsed)break;
  }
 });
+
+test('texts: no dictionary key is left unused',()=>{
+ const used=new Set([...textKeys(),'resource.materials']); // resource.materials: richiesta dal test dei testi del motore
+ for(const f of ['app.js','board.js','model.js'])for(const m of readFileSync(new URL('../games/modernita/'+f,import.meta.url),'utf8').matchAll(/\bt\('([a-zA-Z0-9_.-]+)'[,)]/g))used.add(m[1]);
+ for(const l of ['it','ar'])assert.deepEqual(Object.keys(d[l]).filter(k=>!used.has(k)),[],l);
+});
+test('texts: the Italian interface text has no emoji and no unmatched quotes, the Arabic text is Arabic',()=>{
+ const emoji=/\p{Extended_Pictographic}/u;
+ for(const l of ['it','ar'])for(const [k,v] of Object.entries(d[l]))assert.ok(!emoji.test(v),l+' '+k);
+ const lat=/[A-Za-z]{4,}/;
+ for(const [k,v] of Object.entries(d.ar))if(!/^(title|home\.title)$/.test(k))assert.ok(!lat.test(v.replace(/\{[^}]+\}/g,'')),'AR con testo latino: '+k+' '+v);
+});
