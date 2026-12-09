@@ -39,3 +39,9 @@ File importati senza modifiche di contenuto, con la stessa struttura di cartelle
 Non importati: `scripts/*` del kit, altri test (richiedono `games/biblioteca`, `games/motion-study`, `src/storage` o gli studi `rig-study`), `bottega/generati` non è stato rigenerato.
 
 Punto aperto sulla licenza: il catalogo dichiara **«Autore e licenza di ridistribuzione da confermare prima della pubblicazione»**. Il progetto è del titolare dei repository e l'uso è richiesto da lui, ma il dubbio resta registrato qui e va sciolto prima di qualunque pubblicazione.
+
+### Modifiche al kit importato (G2)
+
+- `bottega/temi.json`: aggiunto il tema `modernita` (token coerenti con `games/modernita/style.css`: carta, inchiostro, terracotta per `red`, blu, ocra/legno per `sand`, intonaci e tetti per `concrete-*`, cielo, verde dei campi per `tree`). Gli altri temi non sono toccati.
+- `bottega/figura/pose.js` e `figura.js`: tre varianti di figura in **bozza** (`tunica`, `grembiule`, `cappuccio`), registrate nel catalogo con limiti; nuovi solo l'abito `grembiule` e il copricapo `cappuccio`. Le tredici varianti storiche conservano esattamente il loro output (test della baseline).
+- `bottega/catalogo.json`: registro delle tre varianti. `tests/bottega.test.js`: le due liste di varianti attese includono le tre nuove (unica modifica ai test importati, necessaria per l'aggiunta).

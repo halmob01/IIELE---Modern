@@ -18,7 +18,7 @@
   "generatore": "bottega/figura/figura.js",
   "dati": "bottega/figura/pose.js",
   "fonte": "prototypes/laika-studi-originali/studio personaggi.html#buildOminoSVG",
-  "descrizione": "Figura articolata con 14 giunture, 29 pose/azioni, 18 varianti, 3 corpi, 4 ruoli. Oggetti in mano agganciati a prese. Le cinque varianti aggiuntive sono bozze registrate qui sotto.",
+  "descrizione": "Figura articolata con 14 giunture, 29 pose/azioni, 21 varianti, 3 corpi, 4 ruoli. Oggetti in mano agganciati a prese. Le otto varianti aggiuntive sono bozze registrate qui sotto.",
   "varianti": [
    {
     "id": "marinaio",
@@ -69,6 +69,36 @@
     "riscontro": "Nessuna fotografia identificata per questo archetipo: la foggia (colletto alto, spalline, fila di bottoni, berretto o testa scoperta) è generica ed è stata riscontrata solo come tipo con le uniformi civili e di corte russe di fine Ottocento viste su fotografie della Library of Congress della serie Rynda, già citata per il marinaio.",
     "limiti": "Non identifica un corpo, un grado o un ministero: spalline, bottoni e colletto sono schematizzati e senza insegne, nastri o decorazioni. Serve un controllo iconografico diretto prima di usarlo per un personaggio storico preciso.",
     "verifica": "docs/laika/disegni/FIGURE-1917.md"
+   },
+   {
+    "id": "tunica",
+    "nome": "Tunica",
+    "stato": "bozza",
+    "epoca": "Archetipo generico di abito da lavoro europeo, 1355-1590; non è un documento di una foggia datata né di un luogo.",
+    "fonte": "Nessuna fonte iconografica acquisita: forma generica a silhouette, derivata dal corpo e dagli abiti già presenti nel kit.",
+    "riscontro": "Nessuno: da riscontrare con iconografia datata (miniature, affreschi, incisioni) prima di un uso storico definitivo. Il disegno riusa l'abito `tunica` del kit (tunica con cintura), senza copricapo.",
+    "limiti": "Il taglio è quello della tunica del kit, nata per i soldati di guarnigione del 1917: colletto, cintura e fibbia sono schematici. Nessun colore o tessuto, nessuna insegna.",
+    "verifica": "docs/ILLUSTRAZIONI-MODERNITA.md"
+   },
+   {
+    "id": "grembiule",
+    "nome": "Grembiule",
+    "stato": "bozza",
+    "epoca": "Archetipo generico di abito da lavoro artigiano, 1355-1590; non è un documento di una foggia datata né di un luogo.",
+    "fonte": "Nessuna fonte iconografica acquisita: forma generica a silhouette, derivata dal corpo e dagli abiti già presenti nel kit.",
+    "riscontro": "Nessuno: da riscontrare con iconografia datata prima di un uso storico definitivo.",
+    "limiti": "Tunica lunga con una pettorina chiara in forma di grembiule; con `corpo: donna` la tunica diventa gonna. Non certifica alcun mestiere né una corporazione. Nessun attrezzo né insegna.",
+    "verifica": "docs/ILLUSTRAZIONI-MODERNITA.md"
+   },
+   {
+    "id": "cappuccio",
+    "nome": "Cappuccio e mantello",
+    "stato": "bozza",
+    "epoca": "Archetipo generico di copricapo e mantello europei, circa 1350-1500; non è un documento di una foggia datata né di un luogo.",
+    "fonte": "Nessuna fonte iconografica acquisita: forma generica a silhouette, derivata dal corpo e dagli abiti già presenti nel kit.",
+    "riscontro": "Nessuno: da riscontrare con iconografia datata prima di un uso storico definitivo.",
+    "limiti": "Il cappuccio con la punta ricadente è schematico (a silhouette scura si legge come un copricapo, non come un cappuccio calato). Mantello del kit senza il cappello a falda del Novecento. Nessuna insegna né simbolo religioso.",
+    "verifica": "docs/ILLUSTRAZIONI-MODERNITA.md"
    }
   ],
   "giunture": [

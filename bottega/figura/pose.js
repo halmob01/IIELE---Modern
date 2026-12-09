@@ -67,7 +67,11 @@ export const VARIANTI = {
   soldato_guarnigione: { label: 'Soldato di guarnigione', body: 'uomo', hat: 'visiera', coat: 'tunica', acc: null },
   soldatessa:     { label: 'Soldatessa',     body: 'donna',   hat: 'visiera',  coat: 'tunica',   acc: null },
   uomo_cappello:  { label: 'Uomo senza barba con cappello', body: 'uomo', hat: 'berretto', coat: null, acc: null },
-  dignitario:     { label: 'Dignitario in uniforme', body: 'uomo', hat: null, coat: 'uniforme', acc: null }
+  dignitario:     { label: 'Dignitario in uniforme', body: 'uomo', hat: null, coat: 'uniforme', acc: null },
+  // Modernità 1355-1590 (bozza): tre varianti generiche; la tunica e il mantello riusano abiti già nel kit senza il copricapo del Novecento.
+  tunica:         { label: 'Tunica', body: 'uomo', hat: null, coat: 'tunica', acc: null },
+  grembiule:      { label: 'Grembiule', body: 'uomo', hat: null, coat: 'grembiule', acc: null },
+  cappuccio:      { label: 'Cappuccio e mantello', body: 'uomo', hat: 'cappuccio', coat: 'mantello', acc: null }
 };
 
 // Ruoli: colore della figura come scambio di token, più eventuali segni.

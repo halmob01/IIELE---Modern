@@ -90,6 +90,11 @@ export function figuraSymbol(d) {
   } else if (coat === 'mantello') {
     L.push(path('torso', 'root', 'M -7 -27 C -18 -10 -24 16 -20 24 L 20 24 C 24 16 18 -10 7 -27 Z'));
     L.push(path('torso-pieghe', 'root', 'M -5 -18 L -9 18 M 4 -18 L 8 18', 'none', { stroke: 'paper', 'stroke-width': 1.5, 'stroke-linecap': 'round' }));
+  } else if (coat === 'grembiule') {
+    // Modernità, bozza: tunica lunga con grembiule chiaro da lavoro (artigiano, aiutante, infermiera); nessuna insegna di mestiere.
+    L.push(path('torso', 'root', d.body === 'donna' ? 'M -6.5 -27 L -14 15 L 14 15 L 6.5 -27 Z' : 'M -7.5 -27 L -10 12 L 10 12 L 7.5 -27 Z'));
+    L.push(path('torso-grembiule', 'root', 'M -4.5 -22 L -6.5 14 L 6.5 14 L 4.5 -22 Z', 'paper'));
+    L.push(path('torso-bretelle', 'root', 'M -4.5 -22 L -3 -27 M 4.5 -22 L 3 -27', 'none', { stroke: 'paper', 'stroke-width': 1.4, 'stroke-linecap': 'round' }));
   } else if (coat === 'clero') {
     L.push(path('torso', 'root', 'M -7 -27 L -14 32 L 14 32 L 7 -27 Z'));
     L.push(path('torso-croce', 'root', 'M 0 -18 L 0 -9 M -3.5 -15 L 3.5 -15', 'none', { stroke: 'paper', 'stroke-width': 1.6, 'stroke-linecap': 'round' }));
@@ -112,6 +117,11 @@ export function figuraSymbol(d) {
   else if (d.hat === 'largo') { L.push({ id: 'hat-brim', tag: 'ellipse', parent: 'head', attrs: { cx: 0, cy: -6, rx: 16.5, ry: 3, fill: 'ink' } }); L.push(path('hat-crown', 'head', 'M -8 -6 C -8 -14 8 -14 8 -6 Z')); }
   else if (d.hat === 'saturno') { L.push({ id: 'hat-brim', tag: 'ellipse', parent: 'head', attrs: { cx: 0, cy: -6.5, rx: 14, ry: 2.4, fill: 'ink' } }); L.push(path('hat-crown', 'head', 'M -6.5 -6.5 C -6.5 -13 6.5 -13 6.5 -6.5 Z')); }
   else if (d.hat === 'berretto') L.push(path('hat-crown', 'head', 'M -8 -5 C -8 -12 6 -12 11 -5 Z'));
+  else if (d.hat === 'cappuccio') {
+    // Modernità, bozza: cappuccio con punta ricadente, copre la nuca; nessun simbolo.
+    L.push(path('hat-crown', 'head', 'M -9.5 4 C -12 -7 -5 -14 3 -14.5 C 9 -15 13 -10 11 -2 L 17 -9 L 15 2 C 13 6 9.5 8 6 8 L 6 2 Z'));
+    L.push(path('hat-bordo', 'head', 'M 4 -12 C 9 -11 10 -5 9 1', 'none', { stroke: 'paper', 'stroke-width': 1.1, 'stroke-linecap': 'round' }));
+  }
   else if (d.hat === 'marinaio') {
     L.push(path('hat-crown', 'head', 'M -11 -8 Q -11 -14 0 -14 Q 11 -14 11 -8 Z'));
     L.push(path('hat-band', 'head', 'M -9 -8 L 9 -8', 'none', { stroke: 'paper', 'stroke-width': 1.2 }));
@@ -130,7 +140,7 @@ export function figuraSymbol(d) {
   joint('grip-near', 'forearm-near', 0, 12);
   L.push({ id: 'slot-front', tag: 'g', parent: 'root' });
   const poses = Object.fromEntries(Object.entries(POSE).map(([name, p]) => [name, jointsFor(p)]));
-  const aggiunta = ['casacca', 'tunica', 'uniforme'].includes(coat) || ['marinaio', 'visiera'].includes(d.hat);
+  const aggiunta = ['casacca', 'tunica', 'uniforme', 'grembiule'].includes(coat) || ['marinaio', 'visiera', 'cappuccio'].includes(d.hat);
   return { id: figuraId(d), meta: { label: 'Figura ' + figuraId(d).slice(4).replace(/-/g, ' '), family: 'figure', source: aggiunta ? 'bottega/figura/figura.js#figuraSymbol' : 'studio personaggi.html#buildOminoSVG' }, layers: L, rig: { joints: RANGES, poses } };
 }
 

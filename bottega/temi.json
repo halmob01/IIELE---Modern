@@ -78,6 +78,19 @@
    "concrete-dark": "#57503f",
    "sky": "#e4dac4",
    "tree": "#a39a86"
+  },
+  "modernita": {
+   "paper": "#F2EBD9",
+   "paper2": "#E4D9BF",
+   "ink": "#22262B",
+   "red": "#8C3420",
+   "blue": "#5F7F92",
+   "sand": "#D9BF86",
+   "concrete-light": "#DDD0B0",
+   "concrete-mid": "#B49A74",
+   "concrete-dark": "#7B5F46",
+   "sky": "#CFD9D6",
+   "tree": "#7E8F5B"
   }
  }
 }

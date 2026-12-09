@@ -94,9 +94,10 @@ test('figura: le 13 varianti esistenti conservano esattamente output, pose e ruo
 
 test('figura: le nuove varianti sono registrate come bozze e gli abiti mancanti restano proposte', () => {
   const nuove = ['marinaio', 'soldato_guarnigione', 'soldatessa', 'uomo_cappello', 'dignitario'];
+  const modernita = ['tunica', 'grembiule', 'cappuccio']; // aggiunte di Modernità (parte G2), bozze
   const baseline = read('tests/fixtures/figure-stabili.json');
-  assert.deepEqual(Object.keys(VARIANTI), [...Object.keys(baseline.varianti), ...nuove]);
-  assert.deepEqual(catalogo.figure.varianti.map(v => v.id), nuove);
+  assert.deepEqual(Object.keys(VARIANTI), [...Object.keys(baseline.varianti), ...nuove, ...modernita]);
+  assert.deepEqual(catalogo.figure.varianti.map(v => v.id), [...nuove, ...modernita]);
   for (const v of catalogo.figure.varianti) {
     assert.equal(v.stato, 'bozza');
     for (const campo of ['epoca', 'fonte', 'riscontro', 'limiti', 'verifica']) assert.ok(v[campo], v.id + ': manca ' + campo);
