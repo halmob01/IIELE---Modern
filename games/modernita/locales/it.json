@@ -384,5 +384,6 @@
   "board.ruin": "in rovina",
   "home.how.0": "A ogni turno scegli la decisione (se c’è) e due ordini diversi.",
   "home.how.1": "Leggi l’anteprima: indicatori previsti, fabbisogni coperti e cause.",
-  "home.how.2": "Conferma: le conseguenze restano nei turni successivi, fino al 1590."
+  "home.how.2": "Conferma: le conseguenze restano nei turni successivi, fino al 1590.",
+  "objective.prize": "Ricompensa se lo raggiungi: la fiducia dei cittadini cresce di 3 punti."
 }

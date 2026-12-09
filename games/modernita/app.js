@@ -192,7 +192,7 @@ function render(){
  const focus=document.activeElement?.dataset?.fid;
  root.className='';
  t=translator(dictionaries,lang);applyLanguage(document.documentElement,lang);
- document.querySelector('#brand').textContent=t('title');document.title=t('title');
+ document.querySelector('#brand').textContent=t('home.title');document.title=t('title');
  for(const l of ['it','ar'])document.querySelector('#'+l).setAttribute('aria-pressed',String(lang===l));
  root.replaceChildren();
  if(warning)el('p',t('saveWarning')).setAttribute('role','status');
@@ -208,7 +208,7 @@ function render(){
  const news=el('details',null,mast);news.className='news';news.open=turn.season===1;
  el('summary',t('news.heading'),news);el('p',t(turn.news),news).className='news-context';
  el('p',t('objective.'+turn.id),mast).className='phase-objective';
- el('p',t('objective.reward'),mast).className='objective-reward';
+ el('p',t('objective.prize'),mast).className='objective-reward';
  // 2. Prospettiva
  outlookPanel(mast);
 
@@ -222,8 +222,9 @@ function render(){
  if(turn.dilemma){
   const panel=el('section',null);panel.className='decision-panel';el('h2',t('dilemma.'+turn.dilemma.id),panel);
   for(const o of turn.dilemma.options){
-   const b=button(t('dilemma.'+turn.dilemma.id+'.'+o.id),()=>{decision=o.id;render();},panel,false,'dilemma-'+o.id);
+   const b=button('',()=>{decision=o.id;render();},panel,false,'dilemma-'+o.id);
    b.setAttribute('aria-pressed',String(decision===o.id));
+   el('span',t('dilemma.'+turn.dilemma.id+'.'+o.id),b).className='order-title';
    el('span',t('dilemma.'+turn.dilemma.id+'.'+o.id+'.effect'),b).className='order-description';
    if(overridesWork(o))el('span',t('dilemma.override'),b).className='dilemma-note';
   }

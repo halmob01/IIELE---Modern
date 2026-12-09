@@ -7,8 +7,9 @@ PR1: importazione del gameplay e avvio del dominio storico. Il codice in games/g
 - [Aggiornamento RC6 (prevale sulla provenienza iniziale)](docs/AGGIORNAMENTO-RC6.md)
 - [Specifiche](docs/GAMEPLAY.md)
 - [Riuso iniziale](docs/RIUSO.md)
-- [Progetto del pack Modernità](docs/PROGETTO-PACK-MODERNITA.md) e [misure di bilanciamento](docs/BILANCIAMENTO-MODERNITA.md): motore e campagna verificati dalla suite automatica; testi IT/AR (AR in bozza); interfaccia non realizzata; nessun playtest.
+- [Progetto del pack Modernità](docs/PROGETTO-PACK-MODERNITA.md) e [misure di bilanciamento](docs/BILANCIAMENTO-MODERNITA.md): motore e campagna verificati dalla suite automatica; testi IT/AR (AR in bozza); interfaccia (`games/modernita`, avvio con `npm run serve`) verificata dalla suite automatica e dal test browser (`npm run test:browser`, Playwright); nessun playtest con persone; arabo in bozza.
 - `npm test`: suite importata; Node 22+.
+- [Progetto dell'interfaccia (fase D)](docs/PROGETTO-INTERFACCIA-MODERNITA.md): realizzata; `npm run test:browser` richiede Chromium e Playwright gia' installati (WebKit se disponibile).
 - `npm run simulate -- 100`: simulazione dei bot sul motore Modernità.
 - `npm run simulate:reference`: simulazione del gioco sorgente.
 

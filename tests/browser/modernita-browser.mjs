@@ -1,0 +1,181 @@
+// Test browser di Modernità (Playwright). Non fa parte di `npm test`: richiede Chromium (WebKit se installato).
+// Uso: npm run test:browser   (MODERNITA_SHOTS=cartella per gli screenshot; predefinita: cartella temporanea del sistema)
+import {createRequire} from 'node:module';
+import assert from 'node:assert/strict';
+import {spawn} from 'node:child_process';
+import {createServer} from 'node:net';
+import {tmpdir} from 'node:os';
+import {join,dirname} from 'node:path';
+import {fileURLToPath} from 'node:url';
+const require=createRequire(import.meta.url);
+const {chromium,webkit}=require('playwright');
+const root=join(dirname(fileURLToPath(import.meta.url)),'..','..');
+const shots=process.env.MODERNITA_SHOTS??tmpdir();
+
+const freePort=()=>new Promise((res,rej)=>{const s=createServer();s.listen(0,'127.0.0.1',()=>{const {port}=s.address();s.close(()=>res(port));});s.on('error',rej);});
+const port=await freePort();
+const server=spawn('python3',['-m','http.server',String(port),'--bind','127.0.0.1'],{cwd:root,stdio:'ignore'});
+const URL=`http://127.0.0.1:${port}/games/modernita/`;
+for(let i=0;i<50;i++){try{if((await fetch(URL)).ok)break;}catch{}await new Promise(r=>setTimeout(r,100));}
+
+const overflow=page=>page.evaluate(()=>document.documentElement.scrollWidth-innerWidth);
+const watch=page=>{
+ const log={errors:[],external:[]};
+ page.on('pageerror',e=>log.errors.push(e.message));
+ page.on('console',m=>{if(m.type()==='error')log.errors.push(m.text());});
+ page.on('request',r=>{const u=new globalThis.URL(r.url());if(!['127.0.0.1','localhost'].includes(u.hostname)&&!['data:','blob:'].includes(u.protocol))log.external.push(r.url());});
+ return log;
+};
+const next=page=>page.locator('.narrative-page .primary').click();
+// Sceglie la decisione (se c'e') e due ordini che producano un'anteprima valida.
+async function chooseOrders(page){
+ if(await page.locator('.decision-panel').count())await page.locator('.decision-panel button').first().click();
+ const cards=page.locator('.orders .explained-order');
+ const total=await cards.count();
+ for(let i=0;i<total;i++){
+  for(let j=i+1;j<total;j++){
+   const a=cards.nth(i),b=cards.nth(j);
+   if(!(await a.isEnabled()))continue;
+   await a.click();
+   if(await b.isEnabled()){
+    await b.click();
+    if(await page.locator('.confirm-bar .primary').isEnabled())return;
+    await cards.nth(j).click();
+   }
+   await cards.nth(i).click();
+  }
+ }
+ throw Error('nessuna coppia di ordini valida');
+}
+async function playToFinal(page,label,height){
+ let turns=0;
+ while(turns<25&&!(await page.locator('.final-page').count())){
+  if(await page.locator('.narrative-page').count()){await next(page);continue;}
+  await chooseOrders(page);
+  assert.ok(await overflow(page)<=2,label+': overflow al turno '+turns);
+  const bar=await page.locator('.confirm-bar .primary').boundingBox();
+  assert.ok(bar&&bar.y>=0&&bar.y+bar.height<=height+1,label+': conferma fuori dallo schermo al turno '+turns);
+  await page.locator('.confirm-bar .primary').click();turns++;
+ }
+ await page.locator('.final-page').waitFor();
+ assert.ok(turns>=3&&turns<=20,label+': turni '+turns);
+ assert.ok(await page.locator('.final-page h1').innerText());
+ assert.ok(await overflow(page)<=2,label+': overflow nel finale');
+ return turns;
+}
+
+try{
+ const engines=[['chromium',chromium]];
+ try{const b=await webkit.launch();await b.close();engines.push(['webkit',webkit]);}catch{console.log('WebKit non disponibile: solo Chromium');}
+ for(const [name,engine] of engines){
+  const browser=await engine.launch({headless:true});
+  try{
+   for(const [w,h] of [[390,844],[360,800]]){
+    const context=await browser.newContext({viewport:{width:w,height:h},isMobile:true,hasTouch:true});
+    const page=await context.newPage();const log=watch(page);
+    await page.goto(URL);
+    // Home
+    assert.equal(await page.locator('.how-to li').count(),3,'come si gioca');
+    assert.match(await page.locator('.narrative-kicker').innerText(),/^1355.1590$/,'anni della home senza separatore');
+    // Introduzione in tre schermate con indicatori spiegati
+    await next(page);
+    assert.match(await page.locator('.narrative-kicker').innerText(),/1 \/ 3/);
+    await next(page);await next(page);
+    assert.equal(await page.locator('.indicator-help dt').count(),10,'indicatori non spiegati');
+    assert.ok(await page.locator('.quiet',{hasText:/Salta/}).count()===1,'pulsante Salta assente');
+    await next(page);
+    // Capitolo, poi primo turno con tutorial
+    assert.ok(await page.locator('.narrative-page h1').innerText(),'capitolo');
+    await next(page);
+    assert.equal(await page.locator('.coach-tip').count(),1,'tutorial del primo turno assente');
+    assert.equal(await page.locator('.coach').count(),1,'elemento evidenziato assente');
+    assert.equal(await page.locator('.sector-map button.zone').count(),5,'mappa dei settori');
+    assert.equal(await page.locator('.metrics-grid.main-grid > div').count(),6,'indicatori principali');
+    const bar=await page.locator('.confirm-bar .primary').boundingBox();
+    assert.ok(bar&&bar.y>=0&&bar.y+bar.height<=h+1,'barra di conferma fuori dallo schermo');
+    // Gli ordini sono bloccati finche' non si sceglie la decisione
+    assert.ok(await page.locator('.orders .explained-order:not(:disabled)').count()===0,'ordini non bloccati dal dilemma');
+    await chooseOrders(page);
+    assert.ok(await page.locator('.effect').count()>0,'effetti per ordine mancanti');
+    assert.equal(await page.locator('.main-grid.is-preview').count(),1,'anteprima negli indicatori mancante');
+    assert.equal(await page.locator('.cover-row').count(),2,'copertura dei fabbisogni');
+    assert.equal(await page.locator('.cover-note').count(),1,'riga neutra della vendita esterna');
+    assert.ok(await page.locator('.preview-reasons li').count()<=4,'al massimo 4 voci causali');
+    if(w===390){
+     // Screenshot dell'intero turno con anteprima, in italiano e in arabo (stato identico)
+     await page.screenshot({path:join(shots,'modernita-mobile-it.png'),fullPage:true});
+     await page.locator('#ar').click();
+     assert.ok(await overflow(page)<=2,'RTL overflow con anteprima');
+     await page.screenshot({path:join(shots,'modernita-mobile-ar.png'),fullPage:true});
+     await page.locator('#it').click();
+    }
+    // La mappa filtra gli ordini
+    const all=await page.locator('.orders .explained-order').count();
+    await page.locator('.zone[data-zone=city]').click();
+    assert.ok(await page.locator('.orders .explained-order').count()<=all,'filtro del settore');
+    assert.equal(await page.locator('.zone[data-zone=city]').getAttribute('aria-pressed'),'true');
+    await page.locator('.map-all').click();
+    // Spiegazione di un ordine senza ridisegnare
+    await page.locator('.info-toggle').first().click();
+    assert.equal(await page.locator('.info-toggle').first().getAttribute('aria-expanded'),'true');
+    await page.locator('.confirm-bar .primary').click();
+    assert.ok(await page.locator('.turn-feedback[aria-live=polite]').count()===1,'resoconto con aria-live');
+    assert.match(await page.locator('.turn-kicker').first().innerText(),/2/);
+    // Ricarica: ripresa dal turno 2
+    await page.reload();
+    await next(page);
+    assert.match(await page.locator('.turn-kicker').first().innerText(),/2/,'ripresa dal turno 2');
+    // IT/AR: direzione, overflow, anno senza separatore
+    await page.locator('#ar').click();
+    assert.equal(await page.locator('html').getAttribute('dir'),'rtl');
+    assert.ok(await overflow(page)<=2,'RTL overflow');
+    assert.match(await page.locator('.year').innerText(),/^\d{4}$/,'anno senza separatore');
+    await page.locator('#it').click();
+    assert.equal(await page.locator('html').getAttribute('dir'),'ltr');
+    assert.ok(await overflow(page)<=2,'LTR overflow');
+    // Partita completa da mobile in italiano
+    const turns=await playToFinal(page,name+' mobile '+w+' IT',h);
+    assert.ok(turns>=2);
+    assert.deepEqual(log.errors,[],'errori di console');assert.deepEqual(log.external,[],'richieste di rete esterne');
+    await context.close();
+   }
+   // Partita completa da mobile in arabo
+   {
+    const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+    const page=await context.newPage();const log=watch(page);
+    await page.goto(URL);await page.locator('#ar').click();
+    for(let i=0;i<5;i++)await next(page);
+    await playToFinal(page,name+' mobile AR',844);
+    assert.equal(await page.locator('html').getAttribute('dir'),'rtl');
+    assert.equal(await page.locator('.final-page table tr').count()>2,true);
+    if(name==='chromium')await page.screenshot({path:join(shots,'modernita-final-ar.png'),fullPage:true});
+    assert.deepEqual(log.errors,[]);assert.deepEqual(log.external,[]);
+    await context.close();
+   }
+   // Partita completa su desktop, con controllo di overflow a ogni turno e colonne affiancate
+   {
+    const desk=await browser.newContext({viewport:{width:1280,height:800}});
+    const page=await desk.newPage();const log=watch(page);
+    await page.goto(URL);
+    await next(page);await next(page);await next(page);await next(page);await next(page);
+    const l=await page.locator('.col-left').boundingBox(),r=await page.locator('.col-right').boundingBox();
+    assert.ok(l&&r&&Math.abs(l.y-r.y)<4&&l.x!==r.x,'due colonne su desktop');
+    if(name==='chromium')await page.screenshot({path:join(shots,'modernita-desktop-it.png')});
+    await playToFinal(page,name+' desktop',800);
+    assert.deepEqual(log.errors,[]);assert.deepEqual(log.external,[]);
+    await desk.close();
+   }
+   // Salvataggio non valido: ignorato con avviso
+   {
+    const context=await browser.newContext({viewport:{width:390,height:844}});
+    const page=await context.newPage();const log=watch(page);
+    await page.addInitScript(()=>localStorage.setItem('modernita.v1',JSON.stringify({version:9,game:'modernita',seed:1,commands:[]})));
+    await page.goto(URL);
+    assert.equal(await page.locator('#game > p[role=status]').count(),1,'avviso del salvataggio non valido');
+    assert.deepEqual(log.errors,[]);
+    await context.close();
+   }
+  }finally{await browser.close();}
+  console.log('ok: '+name);
+ }
+}finally{server.kill();}
