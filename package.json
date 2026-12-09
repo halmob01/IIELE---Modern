@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "test": "node --test tests/*.test.js",
+    "simulate": "node scripts/simulate-modernita.js",
     "simulate:reference": "node scripts/simulate-guerra.js",
     "serve": "python3 -m http.server 4173"
   }

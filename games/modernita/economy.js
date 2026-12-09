@@ -18,10 +18,14 @@ export const params={
  incomeBase:6,officeCost:8,
  wageCost:{bound:0,bargain:4,mobile:2},
  farmYield:{bound:100,bargain:100,mobile:90},
- arrivals:{bound:0,bargain:1,mobile:3},departures:{bound:4,bargain:1,mobile:0},
- birthsPer100:2,maxWorkforce:110,
+ arrivals:{bound:0,bargain:1,mobile:3},departures:{bound:3,bargain:1,mobile:0},
+ birthsPer100:2,maxWorkforce:100,
  spoilFrom:50,maintenanceCost:6,ventureStake:15,
- drift:1                                // erosione del consenso dal livello 2, come "weariness"
+ interestDivisor:{normal:20,crisis:12,bank:30}, // interessi = ceil(debito/divisore)
+ tollDivisor:4,tensionPull:.06,
+ reliefTension:.4,negotiateTension:3,    // quanto abbassano la tensione sussidi e trattativa                        // la citta' incassa revenue/tollDivisor dai dazi
+ uniformityLoss:3,                     // la sorveglianza dell'ortodossia costa fiducia una tantum
+ drift:2                                // erosione del consenso dal livello 2, come "weariness"
 };
 
 export const catalogue={
@@ -136,7 +140,7 @@ export function cycle(state,policy={},context={}){
  const foodGap=foodNeed-food,goodsGap=goodsNeed-goodsUsed;
  // Il commercio non e' un obbligo: il venduto mancante non e' una carenza.
  const eq=quote({supply:l.stock('trade'),demand:ctx.externalDemand,minPrice:2,maxPrice:5,spread:1,importFloor:6,exportCapacity:Math.max(0,logistics-foodTransport),importCapacity:0});
- const sold=Math.min(l.stock('trade'),ctx.externalDemand,eq.exportCapacity),revenue=sold*eq.salePrice,tolls=Math.floor(revenue/2);
+ const sold=Math.min(l.stock('trade'),ctx.externalDemand,eq.exportCapacity),revenue=sold*eq.salePrice,tolls=Math.floor(revenue/params.tollDivisor);
  l.take('trade',sold);
  if(policy.venture&&active('port')){const stake=l.take('cash',params.ventureStake);s.venture=Math.floor(stake*ctx.ventureReturn/100);}
 
@@ -148,7 +152,7 @@ export function cycle(state,policy={},context={}){
  l.add('cash',params.incomeBase+Math.floor(goodsUsed/2)+tolls+(policy.tax?8:0)+(active('market')?2:0)+(active('offices')?4:0)+(s.fiscal==='reform'?4:0));
  const bill=params.officeCost+Math.floor(a.construction/3)+params.wageCost[s.labor]+relief+(policy.annona?5:0)+(policy.mediate?4:0)+(policy.services?6:0);
  const unpaid=bill-l.take('cash',bill);s.debt+=unpaid;
- const interest=Math.ceil(s.debt/(ctx.creditCrisis?12:active('bank')?30:20)),paidInterest=l.take('cash',interest);s.debt+=interest-paidInterest;
+ const interest=Math.ceil(s.debt/(ctx.creditCrisis?params.interestDivisor.crisis:active('bank')?params.interestDivisor.bank:params.interestDivisor.normal)),paidInterest=l.take('cash',interest);s.debt+=interest-paidInterest;
  s.price=Math.max(80,s.price+foodGap*2+goodsGap+Math.ceil((borrowing+unpaid)/5)-2+(s.guild==='protect'?1:0)-(active('market')?1:0)-(policy.annona?3:0));
 
  // 7. Conoscenze
@@ -159,9 +163,9 @@ export function cycle(state,policy={},context={}){
  s.pressure=Object.fromEntries(Object.entries({food:foodGap,goods:goodsGap}).map(([id,gap])=>[id,Math.max(0,Math.min(4,(s.pressure?.[id]??0)+(gap>0?1:-1)-(offices&&gap===0?1:0)))]));
  const confessional=level>=4?Math.max(0,Math.floor(s.knowledge/30)+(s.press==='free'?1:0)-(policy.mediate?3:0)-(policy.uniformity?3:0)):0;
  const health=active('hospital')?5:0;
- s.tension=clamp(Math.round(s.tension+0.65*((policy.tax?2:0)+Math.ceil(foodGap/3)+goodsGap+Math.floor(Math.max(0,s.price-100)/25)+Math.ceil(Math.max(0,s.pressure.food-1)/2)+Math.ceil(Math.max(0,s.pressure.goods-1)/2)+confessional+(s.labor==='bound'?1:0)+(s.guild==='open'?1:0)+(s.fiscal==='reform'?1:0)+(policy.uniformity?2:0)-Math.round(relief*.7)-(policy.negotiate?5:0)-Math.floor(health/5)-(policy.services?2:0))+(50-s.tension)*0.035));
+ s.tension=clamp(Math.round(s.tension+0.65*((policy.tax?2:0)+Math.ceil(foodGap/3)+goodsGap+Math.floor(Math.max(0,s.price-100)/25)+Math.ceil(Math.max(0,s.pressure.food-1)/2)+Math.ceil(Math.max(0,s.pressure.goods-1)/2)+confessional+(s.labor==='bound'?1:0)+(s.guild==='open'?1:0)+(s.fiscal==='reform'?1:0)+(policy.uniformity?2:0)-Math.round(relief*params.reliefTension)-(policy.negotiate?params.negotiateTension:0)-Math.floor(health/5)-(policy.services?2:0))+(50-s.tension)*params.tensionPull));
  const calm=foodGap===0&&goodsGap===0;
- const losses=(policy.tax?1:0)+Math.ceil(foodGap/5)+Math.ceil(goodsGap/6)+(s.tension>=60?1:0)+(level>=2?params.drift:0)+(s.fiscal==='farmed'?1:0);
+ const losses=(policy.tax?1:0)+Math.ceil(foodGap/5)+Math.ceil(goodsGap/6)+(s.tension>=60?1:0)+(level>=2?params.drift:0)+(s.fiscal==='farmed'?1:0)+(policy.uniformity?params.uniformityLoss:0);
  const gains=(health>0?2:0)+(policy.negotiate?2:0)+Math.floor(relief/4)+(calm?1:0)+(policy.patronage?1:0)+(policy.services?2:0);
  const consentChange=Math.round(gains*(100-s.consent)/40)-losses; // rendimenti decrescenti
  s.consent=clamp(s.consent+consentChange);
