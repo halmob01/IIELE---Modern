@@ -339,6 +339,7 @@ input:focus-visible,textarea:focus-visible{outline:3px solid var(--ink);outline-
 .students{min-width:0}.students table{width:100%;font-size:.92rem}
 .students th[scope=row]{font-weight:700}
 .students progress{width:90px;margin-inline-start:6px;accent-color:var(--ink)}
+.students .previous{display:block;font:400 .8rem var(--ui);opacity:.8}
 .row-actions{display:flex;flex-wrap:wrap;gap:4px;align-items:center}.row-actions .qr{flex-basis:100%;max-width:160px}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-block:10px}
 .card{margin:0;border:1px dashed var(--ink);padding:8px;text-align:center;background:#fff;break-inside:avoid}

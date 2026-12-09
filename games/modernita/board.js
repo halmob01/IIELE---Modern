@@ -1,8 +1,8 @@
 // Mappa dei settori: una scena illustrata (motore visivo, vedi scene-host.js) sopra cinque pulsanti reali con etichetta,
 // stato sintetico, edifici ed ordini. La scena e' un'immagine descritta (role=img): i pulsanti restano il modo di agire.
-import {boardView} from './model.js?v=m2';
-import {sceneFor} from './scenes.js?v=m2';
-import {sceneFigure} from './scene-host.js?v=m2';
+import {boardView} from './model.js?v=m3';
+import {sceneFor} from './scenes.js?v=m3';
+import {sceneFigure} from './scene-host.js?v=m3';
 
 function buildingItem(b,t,parent){
  const row=document.createElement('span');row.className='building '+b.state;

@@ -1,4 +1,4 @@
-import {configured,request,rpc as call,MAX_CYCLE,csvCell} from './classroom.js?v=m2';
+import {configured,request,rpc as call,MAX_CYCLE,csvCell} from './classroom.js?v=m3';
 
 // Pannello docente di Modernità: classi, studenti salvati nel database con QR personale, progressi (turno, consenso, tensione).
 // Operazioni add-players ed extend: supabase/modernita-classroom-roster.sql.
@@ -110,7 +110,7 @@ async function roster(s,box,rows){
  box.replaceChildren();
  const live=isLive(s);
  if(!rows.length){el('p',live?'Nessuno studente: aggiungili qui sotto.':'Nessuno studente.',box).className='empty';return;}
- const ended=rows.filter(p=>p.status==='ended').length;
+ const ended=rows.filter(p=>p.status==='ended'||p.finished>0).length;
  el('p',rows.length+' studenti · '+ended+' hanno finito la partita',box).className='session-state';
  const wrap=el('div',null,box);wrap.className='table-wrap';
  const table=el('table',null,wrap);table.setAttribute('aria-label','Studenti di '+s.label);const head=el('tr',null,el('thead',null,table));
@@ -120,7 +120,9 @@ async function roster(s,box,rows){
   const tr=el('tr',null,body);const name=el('th',p.alias,tr);name.scope='row';
   const turn=el('td',null,tr);el('span',p.cycle+'/'+MAX_CYCLE,turn);const bar=el('progress',null,turn);bar.max=MAX_CYCLE;bar.value=p.cycle;bar.setAttribute('aria-label','Turno di '+p.alias);
   el('td',indicator(p.consent),tr);el('td',indicator(p.tension),tr);
-  el('td',STATUS[p.status]??p.status,tr);
+  const state=el('td',STATUS[p.status]??p.status,tr);
+  // Partite precedenti (dopo Ricomincia): restano visibili, il turno attuale riparte da 0. Dati dalla migrazione modernita-classroom-restart.sql.
+  if(p.restarts>0){const prev=el('small',null,state);prev.className='previous';prev.textContent='Ricominciata '+p.restarts+(p.restarts===1?' volta':' volte')+' · turno massimo '+(p.bestCycle??p.cycle)+'/'+MAX_CYCLE+(p.finished?' · partite finite: '+p.finished:'');}
   const cell=el('td',null,tr);cell.className='row-actions';
   if(live&&p.ticket)btn('Link',()=>copy(classLink(s.code,p),'Link di '+p.alias+' copiato.'),cell,'small').setAttribute('aria-label','Copia il link di '+p.alias);
   if(live&&p.ticket)btn('QR',()=>{const big=cell.querySelector('.qr');if(big)big.remove();else qr(classLink(s.code,p),'QR di '+p.alias,cell,3);},cell,'small').setAttribute('aria-label','Mostra il QR di '+p.alias);
@@ -145,7 +147,7 @@ async function roster(s,box,rows){
  }
  if(live&&withKey.length)btn('Copia tutti i link',()=>copy(withKey.map(p=>p.alias+': '+classLink(s.code,p)).join('\n'),withKey.length+' link copiati: incollali nel registro o in un messaggio.'),tools);
  btn('Scarica CSV',()=>{
-  const csv=['codice,turno,stato,consenso,tensione,link',...rows.map(p=>[csvCell(p.alias),p.cycle,p.status,p.consent??'',p.tension??'',p.ticket&&live?csvCell(classLink(s.code,p)):''].join(','))].join('\n');
+  const csv=['codice,turno,stato,consenso,tensione,ripartenze,turno massimo,partite finite,link',...rows.map(p=>[csvCell(p.alias),p.cycle,p.status,p.consent??'',p.tension??'',p.restarts??0,p.bestCycle??p.cycle,p.finished??(p.status==='ended'?1:0),p.ticket&&live?csvCell(classLink(s.code,p)):''].join(','))].join('\n');
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='progressi-'+s.label.replace(/\W+/g,'-')+'.csv';a.click();URL.revokeObjectURL(a.href);
  },tools);
 }

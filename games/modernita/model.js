@@ -203,7 +203,7 @@ export function firstValid(s){
 // Codici di errore del backend mostrati allo studente che entra in una classe, e chiavi di testo dell'ingresso in classe.
 export const JOIN_ERRORS=['session-closed','session-expired','session-unavailable','enrollment-paused','class-full','alias-taken','invalid-alias','identity-conflict','invalid-request','not-configured','generic'];
 export const joinErrorKey=code=>JOIN_ERRORS.includes(code)?'join.error.'+code:'join.error.generic';
-export const CLASS_KEYS=['teacher.link','teacher.home.title','teacher.home.body','join.title','join.body','join.label','join.go','join.wait','join.ticket','class.syncWarning',...JOIN_ERRORS.map(c=>'join.error.'+c)];
+export const CLASS_KEYS=['teacher.link','teacher.home.title','teacher.home.body','join.title','join.body','join.label','join.go','join.wait','join.ticket','class.syncWarning','restartError',...JOIN_ERRORS.map(c=>'join.error.'+c)];
 
 // Chiavi di testo richieste dall'interfaccia, ricavate dai dati del motore (statiche e dinamiche).
 export function textKeys(){

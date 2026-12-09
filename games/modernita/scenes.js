@@ -2,8 +2,8 @@
 // Nessun SVG disegnato a mano: gli ambienti sono simboli del catalogo (o del kit minimo `modernita-*`, in bozza), le persone sono figure articolate.
 // Le scene derivano dallo stato della partita (`sceneState`, pura) e dal dizionario (etichette e didascalie in italiano e in arabo).
 // Epoca, limiti e motivazione di ogni simbolo: docs/ILLUSTRAZIONI-MODERNITA.md.
-import {current} from './campaign.js?v=m2';
-import {buildings} from './model.js?v=m2';
+import {current} from './campaign.js?v=m3';
+import {buildings} from './model.js?v=m3';
 
 export const FOCUS=['farm','workshops','trade','knowledge','city'];
 // Stati possibili di ogni scena (settori e panorama).

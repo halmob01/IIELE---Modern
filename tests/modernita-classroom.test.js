@@ -104,3 +104,35 @@ test('CSV cells are quoted and formulas are neutralised',()=>{
  assert.equal(csvCell('Anna R.'),'"Anna R."');
  assert.equal(csvCell('=SOMMA(A1)'),'"\'=SOMMA(A1)"');assert.equal(csvCell('@x'),'"\'@x"');assert.equal(csvCell('a"b'),'"a""b"');
 });
+
+test('restart: calls modernita_student with op restart and returns the new revision; sync keeps the revision separate from the turn',async()=>{
+ let revision=20;
+ const f=fakeFetch((url,call)=>call.body.p_op==='restart'?{ok:true,revision:++revision,restarts:1}:{ok:true,seed:7,revision}),storage=memory();
+ const c=createClassroom({settings:FAKE,fetchImpl:f,search:'?classe=0123456789ABCDEF',storage});
+ const id=await c.join('3B-01');
+ const r=await c.restart(id);
+ assert.equal(r.revision,21);
+ assert.equal(f.calls.at(-1).url,'https://progetto-di-prova.invalid/rest/v1/rpc/modernita_student');
+ assert.deepEqual(f.calls.at(-1).body,{p_game:'modernita',p_version:1,p_op:'restart',p_data:{code:'0123456789ABCDEF',secret:id.secret}});
+ assert.equal(f.calls.at(-1).init.headers.Authorization,undefined,'lo studente e anonimo');
+ // Dopo il restart la revisione (base+turno) cresce sempre, il turno riparte da 1.
+ await c.sync(id,1,false,{consent:50,tension:20},r.revision+1);
+ assert.deepEqual(f.calls.at(-1).body.p_data,{code:'0123456789ABCDEF',secret:id.secret,revision:22,cycle:1,consent:50,tension:20,status:'playing'});
+ await c.sync(id,2,false,{},r.revision+2);
+ assert.equal(f.calls.at(-1).body.p_data.revision,23);assert.equal(f.calls.at(-1).body.p_data.cycle,2);
+ // Senza revisione esplicita coincide con il turno (compatibilita con classi senza restart).
+ await c.sync(id,3);assert.equal(f.calls.at(-1).body.p_data.revision,3);
+ // Gli errori del server arrivano leggibili: classe chiusa, migrazione mancante.
+ const closed=createClassroom({settings:FAKE,fetchImpl:fakeFetch(()=>({ok:false,error:'session-closed'})),search:'?classe=0123456789ABCDEF',storage:memory()});
+ await assert.rejects(closed.restart({secret:id.secret}),/session-closed/);
+ const old=createClassroom({settings:FAKE,fetchImpl:fakeFetch(()=>({ok:false,error:'invalid-operation'})),search:'?classe=0123456789ABCDEF',storage:memory()});
+ await assert.rejects(old.restart({secret:id.secret}),/invalid-operation/);
+ // Modalita locale: nessuna chiamata.
+ const g=fakeFetch();
+ const local=createClassroom({settings:config,fetchImpl:g,search:'?classe=0123456789ABCDEF',storage:memory()});
+ await assert.rejects(local.restart({secret:id.secret}),/not-configured/);assert.equal(g.calls.length,0);
+});
+test('restartError exists in Italian and Arabic and the Arabic text is real Arabic',()=>{
+ const it=JSON.parse(readFileSync(new URL('../games/modernita/locales/it.json',import.meta.url),'utf8')),ar=JSON.parse(readFileSync(new URL('../games/modernita/locales/ar.json',import.meta.url),'utf8'));
+ assert.ok(it.restartError.length>10);assert.match(ar.restartError,/^[؀-ۿ\s:.،؟]+$/);
+});

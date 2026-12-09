@@ -9,6 +9,7 @@
   "finished": "La campagna è finita",
   "restart": "Ricomincia",
   "restartConfirm": "Vuoi cancellare questa partita?",
+  "restartError": "Non è stato possibile ricominciare: controlla la rete e riprova.",
   "orders": "Scegli due ordini",
   "unavailable": "Questa combinazione non è disponibile con le risorse attuali.",
   "board": "La città tra il 1355 e il 1590",

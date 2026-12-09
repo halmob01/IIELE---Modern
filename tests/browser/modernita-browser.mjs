@@ -512,7 +512,7 @@ try{
     const future=new Date(Date.now()+864e5).toISOString();
     const uuid=i=>'00000000-0000-4000-8000-'+String(i).padStart(12,'0');
     const CODE='0123456789ABCDEF';
-    const state={sessions:[],players:{},calls:[],oldDatabase:false,joinError:null,failUpdates:0,seed:7,unexpected:[]};
+    const state={sessions:[],players:{},calls:[],oldDatabase:false,joinError:null,failUpdates:0,failRestart:0,seed:7,unexpected:[]};
     const allPlayers=()=>Object.values(state.players).flat();
     const backend=async ctx=>{
      await ctx.route('**/games/modernita/config.js',r=>r.fulfill({contentType:'text/javascript',body:`export const config={supabaseUrl:'${FAKE}',supabaseKey:'chiave-di-prova-non-reale'};`}));
@@ -528,7 +528,8 @@ try{
        if(p_op==='add-players'&&state.oldDatabase)return ok({ok:false,error:'invalid-operation'});
        if(p_op==='create'){const id='s'+(state.sessions.length+1);state.sessions.unshift({id,label:p_data.label,code:p_data.code,expires:future,closed:null,enrollmentOpen:true});state.players[id]=[];return ok({ok:true,id});}
        if(p_op==='add-players'){const list=state.players[p_data.id];let added=0;for(const alias of p_data.aliases)if(!list.some(x=>x.alias===alias)){list.push({player:'p'+list.length,alias,revision:0,cycle:0,consent:null,tension:null,status:'joined',ticket:uuid(list.length+1)});added++;}return ok({ok:true,added,rows:list});}
-       if(p_op==='board')return ok({ok:true,rows:state.players[p_data.id]??[]});
+       // Come modernita_rows (migrazione restart): ripartenze, turno massimo e partite finite, con la partita in corso inclusa.
+       if(p_op==='board')return ok({ok:true,rows:(state.players[p_data.id]??[]).map(p=>({...p,restarts:p.restarts??0,bestCycle:Math.max(p.bestCycle??0,p.cycle),finished:(p.finished??0)+(p.status==='ended'?1:0)}))});
        return ok({ok:true});
       }
       if(path==='/rest/v1/rpc/modernita_student'){
@@ -541,8 +542,17 @@ try{
        if(p_op==='update'){
         if(state.failUpdates>0){state.failUpdates--;return r.fulfill({status:500,headers:cors,json:{message:'errore di prova'}});}
         const me=allPlayers().find(x=>x.ticket===p_data.secret);
+        // Come il server: una revisione che non cresce e' un salvataggio vecchio.
+        if(me&&p_data.revision<=me.revision)return ok({ok:false,error:'stale-progress'});
         if(me)Object.assign(me,{revision:p_data.revision,cycle:p_data.cycle,consent:p_data.consent??me.consent,tension:p_data.tension??me.tension,status:p_data.status});
         return ok({ok:true});
+       }
+       if(p_op==='restart'){
+        if(state.failRestart>0){state.failRestart--;return r.fulfill({status:500,headers:cors,json:{message:'errore di prova'}});}
+        const me=allPlayers().find(x=>x.ticket===p_data.secret);
+        if(!me)return ok({ok:false,error:'not-joined'});
+        Object.assign(me,{bestCycle:Math.max(me.bestCycle??0,me.cycle),finished:(me.finished??0)+(me.status==='ended'?1:0),restarts:(me.restarts??0)+1,revision:me.revision+1,cycle:0,consent:null,tension:null,status:'playing'});
+        return ok({ok:true,revision:me.revision,restarts:me.restarts});
        }
       }
       state.unexpected.push(path);return r.fulfill({status:404,headers:cors,json:{message:'non previsto'}});
@@ -579,11 +589,14 @@ try{
      assert.deepEqual(await contrastFailures(d),[],'area docenti con classe: contrasto');
      assert.deepEqual(await smallTargets(d),[],'area docenti con classe: bersagli');
      assert.equal(await h1Count(d),1);
-     await ctx.grantPermissions(['clipboard-read','clipboard-write'],{origin:new globalThis.URL(URL).origin});
-     await first.locator('.students tbody tr').first().locator('button',{hasText:'Link'}).click();
-     assert.match(await d.evaluate(()=>navigator.clipboard.readText()),/codice=2E-01&chiave=/,'link personale non copiato');
-     await first.locator('.actions button',{hasText:'Copia tutti i link'}).click();
-     assert.equal((await d.evaluate(()=>navigator.clipboard.readText())).split('\n').length,12,'elenco dei link incompleto');
+     // Lettura degli appunti solo in Chromium: WebKit di Playwright non conosce i permessi clipboard.
+     if(name==='chromium'){
+      await ctx.grantPermissions(['clipboard-read','clipboard-write'],{origin:new globalThis.URL(URL).origin});
+      await first.locator('.students tbody tr').first().locator('button',{hasText:'Link'}).click();
+      assert.match(await d.evaluate(()=>navigator.clipboard.readText()),/codice=2E-01&chiave=/,'link personale non copiato');
+      await first.locator('.actions button',{hasText:'Copia tutti i link'}).click();
+      assert.equal((await d.evaluate(()=>navigator.clipboard.readText())).split('\n').length,12,'elenco dei link incompleto');
+     }
      // Stampa: in stampa restano solo le schede.
      await first.locator('.actions button',{hasText:'Stampa schede'}).evaluate(()=>{});
      await d.evaluate(()=>{document.body.classList.add('printing');document.querySelector('.session').classList.add('print-target');});
@@ -633,6 +646,7 @@ try{
      const ctx=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});const page=await ctx.newPage();const log=netWatch(page);
      await backend(ctx);
      state.calls.length=0;
+     Object.assign(state.players[state.sessions.find(s=>s.label==='2E').id][0],{revision:0,cycle:0,consent:null,tension:null,status:'joined'});
      await page.goto(URL+'?classe='+CODE+'&codice=2E-01&chiave='+uuid(1));
      await page.locator('.join-form input').waitFor();
      assert.equal(await page.locator('.join-form input').inputValue(),'2E-01','codice non precompilato');
@@ -680,10 +694,73 @@ try{
      await page.locator('.join-form .primary').click();await page.locator('.narrative-page').waitFor();
      await next(page);
      assert.match(await page.locator('.turn-kicker').first().innerText(),/4/,'ripresa dal turno 4');
-     assert.equal(await page.locator('.quiet',{hasText:'Ricomincia'}).count(),0,'ricomincia in modalita classe');
+     // Ricomincia in classe: con la rete che non risponde la partita resta e compare l'errore leggibile; poi il server registra la nuova partita.
+     const sid=state.sessions.find(s=>s.label==='2E').id,me=()=>state.players[sid][0];
+     assert.equal(await page.locator('.quiet',{hasText:'Ricomincia'}).count(),1,'Ricomincia assente in modalita classe');
+     const dialogs=[];page.on('dialog',async x=>{dialogs.push({type:x.type(),message:x.message()});await x.accept();});
+     state.failRestart=1;
+     await page.locator('.quiet',{hasText:'Ricomincia'}).click();
+     for(let i=0;i<100&&dialogs.length<2;i++)await page.waitForTimeout(50);
+     assert.equal(dialogs[0].type,'confirm');assert.equal(dialogs[1].type,'alert');assert.match(dialogs[1].message,/Non è stato possibile ricominciare/);
+     assert.match(await page.locator('.turn-kicker').first().innerText(),/4/,'la partita e stata cancellata nonostante l errore');
+     assert.equal(me().restarts,undefined,'restart registrato nonostante l errore');
+     await page.locator('.quiet',{hasText:'Ricomincia'}).click();
+     await page.locator('.narrative-page').waitFor();
+     await expectCall(state,c=>c.body.p_op==='restart'&&c.body.p_data.secret===uuid(1),2000);
+     assert.equal(me().restarts,1);assert.equal(me().bestCycle,3,'turno massimo della partita lasciata');assert.equal(me().cycle,0);
+     assert.equal((await page.evaluate(code=>JSON.parse(localStorage.getItem('modernita.v1:classe:'+code)),CODE)).base,4,'revisione della nuova partita non salvata');
+     await toGame(page);
+     assert.match(await page.locator('.turn-kicker').first().innerText(),/\b1\b/,'la nuova partita non riparte dal turno 1');
+     await chooseOrders(page);await page.locator('.confirm-bar .primary').click();await page.locator('.report-page').waitFor();
+     await expectCall(state,c=>c.body.p_op==='update'&&c.body.p_data.cycle===1&&c.body.p_data.revision===5,2000);
+     assert.equal(await page.locator('.sync-warning').count(),0,'il progresso dopo Ricomincia e stato rifiutato');
+     assert.equal(me().cycle,1);assert.equal(me().revision,5);
      assert.ok(!state.calls.some(c=>/guerra/i.test(JSON.stringify(c))));
      assert.deepEqual(state.unexpected,[]);
      assert.deepEqual(log.errors.filter(e=>!/status of 500|Failed to load resource/.test(e)),[]);assert.deepEqual(log.external,[]);
+     await ctx.close();
+    }
+    // Risincronizzazione: un altro dispositivo (memoria vuota) entra con lo stesso QR dopo il Ricomincia, riparte dalla revisione del server e i suoi progressi sono accettati.
+    {
+     const ctx=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});const page=await ctx.newPage();const log=netWatch(page);
+     await backend(ctx);
+     const sid=state.sessions.find(s=>s.label==='2E').id,serverRevision=state.players[sid][0].revision;
+     assert.equal(serverRevision,5);
+     await page.goto(URL+'?classe='+CODE+'&codice=2E-01&chiave='+uuid(1));
+     await page.locator('.join-form .primary').click();await page.locator('.narrative-page').waitFor();
+     assert.equal((await page.evaluate(code=>JSON.parse(localStorage.getItem('modernita.v1:classe:'+code)),CODE)).base,serverRevision,'base non risincronizzata con il server');
+     await toGame(page);
+     await chooseOrders(page);await page.locator('.confirm-bar .primary').click();await page.locator('.report-page').waitFor();
+     await expectCall(state,c=>c.body.p_op==='update'&&c.body.p_data.cycle===1&&c.body.p_data.revision===serverRevision+1,2000);
+     assert.equal(await page.locator('.sync-warning').count(),0);
+     assert.equal(state.players[sid][0].revision,serverRevision+1);
+     assert.deepEqual(state.unexpected,[]);assert.deepEqual(log.errors.filter(e=>!/Failed to load resource/.test(e)),[]);assert.deepEqual(log.external,[]);
+     await ctx.close();
+    }
+    // Il docente vede la partita precedente: ripartenze, turno massimo, partite finite, e le stesse colonne nel CSV.
+    {
+     const ctx=await browser.newContext({viewport:{width:360,height:800},acceptDownloads:true});const d=await ctx.newPage();const log=netWatch(d);
+     await backend(ctx);
+     const sid=state.sessions.find(s=>s.label==='2E').id;
+     Object.assign(state.players[sid][1],{revision:30,cycle:0,consent:null,tension:null,status:'playing',restarts:2,bestCycle:20,finished:1});
+     await d.goto(URL+'docente.html');
+     await d.fill('#login input[name=email]','docente@example.invalid');await d.fill('#login input[name=password]','password-di-prova');
+     await d.locator('#login .primary').click();
+     const first=d.locator('.session',{hasText:'2E'}).first();
+     await first.locator('.students tbody tr').nth(12).waitFor();
+     assert.match(await first.locator('.students tbody tr').nth(0).locator('td').nth(3).innerText(),/in gioco\s+Ricominciata 1 volta · turno massimo 3\/20$/);
+     assert.match(await first.locator('.students tbody tr').nth(1).locator('td').nth(3).innerText(),/Ricominciata 2 volte · turno massimo 20\/20 · partite finite: 1/);
+     assert.equal(await first.locator('.students .previous').count(),2,'solo chi ha ricominciato mostra la partita precedente');
+     assert.match(await first.locator('.session-state').nth(1).innerText(),/13 studenti · 1 hanno finito la partita/,'conteggio dei finiti');
+     assert.ok(await overflow(d)<=2,'overflow con le partite precedenti');
+     assert.deepEqual(await contrastFailures(d),[],'partite precedenti: contrasto');assert.deepEqual(await smallTargets(d),[],'partite precedenti: bersagli');
+     const [dl]=await Promise.all([d.waitForEvent('download'),first.locator('.actions button',{hasText:'Scarica CSV'}).click()]);
+     const csv=(await import('node:fs')).readFileSync(await dl.path(),'utf8').split('\n');
+     assert.equal(csv[0],'codice,turno,stato,consenso,tensione,ripartenze,turno massimo,partite finite,link');
+     assert.match(csv[1],/^"2E-01",1,playing,\d*,\d*,1,3,0,/);
+     assert.match(csv[2],/^"2E-02",0,playing,,,2,20,1,/);
+     assert.match(csv[3],/^"2E-03",0,joined,,,0,0,0,/);
+     assert.deepEqual(state.unexpected,[]);assert.deepEqual(log.errors.filter(e=>!/Failed to load resource/.test(e)),[]);assert.deepEqual(log.external,[]);
      await ctx.close();
     }
     // Errori di ingresso leggibili, in italiano e in arabo; il pulsante si riabilita.

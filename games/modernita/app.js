@@ -1,28 +1,29 @@
-import {start,current,available,advance,summary,calendar,previewOrder} from './campaign.js?v=m2';
-import {catalogue} from './economy.js?v=m2';
-import {board} from './board.js?v=m2';
-import {plateFor} from './scenes.js?v=m2';
-import {sceneFigure} from './scene-host.js?v=m2';
-import {SAVE_KEY,MAX_TURNS,INDICATORS,indicators,outlookView,reasons,reasonText,coverage,orderStates,effectChips,sectorIds,sectorsOf,overridesWork,groupsView,serialize,restore,labelKey,explainKey,tutorialStep,activeStep,confirmKey,numbersView,previousOutcome,workPlanOf,tryPreview,reportView,joinErrorKey} from './model.js?v=m2';
+import {start,current,available,advance,summary,calendar,previewOrder} from './campaign.js?v=m3';
+import {catalogue} from './economy.js?v=m3';
+import {board} from './board.js?v=m3';
+import {plateFor} from './scenes.js?v=m3';
+import {sceneFigure} from './scene-host.js?v=m3';
+import {SAVE_KEY,MAX_TURNS,INDICATORS,indicators,outlookView,reasons,reasonText,coverage,orderStates,effectChips,sectorIds,sectorsOf,overridesWork,groupsView,serialize,restore,labelKey,explainKey,tutorialStep,activeStep,confirmKey,numbersView,previousOutcome,workPlanOf,tryPreview,reportView,joinErrorKey} from './model.js?v=m3';
 import {translator,applyLanguage} from '../../src/i18n/index.js';
-import {configured,code as classCode,ticket,join,sync,savedAlias} from './classroom.js?v=m2';
+import {configured,code as classCode,ticket,join,sync,restart,savedAlias} from './classroom.js?v=m3';
 
-const dictionaries=Object.fromEntries(await Promise.all(['it','ar'].map(async l=>[l,await (await fetch('./locales/'+l+'.json?v=m2')).json()])));
+const dictionaries=Object.fromEntries(await Promise.all(['it','ar'].map(async l=>[l,await (await fetch('./locales/'+l+'.json?v=m3')).json()])));
 const root=document.querySelector('#game'),live=document.querySelector('#live');
 const PROLOGUE=4;
 // In una classe la partita ha una chiave di salvataggio propria (col codice della classe): non si mescola con quella locale.
 const saveKey=SAVE_KEY+(classCode?':classe:'+classCode:'');
 const newSeed=()=>Date.now()%2**31; // il seed nasce solo qui: il motore non legge mai l'orologio
 
-let identity=null,syncFailed=false,lang='it',s=start(newSeed()),selected=[],decision=null,last=null,warning=false,t,sector='all',screen='home',prologue=0,skipTutorial=false,editOrders=false,announced=null,nextScreen='game',announcedStep=-1,pendingFocus=false,shownStep=null,shownTurn=-1;
+// base: revisione del server all'inizio della partita in corso (cresce a ogni Ricomincia in classe): la revisione inviata e' base+turni giocati.
+let base=0,identity=null,syncFailed=false,lang='it',s=start(newSeed()),selected=[],decision=null,last=null,warning=false,t,sector='all',screen='home',prologue=0,skipTutorial=false,editOrders=false,announced=null,nextScreen='game',announcedStep=-1,pendingFocus=false,shownStep=null,shownTurn=-1;
 try{
  lang=localStorage.getItem(SAVE_KEY+':lang')==='ar'?'ar':'it';
  skipTutorial=localStorage.getItem(SAVE_KEY+':tutorial')==='skip';
 }catch{/* localStorage non disponibile */}
 try{
  const raw=localStorage.getItem(saveKey);
- if(raw)s=restore(JSON.parse(raw));
-}catch{warning=true;s=start(newSeed());}
+ if(raw){const data=JSON.parse(raw);s=restore(data);base=Number.isSafeInteger(data.base)&&data.base>=0?data.base:0;}
+}catch{warning=true;s=start(newSeed());base=0;}
 
 function el(tag,txt,parent=root){const e=document.createElement(tag);if(txt!==null&&txt!==undefined)e.textContent=txt;parent.append(e);return e;}
 function button(txt,fn,parent=root,disabled=false,fid=null){const b=el('button',txt,parent);b.type='button';b.disabled=disabled;if(fid)b.dataset.fid=fid;b.addEventListener('click',fn);return b;}
@@ -30,8 +31,8 @@ function button(txt,fn,parent=root,disabled=false,fid=null){const b=el('button',
 function syncNote(){const p=document.createElement('p');p.className='sync-warning';p.setAttribute('role','status');p.textContent=t('class.syncWarning');return p;}
 function save(){
  // Dopo ogni turno il progresso va alla classe; un errore di rete non ferma la partita.
- if(identity&&s.index>0)sync(identity,s.index,!current(s),{consent:Math.round(s.economy.consent),tension:Math.round(s.economy.tension)}).then(()=>{syncFailed=false;document.querySelector('.sync-warning')?.remove();}).catch(()=>{syncFailed=true;if(!document.querySelector('.sync-warning'))root.prepend(syncNote());announce(t('class.syncWarning'));});
- try{localStorage.setItem(saveKey,JSON.stringify(serialize(s)));warning=false;}catch{warning=true;}
+ if(identity&&s.index>0)sync(identity,s.index,!current(s),{consent:Math.round(s.economy.consent),tension:Math.round(s.economy.tension)},base+s.index).then(()=>{syncFailed=false;document.querySelector('.sync-warning')?.remove();}).catch(()=>{syncFailed=true;if(!document.querySelector('.sync-warning'))root.prepend(syncNote());announce(t('class.syncWarning'));});
+ try{localStorage.setItem(saveKey,JSON.stringify({...serialize(s),base}));warning=false;}catch{warning=true;}
 }
 const number=n=>new Intl.NumberFormat(lang).format(n);
 const yearText=y=>String(y); // gli anni non hanno separatore delle migliaia
@@ -186,7 +187,7 @@ function narrative(){
   else screen='game';
   pendingFocus=true;render();window.scrollTo(0,0);
  },page);b.className='primary';
- if(home&&s.index&&!classCode)button(t('restart'),reset,page);
+ if(home&&s.index)button(t('restart'),reset,page);
  if(home&&!classCode){const box=el('aside',null,page);box.className='teacher-box';el('h2',t('teacher.home.title'),box);el('p',t('teacher.home.body'),box);const a=el('a',t('teacher.link'),box);a.href='docente.html';}
  if(intro)button(t('intro.skip'),()=>{screen='chapter';pendingFocus=true;render();window.scrollTo(0,0);},page).className='quiet';
 }
@@ -228,7 +229,7 @@ function finalScreen(){
  for(const h of [t('summary.year'),t('indicator.consent'),t('indicator.tension'),t('resource.food'),t('indicator.workforce')])el('th',h,head).scope='col';
  f.series.forEach((v,i)=>{const tr=el('tr',null,table);el('th',yearText(calendar[i].year),tr).scope='row';for(const x of [v.consent,v.tension,v.food,v.workforce])el('td',number(x),tr);});
  el('p',t('summary.question'),page).className='news-context';
- if(!classCode)button(t('restart'),reset,page).className='primary';
+ button(t('restart'),reset,page).className='primary';
 }
 
 
@@ -305,7 +306,10 @@ function joinPage(){
   try{
    identity=await join(field.value.trim());
    if(!s.index)s=start(identity.seed);
-   if(s.index>identity.revision)await sync(identity,s.index,!current(s),{consent:Math.round(s.economy.consent),tension:Math.round(s.economy.tension)});
+   // Risincronizzazione: se il server e' piu' avanti (partita ricominciata da un altro dispositivo, memoria locale persa) la nuova base e' la sua revisione;
+   // se il dispositivo e' piu' avanti del server, gli si manda il progresso.
+   if(base+s.index<identity.revision){base=identity.revision;save();}
+   else if(s.index&&base+s.index>identity.revision)await sync(identity,s.index,!current(s),{consent:Math.round(s.economy.consent),tension:Math.round(s.economy.tension)},base+s.index).catch(()=>{syncFailed=true;});
    // La chiave personale del QR non resta nell'indirizzo (cronologia, registri del sito): da ora l'identita' e' nella memoria del dispositivo.
    try{history.replaceState(null,'','?classe='+encodeURIComponent(classCode));}catch{/* indirizzo non modificabile */}
    screen='home';pendingFocus=true;render();
@@ -426,7 +430,7 @@ function flow(turn,view){
   nextScreen=current(s)&&current(s).level!==oldLevel?'chapter':'game';screen='report';
   selected=[];decision=null;sector='all';editOrders=false;shownStep=null;save();pendingFocus=true;render();window.scrollTo(0,0);
  },bar,!result,'confirm');confirmButton.className='primary';
- if(!classCode)button(t('restart'),reset,root).className='quiet';
+ button(t('restart'),reset,root).className='quiet';
  // Cambio di passo nello stesso turno: il focus e lo scorrimento vanno al nuovo passo; il tutorial lo annuncia.
  const changed=shownTurn===s.index&&shownStep!==null&&shownStep!==active;
  shownStep=active;shownTurn=s.index;
@@ -473,10 +477,16 @@ function columns(){
  root.append(left,right);
 }
 
-function reset(){
- if(classCode)return;
+// In classe il server registra la nuova partita (le precedenti restano visibili al docente). Se la rete non risponde la partita non viene cancellata;
+// a classe chiusa, scaduta o non trovata si ricomincia solo su questo dispositivo.
+const LOCAL_RESTART=['session-unavailable','session-closed','session-expired'];
+async function reset(){
  if(!confirm(t('restartConfirm')))return;
- s=start(newSeed());selected=[];decision=null;last=null;screen='home';prologue=0;sector='all';editOrders=false;shownStep=null;save();pendingFocus=true;render();window.scrollTo(0,0);
+ if(classCode&&identity){
+  try{const r=await restart(identity);if(Number.isSafeInteger(r.revision))base=r.revision;}
+  catch(err){if(!LOCAL_RESTART.includes(err.message)){alert(t('restartError'));return;}}
+ }
+ s=start(classCode&&identity?identity.seed:newSeed());selected=[];decision=null;last=null;screen='home';prologue=0;sector='all';editOrders=false;shownStep=null;save();pendingFocus=true;render();window.scrollTo(0,0);
 }
 document.querySelector('#brand').onclick=()=>{screen='home';pendingFocus=true;render();window.scrollTo(0,0);};
 for(const l of ['it','ar'])document.querySelector('#'+l).onclick=()=>{lang=l;try{localStorage.setItem(SAVE_KEY+':lang',l);}catch{warning=true;}render();};

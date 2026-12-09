@@ -46,12 +46,15 @@ export function createClassroom({settings=config,fetchImpl=globalThis.fetch,sear
  }
  // Progressione: `index` e' il numero di turni giocati (0-20), `ended` vale a fine partita (anche per crollo prima del ventesimo turno).
  // `indicators` ({consent,tension}, interi 0-100) arrivano al docente per il confronto fra studenti; se mancano non si inviano.
- const sync=(identity,index,ended=index>=MAX_CYCLE,indicators={})=>rpc('student','update',{code,secret:identity.secret,revision:index,cycle:index,...pick(indicators),status:ended?'ended':'playing'});
- return {configured,request,rpc,code,ticket,join,sync,savedAlias,url:conf?.url??''};
+ // `revision` e' separata dal turno e cresce sempre (anche dopo Ricomincia): vale base+index, dove base e' la revisione del server all'inizio della partita in corso. Se manca, coincide con il turno.
+ const sync=(identity,index,ended=index>=MAX_CYCLE,indicators={},revision=index)=>rpc('student','update',{code,secret:identity.secret,revision,cycle:index,...pick(indicators),status:ended?'ended':'playing'});
+ // Nuova partita in classe: il server azzera il turno e gli indicatori, conserva le partite precedenti per il docente e restituisce la nuova revisione (migrazione modernita-classroom-restart.sql).
+ const restart=identity=>rpc('student','restart',{code,secret:identity.secret});
+ return {configured,request,rpc,code,ticket,join,sync,restart,savedAlias,url:conf?.url??''};
 }
 
 // Cella del CSV: racchiusa tra virgolette; un testo che inizia come una formula (= + @ -) è neutralizzato.
 export const csvCell=v=>'"'+String(v).replace(/^[=+@-]/,"'$&").replaceAll('"','""')+'"';
 
 const client=createClassroom();
-export const {configured,request,rpc,code,ticket,join,sync,savedAlias}=client;
+export const {configured,request,rpc,code,ticket,join,sync,restart,savedAlias}=client;
