@@ -7,10 +7,13 @@ import {lowest} from '../../src/economy/relations.js';
 export const SAVE_KEY='modernita.v1';
 export const MAX_TURNS=20;
 export const STOCKS=['food','goods','trade','cash'];
-export const MAIN=['food','goods','trade','cash','consent','tension'];
-export const SECONDARY=['debt','price','workforce','knowledge'];
+// Cinque indicatori principali, vincolanti: nessun altro. Gli altri stanno nel pannello "Dettagli".
+export const INDICATORS=['food','goods','cash','consent','tension'];
+export const MAIN=INDICATORS;
+export const SECONDARY=['trade','debt','price','workforce','knowledge'];
 export const REGIME_KINDS=['labor','guild','press','fiscal'];
 export const labelKey=id=>(STOCKS.includes(id)?'resource.':'indicator.')+id;
+export const explainKey=id=>labelKey(id)+'.explain';
 export const value=(e,id)=>e.stocks[id]??e[id];
 
 // Soglie di allerta: il segno "!" e il testo `danger.<id>` compaiono oltre la soglia.
@@ -19,15 +22,16 @@ export function alertOf(id,n){const th=THRESHOLDS[id];if(!th)return false;return
 // Per la tensione un aumento e' un peggioramento: il segno del giudizio e' invertito.
 export const tone=(id,delta)=>delta===0?'neutral':((id==='tension')===(delta<0))?'good':'bad';
 
-export function indicatorRow(e,id,before=null){
- const n=value(e,id),delta=before?n-value(before,id):null;
- return {id,label:labelKey(id),value:n,delta,tone:delta===null?null:tone(id,delta),alert:alertOf(id,n),alertKey:THRESHOLDS[id]?'danger.'+id:null};
+// `needs` ({food,goods}): il fabbisogno del turno sta dentro l'indicatore (viveri e beni), con `short` se la scorta non lo copre.
+export function indicatorRow(e,id,before=null,needs=null){
+ const n=value(e,id),delta=before?n-value(before,id):null,need=needs?.[id]??null;
+ return {id,label:labelKey(id),value:n,delta,tone:delta===null?null:tone(id,delta),alert:alertOf(id,n),alertKey:THRESHOLDS[id]?'danger.'+id:null,need,needKey:need===null?null:'need.'+id,short:need!==null&&n<need};
 }
 // Indicatori principali, secondari e regimi correnti; con `before` calcola variazioni (anteprima o resoconto).
-export function indicators(e,before=null){
+export function indicators(e,before=null,needs=null){
  return {
-  main:MAIN.map(id=>indicatorRow(e,id,before)),
-  secondary:SECONDARY.map(id=>indicatorRow(e,id,before)),
+  main:INDICATORS.map(id=>indicatorRow(e,id,before,needs)),
+  secondary:SECONDARY.map(id=>({...indicatorRow(e,id,before),explainKey:explainKey(id)})),
   regimes:REGIME_KINDS.map(kind=>({kind,value:e[kind],key:'regime.'+kind+'.'+e[kind],changed:!!before&&before[kind]!==e[kind]}))
  };
 }
@@ -39,8 +43,10 @@ export function outlookView(s){
  return {demand:o.externalDemand,foodNeed:o.foodNeed,goodsNeed:o.goodsNeed,harvestKey:'outlook.harvest.'+o.harvest,epidemic:o.epidemic,uncertain:available(s).some(a=>a.id==='venture'),foodWarningKey:o.foodWarning?'outlook.food.'+o.foodWarning:null};
 }
 
-// Cause di un resoconto o di un'anteprima, in ordine di importanza. Voci: {key,params}; `params.project` e' un id da tradurre.
-export function reasons(result,limit=4){
+// Cause di un resoconto o di un'anteprima, in ordine di importanza: carenze, debito non pagato, consenso, edifici, deperimento,
+// popolazione, regimi cambiati. La vendita esterna non e' una causa: sta nella riga neutra della copertura.
+// Voci: {key,params,translate}; `params.project` e' un id da tradurre, `translate` elenca i parametri che sono gia' chiavi di testo.
+export function reasons(result,limit=4,before=null){
  const out=[],g=result.gaps??{};
  if(g.food>0)out.push({key:'reason.food',params:{n:g.food}});
  if(g.goods>0)out.push({key:'reason.goods',params:{n:g.goods}});
@@ -52,14 +58,14 @@ export function reasons(result,limit=4){
  if(result.spoiled>0)out.push({key:'reason.spoiled',params:{n:result.spoiled}});
  const p=result.population;
  if(p)out.push({key:'reason.population',params:{births:p.births,deaths:p.deaths,arrivals:p.arrivals,departures:p.departures}});
- const tr=result.trade;
- if(tr){if(tr.unsold>0)out.push({key:'reason.unsold',params:{n:tr.unsold}});else if(tr.sold>0)out.push({key:'reason.sold',params:{n:tr.sold}});}
+ if(before&&result.state)for(const ch of regimeChanges(before,result.state))out.push({key:'reason.regime',params:{name:'indicator.'+ch.kind,value:ch.key},translate:['name','value']});
  if(!out.length)out.push({key:'reason.stable',params:{}});
  return out.slice(0,limit);
 }
 export function reasonText(item,t){
  const params={...item.params};
  if(params.project!==undefined)params.project=t('project.'+params.project);
+ for(const k of item.translate??[])params[k]=t(params[k]);
  return t(item.key,params);
 }
 
@@ -90,12 +96,12 @@ export function orderStates(s,selected,decision){
  const orders=available(s),locked=!!t.dilemma&&decision===null;
  return orders.map(a=>{
   const chosen=selected.includes(a.id);
-  const conflict=selected.some(x=>x!==a.id&&keyOf(orders.find(o=>o.id===x)??{policy:{}})===keyOf(a));
-  const reason=chosen?null:locked?'order.disabled.dilemma':selected.length>=2?'order.disabled.limit':conflict?'order.disabled.conflict':null;
-  return {id:a.id,chosen,disabled:!chosen&&!!reason,reason,project:a.policy.project??null,cost:a.policy.project?catalogue[a.policy.project].cost:null,effect:previewOrder(s,a.id,decision),sectors:sectorsOf(a.id)};
+  const blocker=selected.find(x=>x!==a.id&&keyOf(orders.find(o=>o.id===x)??{policy:{}})===keyOf(a))??null;
+  const reason=chosen?null:locked?'order.disabled.dilemma':selected.length>=2?'order.disabled.limit':blocker?'order.disabled.conflict':null;
+  return {id:a.id,chosen,disabled:!chosen&&!!reason,reason,blocker:reason==='order.disabled.conflict'?blocker:null,project:a.policy.project??null,cost:a.policy.project?catalogue[a.policy.project].cost:null,effect:previewOrder(s,a.id,decision),sectors:sectorsOf(a.id)};
  });
 }
-export const effectChips=effect=>effect?['food','goods','trade','cash','consent','tension'].filter(id=>effect[id]!==0).map(id=>({id,label:labelKey(id),delta:effect[id],tone:tone(id,effect[id])})):[];
+export const effectChips=effect=>effect?INDICATORS.filter(id=>effect[id]!==0).map(id=>({id,label:labelKey(id),delta:effect[id],tone:tone(id,effect[id])})):[];
 // Anteprima valida solo con due ordini compatibili e, se c'e', la decisione del dilemma.
 export function tryPreview(s,selected,decision){
  const t=current(s);
@@ -133,6 +139,48 @@ export function boardView(s){
  const by=ordersBySector(s),b=buildings(s);
  return sectorIds.map(id=>({id,orders:by[id].length,status:sectorStatus(s,id),buildings:b.filter(x=>x.zone===id)}));
 }
+// Passo aperto del turno, uno solo alla volta: decisione (se c'e' il dilemma), ordini, controllo e conferma.
+// `edit` riapre gli ordini dopo che ne sono stati scelti due ("Cambia").
+export function activeStep({dilemma,decision,count,edit=false}){
+ if(dilemma&&decision===null)return 'decide';
+ return count<2||edit?'orders':'confirm';
+}
+// Etichetta del pulsante di conferma: dice che cosa manca.
+export const confirmKey=(hasDilemma,decision,count)=>(hasDilemma&&decision===null)?'confirm.need.dilemma':count===0?'confirm.need.two':count===1?'confirm.need.one':'confirm';
+// Stima con uno o due ordini: somma degli effetti dei singoli ordini (`previewOrder`) sui cinque indicatori.
+// Con due ordini validi l'anteprima esatta (`preview`) la sostituisce.
+export function estimateState(s,ids,decision){
+ const e=s.economy,out={...e,stocks:{...e.stocks}};
+ for(const id of INDICATORS){
+  const d=ids.reduce((n,o)=>n+(previewOrder(s,o,decision)?.[id]??0),0);
+  if(id in e.stocks)out.stocks[id]=Math.max(0,e.stocks[id]+d);else out[id]=Math.max(0,Math.min(100,e[id]+d));
+ }
+ return out;
+}
+// Che cosa mostrano i numeri grandi: la situazione attuale, la stima (un ordine) o l'anteprima esatta (due ordini).
+export function numbersView(s,selected,decision){
+ const t=current(s),ready=!!t&&selected.length>0&&!(t.dilemma&&decision===null);
+ if(!ready)return {mode:'now',state:s.economy,result:null};
+ const pv=tryPreview(s,selected,decision);
+ if(pv)return {mode:'preview',state:pv.result.state,result:pv.result};
+ return {mode:'estimate',state:estimateState(s,selected,decision),result:null};
+}
+// Esito del turno precedente per la colonna della situazione: ordini e al massimo tre cause (anche dopo una ricarica, dalla cronologia).
+export function previousOutcome(s,last=null){
+ const entry=s.history.at(-1);if(!entry)return null;
+ return {ids:entry.ids,reasons:reasons(last?.result??entry,3)};
+}
+// Piano della manodopera in vigore (o quello dell'ordine di lavoro scelto): campi, botteghe, commercio, cantieri.
+export function workPlanOf(s,selected=[]){
+ const chosen=available(s).filter(a=>selected.includes(a.id));
+ return chosen.find(a=>a.policy.work)?.policy.work??s.policy.work;
+}
+// Resoconto del turno appena concluso: i cinque indicatori prima e dopo, fabbisogni coperti, al massimo cinque cause.
+// `before`/`after` sono gli stati dell'economia prima e dopo la conferma (dopo include l'eventuale premio del capitolo).
+export function reportView({before,after,result,ids,chapter=null}){
+ return {ids,rows:INDICATORS.map(id=>({...indicatorRow(after,id,before),before:value(before,id),after:value(after,id)})),coverage:coverage(result),reasons:reasons(result,5,before),chapter};
+}
+
 // Passo del tutorial del primo turno: 0 decisione, 1 primo ordine, 2 secondo ordine, 3 lettura degli indicatori.
 export const tutorialStep=(hasDilemma,decision,count)=>(hasDilemma&&decision===null)?0:count===0?1:count===1?2:3;
 
@@ -164,22 +212,23 @@ export function textKeys(){
  for(const p of ['agrarian','artisan','mercantile','mixed'])k.push('profile.'+p,'profile.'+p+'.body');
  for(const g of groupsByLevel.flat())k.push('group.'+g,'group.'+g+'.request');
  for(const p of Object.keys(catalogue))k.push('project.'+p);
- for(const id of MAIN.concat(SECONDARY))k.push(labelKey(id));
+ for(const id of INDICATORS.concat(SECONDARY))k.push(labelKey(id));
  for(const id of STOCKS)k.push('resource.'+id+'.explain');
  for(const id of Object.keys(THRESHOLDS))k.push('danger.'+id);
  for(const id of ['consent','tension','debt','price','workforce','knowledge','labor','guild','press','fiscal'])k.push('indicator.'+id+'.explain');
  for(const [kind,vals] of Object.entries(regimes)){k.push('indicator.'+kind);for(const v of vals)k.push('regime.'+kind+'.'+v);}
  for(const id of sectorIds)k.push('sector.'+id,'sector.help.'+id,'board.state.'+id);
- for(const key of ['food','goods','unpaid','consentDown','consentUp','health','completed','spoiled','population','unsold','sold','stable'])k.push('reason.'+key);
+ for(const key of ['food','goods','unpaid','consentDown','consentUp','health','completed','spoiled','population','regime','stable'])k.push('reason.'+key);
  for(const key of ['food','goods','external'])k.push('cover.'+key);
- k.push('outlook.title','outlook.harvest.poor','outlook.harvest.fair','outlook.harvest.good','outlook.epidemic','outlook.ventureRisk','outlook.food.low','outlook.food.critical','outlook.demand','outlook.need');
- k.push('alarm.warn','alarm.why','bar.empty','bar.one','bar.ready','bar.dilemma','bar.remove');
+ k.push('outlook.harvest.poor','outlook.harvest.fair','outlook.harvest.good','outlook.epidemic','outlook.ventureRisk','outlook.food.low','outlook.food.critical','outlook.external','need.food','need.goods');
+ k.push('alarm.warn','alarm.why','bar.remove','confirm.need.dilemma','confirm.need.two','confirm.need.one');
+ k.push('flow.label','step.decide','step.orders','step.confirm','step.change','step.locked.orders','step.locked.confirm','goal.label','filter.on','filter.all','details.more','work.construction','workPlan','plan.persist','prev.title','prev.orders');
  k.push('chapter.met','chapter.missed','chapter.resultTitle','chapter.start');
- k.push('summary.compare','summary.start','summary.end','summary.facts','summary.chapters','summary.years','summary.year','summary.met','summary.missed','summary.question','summary.profile','summary.regimes','happened.regime');
+ k.push('summary.compare','summary.start','summary.end','summary.facts','summary.chapters','summary.years','summary.year','summary.met','summary.missed','summary.question','summary.profile','summary.regimes');
  k.push('fact.food','fact.goods','fact.tension','fact.consent','fact.debt','fact.built','fact.builtNone','fact.orders','fact.workforce','fact.knowledge','fact.sold');
  k.push('intro.skip','intro.indicators','order.why','order.disabled.dilemma','order.disabled.limit','order.disabled.conflict');
  k.push('tutorial.skip','tutorial.next','guide.step','guide.0','guide.1','guide.2','guide.3');
- k.push('preview.heading','happened.title','trade.note','dilemma.override','dilemma.choose','news.heading','metrics.secondary','metrics.regimes','metrics.preview','metrics.main','metrics.change');
+ k.push('preview.heading','trade.note','dilemma.override','dilemma.choose','news.heading','metrics.secondary','metrics.regimes','metrics.main','metrics.change');
  k.push('social.title','social.relation','social.inspect','social.note');
  k.push('board.orders','board.map','board.site','board.ruin');
  k.push('home.how.0','home.how.1','home.how.2','home.title','home.body','home.start','home.resume','restart','restartConfirm','saveWarning','continue','confirm','unavailable','finished','orders','board','allOrders','ordersSelected','effects.hint','effects.none','projectCost','projectRemaining','projectProgress','turn','year','title','preview','state','economicDetails');

@@ -1,8 +1,9 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';
 import {translator} from '../src/i18n/index.js';
 import {start,current,available,advance,calendar,actions,dilemmas,sectors} from '../games/modernita/campaign.js';
-import {visibleGroups,catalogue,initial,groupsByLevel} from '../games/modernita/economy.js';
-import {SAVE_KEY,MAIN,SECONDARY,THRESHOLDS,alertOf,tone,indicators,indicatorRow,reasons,reasonText,coverage,ordersBySector,sectorsOf,sectorIds,orderStates,groupsView,serialize,restore,firstValid,tryPreview,textKeys,buildings,buildingZone,boardView,effectChips,tutorialStep} from '../games/modernita/model.js';
+import {visibleGroups,catalogue,initial,groupsByLevel,params} from '../games/modernita/economy.js';
+const params2=()=>params;
+import {SAVE_KEY,INDICATORS,MAIN,SECONDARY,THRESHOLDS,alertOf,tone,indicators,indicatorRow,reasons,reasonText,coverage,ordersBySector,sectorsOf,sectorIds,orderStates,groupsView,serialize,restore,firstValid,tryPreview,textKeys,labelKey,buildings,buildingZone,boardView,effectChips,tutorialStep,activeStep,confirmKey,previousOutcome,workPlanOf,outlookView,regimeChanges} from '../games/modernita/model.js';
 
 const d=Object.fromEntries(['it','ar'].map(l=>[l,JSON.parse(readFileSync(new URL('../games/modernita/locales/'+l+'.json',import.meta.url)))]));
 const play=(seed=3,onTurn=()=>{})=>{
@@ -53,7 +54,9 @@ test('indicators: alert at thresholds, tension sign inverted, deltas from before
  assert.equal(tone('tension',3),'bad');assert.equal(tone('tension',-3),'good');assert.equal(tone('consent',3),'good');assert.equal(tone('consent',-3),'bad');assert.equal(tone('food',0),'neutral');
  const a=initial(),b=structuredClone(a);b.consent+=5;b.tension-=4;b.stocks.food-=7;
  const v=indicators(b,a);
- assert.deepEqual(v.main.map(r=>r.id),MAIN);assert.deepEqual(v.secondary.map(r=>r.id),SECONDARY);
+ assert.deepEqual(v.main.map(r=>r.id),['food','goods','cash','consent','tension'],'cinque indicatori principali, nessun altro');assert.deepEqual(INDICATORS,MAIN);
+ assert.deepEqual(v.secondary.map(r=>r.id),['trade','debt','price','workforce','knowledge']);assert.deepEqual(v.secondary.map(r=>r.id),SECONDARY);
+ assert.ok(v.secondary.every(r=>r.explainKey===labelKey(r.id)+'.explain'));
  const row=id=>v.main.find(r=>r.id===id);
  assert.equal(row('consent').delta,5);assert.equal(row('consent').tone,'good');
  assert.equal(row('tension').delta,-4);assert.equal(row('tension').tone,'good');
@@ -130,5 +133,74 @@ test('a full game driven only by the view model ends in the final or in collapse
   const s=play(seed,()=>{turns++;});
   assert.ok(turns<=20&&(s.collapsed||!current(s)),'seed '+seed);
   assert.ok(calendar.length===20);
+ }
+});
+
+
+test('F1: the five main indicators carry the turn need inside, secondary ones do not',()=>{
+ const s=start(1),o=outlookView(s),needs={food:o.foodNeed,goods:o.goodsNeed};
+ const v=indicators(s.economy,null,needs);
+ assert.equal(v.main.length,5);
+ const food=v.main.find(r=>r.id==='food'),goods=v.main.find(r=>r.id==='goods');
+ assert.equal(food.need,o.foodNeed);assert.equal(food.needKey,'need.food');assert.equal(goods.need,o.goodsNeed);
+ assert.equal(food.short,s.economy.stocks.food<o.foodNeed);
+ for(const id of ['cash','consent','tension']){const r=v.main.find(x=>x.id===id);assert.equal(r.need,null);assert.equal(r.short,false);}
+ assert.equal(indicators({...s.economy,stocks:{...s.economy.stocks,food:3}},null,needs).main[0].short,true);
+ assert.ok(v.secondary.every(r=>r.need===null));
+ assert.ok(!('external' in needs),'la domanda esterna non genera un fabbisogno');
+});
+test('F2: one open step at a time, in order: decision, orders, confirm',()=>{
+ assert.equal(activeStep({dilemma:true,decision:null,count:0}),'decide');
+ assert.equal(activeStep({dilemma:true,decision:'x',count:0}),'orders');
+ assert.equal(activeStep({dilemma:false,decision:null,count:0}),'orders');
+ assert.equal(activeStep({dilemma:false,decision:null,count:1}),'orders');
+ assert.equal(activeStep({dilemma:false,decision:null,count:2}),'confirm');
+ assert.equal(activeStep({dilemma:false,decision:null,count:2,edit:true}),'orders');
+ assert.equal(activeStep({dilemma:true,decision:null,count:2,edit:true}),'decide');
+});
+test('F3: the confirm button says what is missing',()=>{
+ assert.equal(confirmKey(true,null,0),'confirm.need.dilemma');assert.equal(confirmKey(true,null,2),'confirm.need.dilemma');
+ assert.equal(confirmKey(false,null,0),'confirm.need.two');assert.equal(confirmKey(true,'x',1),'confirm.need.one');
+ assert.equal(confirmKey(true,'x',2),'confirm');assert.equal(confirmKey(false,null,2),'confirm');
+});
+test('F3: incompatible orders name their blocker',()=>{
+ const s=start(1),st=orderStates(s,['balanced'],'bargain');
+ const farm=st.find(o=>o.id==='farm-first');
+ assert.equal(farm.reason,'order.disabled.conflict');assert.equal(farm.blocker,'balanced');
+ assert.ok(st.filter(o=>!o.disabled).every(o=>o.blocker===null));
+ for(const l of ['it','ar'])assert.match(translator(d,l)('order.disabled.conflict',{name:translator(d,l)('action.balanced')}),/\S/);
+});
+test('F4: causes include changed regimes and never the external sale',()=>{
+ const s=start(1),p=tryPreview(s,['balanced','loan'],'bound');
+ const r=reasons(p.result,20,s.economy);
+ assert.ok(r.some(x=>x.key==='reason.regime'),'regime cambiato dalla decisione');
+ assert.ok(r.every(x=>!/sold|unsold/.test(x.key)));
+ const text=reasonText(r.find(x=>x.key==='reason.regime'),translator(d,'it'));assert.match(text,/Regime del lavoro/);
+ assert.deepEqual(regimeChanges(s.economy,p.result.state).map(c=>c.kind),['labor']);
+ assert.ok(reasons(p.result,3,s.economy).length<=3);
+});
+test('F2: previous outcome comes from the history, also after a reload',()=>{
+ let s=start(2);assert.equal(previousOutcome(s),null);
+ const m=firstValid(s);s=advance(s,m.ids,m.decision);
+ const o=previousOutcome(s);assert.deepEqual(o.ids,m.ids);assert.ok(o.reasons.length>=1&&o.reasons.length<=3);
+ assert.deepEqual(previousOutcome(restore(serialize(s))).ids,m.ids);
+ assert.deepEqual(Object.keys(workPlanOf(s)).sort(),['construction','farm','trade','workshops']);
+ assert.equal(workPlanOf(s,['farm-first']).farm,42);
+});
+test('texts: every literal t(...) key used by the interface exists in both dictionaries',()=>{
+ const missing=[];
+ for(const f of ['app.js','board.js','model.js'])for(const m of readFileSync(new URL('../games/modernita/'+f,import.meta.url),'utf8').matchAll(/\bt\('([a-zA-Z0-9_.-]+)'[,)]/g))for(const l of ['it','ar'])if(typeof d[l][m[1]]!=='string')missing.push(l+' '+f+' '+m[1]);
+ assert.deepEqual(missing,[]);
+});
+test('texts: costs and incomes quoted in order hints match the engine',()=>{
+ const E=params2();
+ for(const [order,project] of [['build-market','market'],['build-warehouse','warehouse'],['build-hospital','hospital'],['build-school','school'],['build-bank','bank'],['build-press','press'],['build-port','port'],['build-offices','offices']]){
+  const c=catalogue[project];
+  for(const l of ['it','ar'])assert.ok(d[l]['action.'+order+'.hint'].includes(String(c.cost)),l+' '+order+' costo '+c.cost);
+ }
+ for(const l of ['it','ar']){
+  assert.ok(d[l]['action.build-bank.hint'].includes(String(E.bankIncome)),l+' banca: entrate');
+  assert.ok(d[l]['action.build-press.hint'].includes(String(E.pressIncome)),l+' tipografia: entrate');
+  assert.ok(d[l]['action.build-offices.hint'].includes(String(E.officesIncome)),l+' uffici: entrate');
  }
 });

@@ -51,9 +51,13 @@ const h1Count=page=>page.locator('h1').count();
 // Etichette dei settori non troncate: nessun testo dentro la mappa supera la larghezza del proprio pulsante.
 const clippedMap=page=>page.evaluate(()=>[...document.querySelectorAll('.zone')].flatMap(z=>{const zr=z.getBoundingClientRect();return [...z.querySelectorAll('span')].filter(x=>{const r=x.getBoundingClientRect();return r.width>0&&(r.right>zr.right+1||r.left<zr.left-1||x.scrollWidth>x.clientWidth+1);}).map(x=>x.textContent);}));
 const next=page=>page.locator('.narrative-page .primary').click();
-// Sceglie la decisione (se c'e') e due ordini che producano un'anteprima valida.
+// Sceglie la decisione (se c'e') e due ordini che producano un'anteprima valida. Con due ordini il passo degli ordini si chiude:
+// per ritentare si riapre con "Cambia".
 async function chooseOrders(page){
+ const primary=page.locator('.confirm-bar .primary');
+ if(await primary.isEnabled())return;
  if(await page.locator('.decision-panel').count())await page.locator('.decision-panel button').first().click();
+ if(!(await page.locator('.step-card.is-active[data-step=orders]').count()))await page.locator('[data-fid=change-orders]').click();
  const cards=page.locator('.orders .explained-order');
  const total=await cards.count();
  for(let i=0;i<total;i++){
@@ -63,7 +67,8 @@ async function chooseOrders(page){
    await a.click();
    if(await b.isEnabled()){
     await b.click();
-    if(await page.locator('.confirm-bar .primary').isEnabled())return;
+    if(await primary.isEnabled())return;
+    await page.locator('[data-fid=change-orders]').click();
     await cards.nth(j).click();
    }
    await cards.nth(i).click();
@@ -105,20 +110,31 @@ try{
     await next(page);
     assert.match(await page.locator('.narrative-kicker').innerText(),/1 \/ 3/);
     await next(page);await next(page);
-    assert.equal(await page.locator('.indicator-help dt').count(),10,'indicatori non spiegati');
+    assert.equal(await page.locator('.indicator-help dt').count(),5,'cinque indicatori principali spiegati');
     assert.ok(await page.locator('.quiet',{hasText:/Salta/}).count()===1,'pulsante Salta assente');
     await next(page);
     // Capitolo, poi primo turno con tutorial
     assert.ok(await page.locator('.narrative-page h1').innerText(),'capitolo');
     await next(page);
-    assert.equal(await page.locator('.coach-tip').count(),1,'tutorial del primo turno assente');
-    assert.equal(await page.locator('.coach').count(),1,'elemento evidenziato assente');
+    assert.equal(await page.locator('.step-tip').count(),1,'tutorial del primo turno assente');
+    assert.equal(await page.locator('.step-card.is-active').count(),1,'un solo passo aperto');
     assert.equal(await page.locator('.sector-map button.zone').count(),5,'mappa dei settori');
-    assert.equal(await page.locator('.metrics-grid.main-grid > div').count(),6,'indicatori principali');
+    assert.equal(await page.locator('.metrics-grid.main-grid > div').count(),5,'cinque indicatori principali');
     const bar=await page.locator('.confirm-bar .primary').boundingBox();
     assert.ok(bar&&bar.y>=0&&bar.y+bar.height<=h+1,'barra di conferma fuori dallo schermo');
     // Gli ordini sono bloccati finche' non si sceglie la decisione
     assert.ok(await page.locator('.orders .explained-order:not(:disabled)').count()===0,'ordini non bloccati dal dilemma');
+    // Decisione: si apre il passo degli ordini; la mappa filtra e la spiegazione si apre senza ridisegnare
+    await page.locator('.decision-panel button').first().click();
+    // La mappa filtra gli ordini
+    const all=await page.locator('.orders .explained-order').count();
+    await page.locator('.zone[data-zone=city]').click();
+    assert.ok(await page.locator('.orders .explained-order').count()<=all,'filtro del settore');
+    assert.equal(await page.locator('.zone[data-zone=city]').getAttribute('aria-pressed'),'true');
+    await page.locator('.map-all').click();
+    // Spiegazione di un ordine senza ridisegnare
+    await page.locator('.info-toggle').first().click();
+    assert.equal(await page.locator('.info-toggle').first().getAttribute('aria-expanded'),'true');
     await chooseOrders(page);
     assert.ok(await page.locator('.effect').count()>0,'effetti per ordine mancanti');
     assert.equal(await page.locator('.main-grid.is-preview').count(),1,'anteprima negli indicatori mancante');
@@ -133,15 +149,6 @@ try{
      await page.screenshot({path:join(shots,'modernita-mobile-ar.png'),fullPage:true});
      await page.locator('#it').click();
     }
-    // La mappa filtra gli ordini
-    const all=await page.locator('.orders .explained-order').count();
-    await page.locator('.zone[data-zone=city]').click();
-    assert.ok(await page.locator('.orders .explained-order').count()<=all,'filtro del settore');
-    assert.equal(await page.locator('.zone[data-zone=city]').getAttribute('aria-pressed'),'true');
-    await page.locator('.map-all').click();
-    // Spiegazione di un ordine senza ridisegnare
-    await page.locator('.info-toggle').first().click();
-    assert.equal(await page.locator('.info-toggle').first().getAttribute('aria-expanded'),'true');
     await page.locator('.confirm-bar .primary').click();
     assert.equal(await page.locator('.turn-feedback[aria-live]').count(),0,'il resoconto ridisegnato non deve essere la regione live');
     assert.match(await page.locator('.turn-kicker').first().innerText(),/2/);
@@ -212,8 +219,8 @@ try{
      await page.setViewportSize({width:w,height:h});
      const bar=await page.locator('.confirm-bar').boundingBox();
      assert.ok(bar.height<=92,lang+' '+w+': barra di conferma alta '+bar.height);
-     const tip=await page.locator('.coach-tip').boundingBox(),barBox=bar;
-     assert.ok(tip&&await page.locator('.confirm-bar .coach-tip').count()===0,'il suggerimento sta fuori dalla barra');
+     const tip=await page.locator('.step-tip').boundingBox(),barBox=bar;
+     assert.ok(tip&&await page.locator('.confirm-bar .step-tip').count()===0,'il suggerimento sta fuori dalla barra');
      assert.ok(await page.evaluate(()=>getComputedStyle(document.querySelector('main')).paddingBottom)!=='0px','spazio sotto il contenuto');
      assert.ok(barBox.y+barBox.height<=h+1);
      assert.deepEqual(await clippedMap(page),[],lang+' '+w+': etichette della mappa troncate');
