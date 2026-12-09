@@ -1,0 +1,4 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {initial,cycle} from '../games/guerra-totale/economy.js';
+test('conservation, determinism and no mutation',()=>{const s=initial(),before=structuredClone(s),r=cycle(s);assert.deepEqual(s,before);assert.deepEqual(r,cycle(s));for(const row of Object.values(r.ledger)){assert.equal(row.opening+row.in-row.out,row.closing);assert.ok(row.closing>=0);}assert.equal(Object.values(r.allocation).reduce((a,b)=>a+b,0),100);});
+test('school conversion and project persist',()=>{const r=cycle(initial(),{school:'hospital',project:'rail'});assert.equal(r.state.school,'hospital');assert.equal(r.health,5);const n=cycle(r.state);assert.equal(n.completed,'rail');assert.equal(n.state.school,'hospital');});
+test('debt and shortage have consequences',()=>{const r=cycle(initial(),{borrow:20,work:{farm:0,transport:0}});assert.ok(r.state.debt>=20);assert.equal(r.gaps.food,35);assert.ok(r.state.tension>15);});
