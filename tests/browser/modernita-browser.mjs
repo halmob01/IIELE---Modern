@@ -283,6 +283,78 @@ try{
     assert.equal(await page.evaluate(()=>[...document.querySelectorAll('h1,h2,h3')].map(h=>+h.tagName[1]).every((l,i,a)=>i===0||l-a[i-1]<=1)),true,'gerarchia dei titoli senza salti');
     await context.close();
    }
+   // Regole di Guerra totale riformulate: passi, etichetta del pulsante, stima e anteprima, resoconto, prologo; nessun overflow
+   for(const lang of ['it','ar'])for(const [w,h] of [[360,800],[390,844],[768,1024],[1280,800]]){
+    const context=await browser.newContext({viewport:{width:w,height:h},isMobile:w<700,hasTouch:w<700});
+    const page=await context.newPage();const log=watch(page);
+    const L=lang==='it';
+    await page.addInitScript(l=>localStorage.setItem('modernita.v1:lang',l),lang);
+    await page.goto(URL);
+    const tag=lang+' '+w;
+    assert.ok(await overflow(page)<=2,tag+': overflow home');
+    await next(page);await next(page);
+    // Prologo: un esempio concreto di ordine, con effetti e numeri prima e dopo
+    assert.ok(await page.locator('.demo .effect').count()>=2,tag+': esempio di ordine nel prologo');
+    assert.ok((await page.locator('.demo-result').innerText()).match(/\d/),tag+': risultato dell esempio');
+    assert.ok(await overflow(page)<=2,tag+': overflow prologo');
+    await next(page);await next(page);await next(page);await next(page);
+    // Un solo passo aperto; ordine dei passi decisione, ordini, conferma
+    const active=()=>page.locator('.step-card.is-active').evaluateAll(n=>n.map(x=>x.dataset.step));
+    const label=()=>page.locator('.confirm-bar .primary').innerText();
+    assert.deepEqual(await active(),['decide'],tag+': primo passo');
+    assert.equal(await page.locator('.step-card').count(),3);
+    assert.deepEqual(await page.locator('.step-n').allInnerTexts(),[1,2,3].map(n=>new Intl.NumberFormat(lang).format(n)),tag+': passi numerati');
+    if(L)assert.equal(await label(),'Prima rispondi alla decisione');
+    assert.ok(await page.locator('.confirm-bar .primary').isDisabled());
+    await page.locator('.decision-panel button').first().click();
+    assert.deepEqual(await active(),['orders'],tag+': dopo la decisione');
+    assert.equal(await page.locator('.metrics-state').count(),0,tag+': nessuna etichetta prima degli ordini');
+    if(L)assert.equal(await label(),'Scegli 2 ordini');
+    const cards=page.locator('.orders .explained-order:not(:disabled)');
+    const before=await page.locator('.metrics-grid [data-indicator=cash] strong').innerText();
+    await cards.nth(0).click();
+    // Stima con un ordine
+    assert.equal(await page.locator('.metrics-state').count(),1,tag+': etichetta della stima');
+    if(L){assert.match(await page.locator('.metrics-state').innerText(),/^Stima/);assert.equal(await label(),'Scegli ancora 1 ordine');}
+    assert.ok(await page.locator('.metrics-grid.is-preview .delta').count()>0,tag+': variazioni nella stima');
+    assert.ok((await page.locator('.confirm-bar .bar-status').innerText()).includes(new Intl.NumberFormat(lang).format(1)),tag+': conto degli ordini');
+    // Ordini incompatibili spiegati
+    assert.ok(await page.locator('.order-reason').count()>0,tag+': motivo dell ordine non combinabile');
+    if(L)assert.match(await page.locator('.order-reason').first().innerText(),/Non combinabile con: .+/);
+    // Due ordini: anteprima esatta
+    await cards.nth(1).click();
+    if(!(await page.locator('.confirm-bar .primary').isEnabled())){await page.locator('[data-fid=change-orders]').click();await cards.nth(1).click();await chooseOrders(page);}
+    assert.deepEqual(await active(),['confirm'],tag+': passo di conferma');
+    if(L){assert.match(await page.locator('.metrics-state').innerText(),/^Anteprima/);assert.equal(await label(),'Conferma ordini');}
+    assert.ok(await overflow(page)<=2,tag+': overflow con anteprima');
+    // Il pulsante e il conto restano dentro lo schermo
+    const bar=await page.locator('.confirm-bar .primary').boundingBox();
+    assert.ok(bar&&bar.y>=0&&bar.y+bar.height<=h+1,tag+': conferma fuori schermo');
+    await page.locator('.confirm-bar .primary').click();
+    // Resoconto: cinque righe, fabbisogni, vendita esterna neutra, cause (al massimo 5), pulsante per il turno successivo
+    await page.locator('.report-page').waitFor();
+    assert.equal(await page.locator('.report-row').count(),5,tag+': cinque righe del resoconto');
+    assert.equal(await page.locator('.report-row .report-delta').count(),5);
+    assert.equal(await page.locator('.report-page .cover-row').count(),2);assert.equal(await page.locator('.report-page .cover-note').count(),1);
+    const causes=await page.locator('.report-page .feedback-list li').count();
+    assert.ok(causes>=1&&causes<=5,tag+': cause '+causes);
+    assert.equal(await page.locator('.chapter-result').count(),0,tag+': esito dell obiettivo solo a fine capitolo');
+    assert.ok(await page.locator('.report-page .sector-map').count()===1,tag+': scena nel resoconto');
+    assert.ok(await overflow(page)<=2,tag+': overflow resoconto');
+    assert.equal(await h1Count(page),1);
+    await page.waitForFunction(()=>document.querySelector('#live').textContent.length>10);
+    await page.locator('.report-page .primary').click();
+    assert.deepEqual(await active(),['orders'],tag+': turno 2 senza dilemma, il passo della decisione non c e');
+    assert.equal(await page.locator('.step-card').count(),2,tag+': due passi senza dilemma');
+    assert.equal(await page.locator('.prev-outcome').count(),1,tag+': esito del turno precedente');
+    assert.ok(await overflow(page)<=2,tag+': overflow turno 2');
+    // Dettagli: indicatori secondari, regimi, piano del lavoro
+    await page.locator('.more-detail summary').first().click();
+    assert.equal(await page.locator('.more-detail [data-indicator]').count(),5,tag+': indicatori secondari nei Dettagli');
+    assert.ok(await overflow(page)<=2,tag+': overflow con Dettagli aperti');
+    assert.deepEqual(log.errors,[]);assert.deepEqual(log.external,[]);
+    await context.close();
+   }
    // Salvataggio non valido: ignorato con avviso
    {
     const context=await browser.newContext({viewport:{width:390,height:844}});
