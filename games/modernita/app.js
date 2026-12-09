@@ -5,11 +5,11 @@ import {SAVE_KEY,MAX_TURNS,MAIN,SECONDARY,indicators,regimeChanges,outlookView,r
 import {translator,applyLanguage} from '../../src/i18n/index.js';
 
 const dictionaries=Object.fromEntries(await Promise.all(['it','ar'].map(async l=>[l,await (await fetch('./locales/'+l+'.json?v=m1')).json()])));
-const root=document.querySelector('#game');
+const root=document.querySelector('#game'),live=document.querySelector('#live');
 const PROLOGUE=3;
 const newSeed=()=>Date.now()%2**31; // il seed nasce solo qui: il motore non legge mai l'orologio
 
-let lang='it',s=start(newSeed()),selected=[],decision=null,last=null,warning=false,t,sector='all',screen='home',prologue=0,skipTutorial=false,coachStep=-1;
+let lang='it',s=start(newSeed()),selected=[],decision=null,last=null,warning=false,t,sector='all',screen='home',prologue=0,skipTutorial=false,coachStep=-1,announced=null,announcedStep=-1,pendingFocus=false;
 try{
  lang=localStorage.getItem(SAVE_KEY+':lang')==='ar'?'ar':'it';
  skipTutorial=localStorage.getItem(SAVE_KEY+':tutorial')==='skip';
@@ -28,6 +28,11 @@ const number=n=>new Intl.NumberFormat(lang).format(n);
 const yearText=y=>String(y); // gli anni non hanno separatore delle migliaia
 // Segno e numero restano uniti anche in arabo (isolamento bidirezionale sinistra-destra).
 const signed=n=>'⁦'+(n>0?'+':n<0?'−':'')+number(Math.abs(n))+'⁩';
+// Regione live persistente (in index.html, mai ridisegnata): svuotata e riempita dopo un attimo, cosi' gli screen reader annunciano
+// anche un testo identico al precedente.
+let liveTimer=0;
+function announce(text){live.textContent='';clearTimeout(liveTimer);liveTimer=setTimeout(()=>{live.textContent=text;},120);}
+const listOf=a=>new Intl.ListFormat(lang,{type:'unit',style:'long'}).format(a);
 const explainKey=id=>labelKey(id)+'.explain';
 
 // Griglia di indicatori; con `before` mostra le variazioni (anteprima o resoconto).
@@ -76,7 +81,7 @@ function coveragePanel(result,parent){
 function outlookPanel(parent){
  const o=outlookView(s);if(!o)return;
  const box=el('section',null,parent);box.className='outlook';
- el('strong',t('outlook.title'),box);
+ el('h2',t('outlook.title'),box);
  const list=el('ul',null,box);
  el('li',t('outlook.demand',{n:o.demand}),list);el('li',t('outlook.need',{food:o.foodNeed,goods:o.goodsNeed}),list);
  el('li',t(o.harvestKey),list).className='harvest-'+o.harvestKey.split('.').at(-1);
@@ -120,7 +125,8 @@ function narrative(){
  const turn=current(s)??calendar.at(-1);
  const home=screen==='home',intro=screen==='prologue';
  const id=home?'home':intro?'prologue.'+prologue:'level.'+turn.id;
- el('div',home?'1355–1590':intro?number(prologue+1)+' / '+number(PROLOGUE):yearText(turn.year),page).className='narrative-kicker';
+ const kicker=el('div',null,page);kicker.className='narrative-kicker';
+ const ltr=el('span',home?'1355–1590':intro?number(prologue+1)+' / '+number(PROLOGUE):yearText(turn.year),kicker);ltr.dir='ltr';
  if(intro){const dots=el('div',null,page);dots.className='dots';dots.setAttribute('role','img');dots.setAttribute('aria-label',number(prologue+1)+' / '+number(PROLOGUE));for(let i=0;i<PROLOGUE;i++)el('span',null,dots).className=i<=prologue?'on':'';}
  el('h1',t(home?'home.title':id+(intro?'.title':'')),page);
  el('p',t(id+'.body'),page).className='narrative-copy';
@@ -136,10 +142,10 @@ function narrative(){
   if(home){screen=s.index?'game':'prologue';if(!s.index)prologue=0;}
   else if(intro){if(prologue<PROLOGUE-1)prologue++;else screen='chapter';}
   else screen='game';
-  render();window.scrollTo(0,0);
+  pendingFocus=true;render();window.scrollTo(0,0);
  },page);b.className='primary';
  if(home&&s.index)button(t('restart'),reset,page);
- if(intro)button(t('intro.skip'),()=>{screen='chapter';render();window.scrollTo(0,0);},page).className='quiet';
+ if(intro)button(t('intro.skip'),()=>{screen='chapter';pendingFocus=true;render();window.scrollTo(0,0);},page).className='quiet';
 }
 
 // Schermata finale: finale qualitativo, confronto 1355/1590, fatti della partita. Descrive, non assegna voti.
@@ -151,14 +157,14 @@ function finalScreen(){
  el('p',t('ending.note'),page).className='project-note';
  const prof=el('section',null,page);prof.className='final-profile';el('h2',t('summary.profile'),prof);el('strong',t('profile.'+r.profile),prof);el('p',t('profile.'+r.profile+'.body'),prof);
  el('h2',t('summary.compare'),page);
- el('p',t('summary.start'),page).className='year-label';metrics(r.initial,page);
- el('p',t('summary.end'),page).className='year-label';metrics(r.final,page,r.initial);
+ el('h3',t('summary.start'),page).className='year-label';metrics(r.initial,page);
+ el('h3',t('summary.end'),page).className='year-label';metrics(r.final,page,r.initial);
  el('h2',t('summary.facts'),page);
  const list=el('ul',null,page);list.className='feedback-list';
  el('li',t('fact.food',{n:f.foodShortTurns}),list);el('li',t('fact.goods',{n:f.goodsShortTurns}),list);
  el('li',t('fact.tension',{n:f.peakTension}),list);el('li',t('fact.consent',{n:f.lowestConsent}),list);el('li',t('fact.debt',{n:f.finalDebt}),list);
- el('li',f.built.length?t('fact.built',{list:f.built.map(x=>t('project.'+x)).join(', ')}):t('fact.builtNone'),list);
- if(f.topOrders.length)el('li',t('fact.orders',{list:f.topOrders.map(x=>t('action.'+x)).join(', ')}),list);
+ el('li',f.built.length?t('fact.built',{list:listOf(f.built.map(x=>t('project.'+x)))}):t('fact.builtNone'),list);
+ if(f.topOrders.length)el('li',t('fact.orders',{list:listOf(f.topOrders.map(x=>t('action.'+x)))}),list);
  el('li',t('fact.workforce',{a:f.workforce.initial,b:f.workforce.final}),list);el('li',t('fact.knowledge',{a:f.knowledge.initial,b:f.knowledge.final}),list);
  el('li',t('fact.sold',{n:f.exportedTotal}),list);
  el('h2',t('summary.regimes'),page);
@@ -169,16 +175,16 @@ function finalScreen(){
  for(const c of f.chapters)el('li',t('level.'+c.id)+': '+t(c.met?'summary.met':'summary.missed'),chapters);
  el('h2',t('summary.years'),page);
  const wrap=el('div',null,page);wrap.className='table-wrap';
- const table=el('table',null,wrap);const head=el('tr',null,table);
- for(const h of [t('summary.year'),t('indicator.consent'),t('indicator.tension'),t('resource.food'),t('indicator.workforce')])el('th',h,head);
- f.series.forEach((v,i)=>{const tr=el('tr',null,table);el('th',yearText(calendar[i].year),tr);for(const x of [v.consent,v.tension,v.food,v.workforce])el('td',number(x),tr);});
+ const table=el('table',null,wrap);table.setAttribute('aria-label',t('summary.years'));const head=el('tr',null,table);
+ for(const h of [t('summary.year'),t('indicator.consent'),t('indicator.tension'),t('resource.food'),t('indicator.workforce')])el('th',h,head).scope='col';
+ f.series.forEach((v,i)=>{const tr=el('tr',null,table);el('th',yearText(calendar[i].year),tr).scope='row';for(const x of [v.consent,v.tension,v.food,v.workforce])el('td',number(x),tr);});
  el('p',t('summary.question'),page).className='news-context';
  button(t('restart'),reset,page).className='primary';
 }
 
 // Resoconto dell'ultimo turno: cause, regimi cambiati, esito dell'obiettivo se il livello e' finito.
 function reportPanel(parent){
- const panel=el('section',null,parent);panel.className='turn-feedback';panel.setAttribute('aria-live','polite');
+ const panel=el('section',null,parent);panel.className='turn-feedback';
  el('h2',t('happened.title'),panel);
  reasonListFor(last.result,panel);
  const changed=regimeChanges(last.before,last.result.state);
@@ -186,9 +192,15 @@ function reportPanel(parent){
  const chapter=s.history.at(-1)?.chapter;
  if(chapter)el('p',t('level.'+chapter.id)+': '+t(chapter.met?'chapter.met':'chapter.missed'),panel).className='project-note';
  if(s.index===1&&!skipTutorial)el('p',t('tutorial.next'),panel).className='project-note';
+ if(announced!==last){announced=last;announce([...panel.querySelectorAll('h2,li,p')].map(n=>n.textContent).join('. '));}
 }
 const reasonListFor=(result,parent)=>reasonList(result,parent,6);
 
+// Dopo un cambio di schermata il focus passa al titolo (h1), cosi' la tastiera riparte dal contenuto nuovo.
+function focusTop(){
+ if(!pendingFocus)return false;pendingFocus=false;
+ const h=root.querySelector('h1');if(!h)return false;h.tabIndex=-1;h.focus({preventScroll:true});return true;
+}
 function render(){
  const focus=document.activeElement?.dataset?.fid;
  root.className='';
@@ -197,9 +209,9 @@ function render(){
  for(const l of ['it','ar'])document.querySelector('#'+l).setAttribute('aria-pressed',String(lang===l));
  root.replaceChildren();
  if(warning)el('p',t('saveWarning')).setAttribute('role','status');
- if(screen!=='game'){narrative();return;}
+ if(screen!=='game'){narrative();focusTop();return;}
  const turn=current(s);
- if(!turn){finalScreen();return;}
+ if(!turn){finalScreen();focusTop();return;}
 
  // 1. Testata del turno
  const mast=el('section',null);mast.className='turn-mast';
@@ -221,7 +233,7 @@ function render(){
 
  // 5. Dilemma
  if(turn.dilemma){
-  const panel=el('section',null);panel.className='decision-panel';el('h2',t('dilemma.'+turn.dilemma.id),panel);
+  const panel=el('section',null);panel.className='decision-panel';const dh=el('h2',t('dilemma.'+turn.dilemma.id),panel);dh.id='dilemma-heading';panel.setAttribute('role','group');panel.setAttribute('aria-labelledby','dilemma-heading');
   for(const o of turn.dilemma.options){
    const b=button('',()=>{decision=o.id;render();},panel,false,'dilemma-'+o.id);
    b.setAttribute('aria-pressed',String(decision===o.id));
@@ -232,7 +244,7 @@ function render(){
   if(decision===null)el('p',t('dilemma.choose'),panel).className='dilemma-note';
  }
  // 6. Anteprima
- if(result){const p=el('section',null);p.className='preview-reasons';el('strong',t('preview.heading'),p);coveragePanel(result,p);reasonList(result,p,4);}
+ if(result){const p=el('section',null);p.className='preview-reasons';el('h2',t('preview.heading'),p);coveragePanel(result,p);reasonList(result,p,4);}
  else if(selected.length===2&&!(turn.dilemma&&decision===null)){el('p',t('unavailable'),root).className='preview-reasons';}
  // 7. Resoconto dell'ultimo turno
  if(last&&!result)reportPanel(root);
@@ -270,7 +282,7 @@ function render(){
  const row=el('div',null,status);row.className='chosen-row';
  // 12. Tutorial del primo turno
  if(tutorialOn){
-  const tip=el('div',null);tip.className='coach-tip';tip.setAttribute('role','status');bar.insertBefore(tip,status);
+  const tip=el('div',null);tip.className='coach-tip';
   el('strong',t('guide.step',{n:step+1}),tip);el('span',t('guide.'+step),tip);
   button(t('tutorial.skip'),()=>{skipTutorial=true;try{localStorage.setItem(SAVE_KEY+':tutorial','skip');}catch{/* ignorato */}render();},tip,false,'skip-tutorial').className='quiet';
  }
@@ -282,20 +294,29 @@ function render(){
   const oldLevel=turn.level;
   s=advance(s,selected,decision);
   if(current(s)&&current(s).level!==oldLevel)screen='chapter';
-  selected=[];decision=null;sector='all';save();render();window.scrollTo(0,0);
+  selected=[];decision=null;sector='all';save();pendingFocus=true;render();window.scrollTo(0,0);
  },bar,!result,'confirm');confirmButton.className='primary';
  button(t('restart'),reset,root).className='quiet';
  columns();
  if(tutorialOn)coach(step);
- if(focus)document.querySelector('[data-fid="'+focus+'"]')?.focus({preventScroll:true});
+ if(!focusTop()&&focus)document.querySelector('[data-fid="'+focus+'"]')?.focus({preventScroll:true});
 }
 // Evidenzia l'elemento da usare nel passo corrente e lo porta in vista una sola volta.
 function coach(step){
  document.querySelectorAll('.coach').forEach(n=>n.classList.remove('coach'));
+ const tip=document.querySelector('.coach-tip');
  const target=[document.querySelector('.decision-panel')??document.querySelector('.orders'),document.querySelector('.orders'),document.querySelector('.orders'),document.querySelector('.main-grid')][step];
  if(!target)return;
  target.classList.add('coach');
- if(coachStep!==step){coachStep=step;target.scrollIntoView({block:step===3?'start':'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});}
+ // Il suggerimento sta nel flusso, subito prima del blocco evidenziato (stessa colonna, stesso ordine di tabulazione).
+ const host=target.closest('.col-left>*,.col-right>*');
+ if(tip&&host){host.before(tip);tip.style.order=String(Number(getComputedStyle(host).order)-1);}
+ if(coachStep!==step){
+  coachStep=step;
+  // dopo lo scorrimento a inizio pagina fatto da chi ha cambiato schermata
+  setTimeout(()=>(tip??target).scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}),0);
+  if(announcedStep!==step&&tip){announcedStep=step;if(step>0)announce(tip.textContent);}
+ }
 }
 // Su schermi larghi: testata, indicatori e mappa a sinistra, decisioni e ordini a destra. Su mobile i wrapper diventano trasparenti e
 // l'ordine verticale segue le regole CSS `order`.
@@ -309,8 +330,8 @@ function columns(){
 
 function reset(){
  if(!confirm(t('restartConfirm')))return;
- s=start(newSeed());selected=[];decision=null;last=null;screen='home';prologue=0;sector='all';coachStep=-1;save();render();window.scrollTo(0,0);
+ s=start(newSeed());selected=[];decision=null;last=null;screen='home';prologue=0;sector='all';coachStep=-1;save();pendingFocus=true;render();window.scrollTo(0,0);
 }
-document.querySelector('#brand').onclick=()=>{screen='home';render();window.scrollTo(0,0);};
+document.querySelector('#brand').onclick=()=>{screen='home';pendingFocus=true;render();window.scrollTo(0,0);};
 for(const l of ['it','ar'])document.querySelector('#'+l).onclick=()=>{lang=l;try{localStorage.setItem(SAVE_KEY+':lang',l);}catch{warning=true;}render();};
 render();

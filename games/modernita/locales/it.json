@@ -45,7 +45,7 @@
   "reason.stable": "I fabbisogni di questo turno sono coperti.",
   "guide.step": "Primo turno · {n}/4",
   "guide.0": "Una scelta di fondo: come si lavora la terra dopo la peste? Tocca una delle tre risposte.",
-  "guide.1": "Ora scegli il primo ordine. Sotto il nome vedi gli effetti stimati: verde migliora, rosso peggiora. Il tasto ? lo spiega.",
+  "guide.1": "Ora scegli il primo ordine. Sotto il nome vedi gli effetti stimati: il segno più o meno dice se l’indicatore sale o scende, il colore se è un bene o un male. Il tasto ? lo spiega.",
   "guide.2": "Scegli un secondo ordine, diverso dal primo. Ogni ordine toglie risorse a qualcos’altro.",
   "guide.3": "In alto vedi il risultato previsto e le barre dei fabbisogni coperti. Se ti convince, premi Conferma.",
   "home.title": "Modernità",
