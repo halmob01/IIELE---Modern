@@ -43,7 +43,7 @@ Il motore di Modernità è già suo. Controlla solo se il gemello ha corretto re
 
 ## 5. Test
 
-- `npm test`: i test esistenti restano verdi; nuovi test Node per `classroom.js` con `fetch` simulato (modalità locale con configurazione vuota: nessuna chiamata; con configurazione fittizia: chiamate ai percorsi `/rest/v1/rpc/modernita_student|teacher`, intestazioni, mai la chiave di Guerra), per l'URL fittizio nei test non reale, e un test che **nessun file del repository** contiene `zzzstnkdclqormjqfexy`, `sb_publishable_` né altri segreti (scansione di tutto il repository tranne `.git`).
+- `npm test`: i test esistenti restano verdi; nuovi test Node per `classroom.js` con `fetch` simulato (modalità locale con configurazione vuota: nessuna chiamata; con configurazione fittizia: chiamate ai percorsi `/rest/v1/rpc/modernita_student|teacher`, intestazioni, mai la chiave di Guerra), per l'URL fittizio nei test non reale, e un test che **nessun file del repository** contiene l'identificativo del progetto Supabase di Guerra, il prefisso delle chiavi pubblicabili né altri segreti (il test li compone da frammenti, per non contenerli a sua volta) (scansione di tutto il repository tranne `.git`).
 - `bash scripts/test-sql-modernita.sh` (se c'è PostgreSQL; altrimenti avviso e salto).
 - `npm run test:browser`: esteso come in §2.
 - Esito dichiarabile: "verificato dalla suite automatica, dal test SQL locale e dal test browser con backend simulato". Mai "approvato" né "provato sul database reale".

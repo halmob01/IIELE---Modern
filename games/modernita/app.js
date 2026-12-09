@@ -1,30 +1,37 @@
-import {start,current,available,advance,summary,calendar,previewOrder} from './campaign.js?v=m1';
-import {catalogue} from './economy.js?v=m1';
-import {board} from './board.js?v=m1';
-import {plateFor} from './scenes.js?v=m1';
-import {sceneFigure} from './scene-host.js?v=m1';
-import {SAVE_KEY,MAX_TURNS,INDICATORS,indicators,outlookView,reasons,reasonText,coverage,orderStates,effectChips,sectorIds,sectorsOf,overridesWork,groupsView,serialize,restore,labelKey,explainKey,tutorialStep,activeStep,confirmKey,numbersView,previousOutcome,workPlanOf,tryPreview,reportView} from './model.js?v=m1';
+import {start,current,available,advance,summary,calendar,previewOrder} from './campaign.js?v=m2';
+import {catalogue} from './economy.js?v=m2';
+import {board} from './board.js?v=m2';
+import {plateFor} from './scenes.js?v=m2';
+import {sceneFigure} from './scene-host.js?v=m2';
+import {SAVE_KEY,MAX_TURNS,INDICATORS,indicators,outlookView,reasons,reasonText,coverage,orderStates,effectChips,sectorIds,sectorsOf,overridesWork,groupsView,serialize,restore,labelKey,explainKey,tutorialStep,activeStep,confirmKey,numbersView,previousOutcome,workPlanOf,tryPreview,reportView,joinErrorKey} from './model.js?v=m2';
 import {translator,applyLanguage} from '../../src/i18n/index.js';
+import {configured,code as classCode,ticket,join,sync,savedAlias} from './classroom.js?v=m2';
 
-const dictionaries=Object.fromEntries(await Promise.all(['it','ar'].map(async l=>[l,await (await fetch('./locales/'+l+'.json?v=m1')).json()])));
+const dictionaries=Object.fromEntries(await Promise.all(['it','ar'].map(async l=>[l,await (await fetch('./locales/'+l+'.json?v=m2')).json()])));
 const root=document.querySelector('#game'),live=document.querySelector('#live');
 const PROLOGUE=4;
+// In una classe la partita ha una chiave di salvataggio propria (col codice della classe): non si mescola con quella locale.
+const saveKey=SAVE_KEY+(classCode?':classe:'+classCode:'');
 const newSeed=()=>Date.now()%2**31; // il seed nasce solo qui: il motore non legge mai l'orologio
 
-let lang='it',s=start(newSeed()),selected=[],decision=null,last=null,warning=false,t,sector='all',screen='home',prologue=0,skipTutorial=false,editOrders=false,announced=null,nextScreen='game',announcedStep=-1,pendingFocus=false,shownStep=null,shownTurn=-1;
+let identity=null,syncFailed=false,lang='it',s=start(newSeed()),selected=[],decision=null,last=null,warning=false,t,sector='all',screen='home',prologue=0,skipTutorial=false,editOrders=false,announced=null,nextScreen='game',announcedStep=-1,pendingFocus=false,shownStep=null,shownTurn=-1;
 try{
  lang=localStorage.getItem(SAVE_KEY+':lang')==='ar'?'ar':'it';
  skipTutorial=localStorage.getItem(SAVE_KEY+':tutorial')==='skip';
 }catch{/* localStorage non disponibile */}
 try{
- const raw=localStorage.getItem(SAVE_KEY);
+ const raw=localStorage.getItem(saveKey);
  if(raw)s=restore(JSON.parse(raw));
 }catch{warning=true;s=start(newSeed());}
 
 function el(tag,txt,parent=root){const e=document.createElement(tag);if(txt!==null&&txt!==undefined)e.textContent=txt;parent.append(e);return e;}
 function button(txt,fn,parent=root,disabled=false,fid=null){const b=el('button',txt,parent);b.type='button';b.disabled=disabled;if(fid)b.dataset.fid=fid;b.addEventListener('click',fn);return b;}
+// Avviso persistente (non ridisegna la pagina) quando il progresso non e' arrivato alla classe.
+function syncNote(){const p=document.createElement('p');p.className='sync-warning';p.setAttribute('role','status');p.textContent=t('class.syncWarning');return p;}
 function save(){
- try{localStorage.setItem(SAVE_KEY,JSON.stringify(serialize(s)));warning=false;}catch{warning=true;}
+ // Dopo ogni turno il progresso va alla classe; un errore di rete non ferma la partita.
+ if(identity&&s.index>0)sync(identity,s.index,!current(s)).then(()=>{syncFailed=false;document.querySelector('.sync-warning')?.remove();}).catch(()=>{syncFailed=true;if(!document.querySelector('.sync-warning'))root.prepend(syncNote());announce(t('class.syncWarning'));});
+ try{localStorage.setItem(saveKey,JSON.stringify(serialize(s)));warning=false;}catch{warning=true;}
 }
 const number=n=>new Intl.NumberFormat(lang).format(n);
 const yearText=y=>String(y); // gli anni non hanno separatore delle migliaia
@@ -179,7 +186,8 @@ function narrative(){
   else screen='game';
   pendingFocus=true;render();window.scrollTo(0,0);
  },page);b.className='primary';
- if(home&&s.index)button(t('restart'),reset,page);
+ if(home&&s.index&&!classCode)button(t('restart'),reset,page);
+ if(home&&!classCode){const box=el('aside',null,page);box.className='teacher-box';el('h2',t('teacher.home.title'),box);el('p',t('teacher.home.body'),box);const a=el('a',t('teacher.link'),box);a.href='docente.html';}
  if(intro)button(t('intro.skip'),()=>{screen='chapter';pendingFocus=true;render();window.scrollTo(0,0);},page).className='quiet';
 }
 
@@ -220,7 +228,7 @@ function finalScreen(){
  for(const h of [t('summary.year'),t('indicator.consent'),t('indicator.tension'),t('resource.food'),t('indicator.workforce')])el('th',h,head).scope='col';
  f.series.forEach((v,i)=>{const tr=el('tr',null,table);el('th',yearText(calendar[i].year),tr).scope='row';for(const x of [v.consent,v.tension,v.food,v.workforce])el('td',number(x),tr);});
  el('p',t('summary.question'),page).className='news-context';
- button(t('restart'),reset,page).className='primary';
+ if(!classCode)button(t('restart'),reset,page).className='primary';
 }
 
 
@@ -278,6 +286,30 @@ function demo(page){
  el('p',t('demo.note'),box).className='demo-note';
 }
 
+// Ingresso in una classe (link con ?classe=): il codice dello studente, il messaggio di errore leggibile se l'ingresso fallisce.
+// Con la chiave personale del QR (&chiave=) il codice e' gia' inserito e non si modifica.
+function joinPage(){
+ const p=el('section',null);p.className='join-page';
+ el('h1',t('join.title'),p);
+ el('p',t('join.body'),p);
+ const form=el('form',null,p);form.className='join-form';
+ const label=el('label',t('join.label'),form);
+ const field=el('input',null,label);field.maxLength=24;field.required=true;field.autocomplete='off';
+ field.value=new URLSearchParams(location.search).get('codice')??savedAlias();
+ if(ticket&&field.value){field.readOnly=true;el('p',t('join.ticket'),p).className='hint';p.append(form);}
+ const status=el('p','',p);status.setAttribute('role','status');
+ const go=el('button',t('join.go'),form);go.className='primary';go.type='submit';
+ if(!configured){status.textContent=t('join.error.not-configured');go.disabled=true;field.disabled=true;}
+ form.onsubmit=async e=>{
+  e.preventDefault();go.disabled=true;status.textContent=t('join.wait');
+  try{
+   identity=await join(field.value.trim());
+   if(!s.index)s=start(identity.seed);
+   if(s.index>identity.revision)await sync(identity,s.index,!current(s));
+   screen='home';pendingFocus=true;render();
+  }catch(err){status.textContent=t(joinErrorKey(err.message));go.disabled=false;}
+ };
+}
 // Dopo un cambio di schermata il focus passa al titolo (h1), cosi' la tastiera riparte dal contenuto nuovo.
 function focusTop(){
  if(!pendingFocus)return false;pendingFocus=false;
@@ -289,7 +321,11 @@ function render(){
  t=translator(dictionaries,lang);applyLanguage(document.documentElement,lang);
  document.querySelector('#brand').textContent=t('home.title');document.title=t('title');
  for(const l of ['it','ar'])document.querySelector('#'+l).setAttribute('aria-pressed',String(lang===l));
+ // Il link all'area docenti c'e' in testata, ma non compare agli studenti che entrano da un link di classe.
+ const teacher=document.querySelector('#teacher');teacher.textContent=t('teacher.link');teacher.hidden=Boolean(classCode);
  root.replaceChildren();
+ if(classCode&&!identity){joinPage();focusTop();return;}
+ if(syncFailed)root.append(syncNote());
  if(warning)el('p',t('saveWarning')).setAttribute('role','status');
  if(screen==='report'&&last){report();focusTop();return;}
  if(screen!=='game'){narrative();focusTop();return;}
@@ -388,7 +424,7 @@ function flow(turn,view){
   nextScreen=current(s)&&current(s).level!==oldLevel?'chapter':'game';screen='report';
   selected=[];decision=null;sector='all';editOrders=false;shownStep=null;save();pendingFocus=true;render();window.scrollTo(0,0);
  },bar,!result,'confirm');confirmButton.className='primary';
- button(t('restart'),reset,root).className='quiet';
+ if(!classCode)button(t('restart'),reset,root).className='quiet';
  // Cambio di passo nello stesso turno: il focus e lo scorrimento vanno al nuovo passo; il tutorial lo annuncia.
  const changed=shownTurn===s.index&&shownStep!==null&&shownStep!==active;
  shownStep=active;shownTurn=s.index;
@@ -436,6 +472,7 @@ function columns(){
 }
 
 function reset(){
+ if(classCode)return;
  if(!confirm(t('restartConfirm')))return;
  s=start(newSeed());selected=[];decision=null;last=null;screen='home';prologue=0;sector='all';editOrders=false;shownStep=null;save();pendingFocus=true;render();window.scrollTo(0,0);
 }

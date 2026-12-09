@@ -200,6 +200,11 @@ export function firstValid(s){
  return null;
 }
 
+// Codici di errore del backend mostrati allo studente che entra in una classe, e chiavi di testo dell'ingresso in classe.
+export const JOIN_ERRORS=['session-closed','session-expired','session-unavailable','enrollment-paused','class-full','invalid-alias','identity-conflict','invalid-request','not-configured','generic'];
+export const joinErrorKey=code=>JOIN_ERRORS.includes(code)?'join.error.'+code:'join.error.generic';
+export const CLASS_KEYS=['teacher.link','teacher.home.title','teacher.home.body','join.title','join.body','join.label','join.go','join.wait','join.ticket','class.syncWarning',...JOIN_ERRORS.map(c=>'join.error.'+c)];
+
 // Chiavi di testo richieste dall'interfaccia, ricavate dai dati del motore (statiche e dinamiche).
 export function textKeys(){
  const k=[];
@@ -231,6 +236,8 @@ export function textKeys(){
  k.push('preview.heading','trade.note','dilemma.override','news.heading','metrics.secondary','metrics.regimes','metrics.main','metrics.change');
  k.push('social.title','social.relation','social.inspect','social.note');
  k.push('board.orders','board.map','board.site','board.ruin');
+ // Ingresso in classe e collegamento al docente (parte H): le chiavi `join.error.*` sono scelte dal codice di errore del backend.
+ k.push(...CLASS_KEYS);
  k.push('home.how.0','home.how.1','home.how.2','home.title','home.body','home.start','home.resume','restart','restartConfirm','saveWarning','continue','confirm','unavailable','finished','orders','board','allOrders','ordersSelected','effects.hint','effects.none','projectCost','projectRemaining','projectProgress','turn','year','title','preview','state','economicDetails');
  for(const i of [0,1,2,3])k.push('prologue.'+i+'.title','prologue.'+i+'.body');
  k.push('metrics.estimate','metrics.preview','report.kicker','report.title','report.needs','report.why','report.next','report.chapter','report.final','report.change','report.same','demo.label','demo.note');
