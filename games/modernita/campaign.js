@@ -76,7 +76,7 @@ export function start(seed=1){
  return {version:1,game:'modernita',seed,index:0,economy:initial(),history:[],policy:startPolicy(),alarm:0,collapsed:false};
 }
 
-const crises=[{id:'famine',when:s=>s.stocks.food<20},{id:'revolt',when:s=>s.tension>=55},{id:'credit',when:s=>s.debt>=80}];
+export const crises=[{id:'famine',when:s=>s.stocks.food<20},{id:'revolt',when:s=>s.tension>=55},{id:'credit',when:s=>s.debt>=80}];
 // Hash a 32 bit (finalizzatore tipo murmur): semi consecutivi danno valori ben distribuiti.
 function draw(seed,index){let x=(seed^Math.imul(index+1,2654435761))>>>0;x=Math.imul(x^x>>>16,2246822507);x=Math.imul(x^x>>>13,3266489909);x^=x>>>16;return (x>>>0)/4294967296;}
 const over=s=>s.collapsed||s.index>=calendar.length;

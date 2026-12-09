@@ -1,5 +1,7 @@
 # Bilanciamento di Modernita
 
+Nota sui testi: AR da revisionare da madrelingua. I testi arabi in `games/modernita/locales/ar.json` sono una bozza e non sono stati rivisti.
+
 Misure e ritarature del motore `games/modernita` ottenute con i bot di `scripts/simulate-modernita.js` e `scripts/planner-modernita.js`. Stato: motore e campagna verificati dalla suite automatica; nessun playtest con persone. I bot misurano la struttura (nessun deadlock, nessun dominio, differenze tra strategie), non il divertimento. I coefficienti non sono dati storici.
 
 ## Come si riproduce
