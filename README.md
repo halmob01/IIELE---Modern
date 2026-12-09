@@ -7,6 +7,7 @@ PR1: importazione del gameplay e avvio del dominio storico. Il codice in games/g
 - [Aggiornamento RC6 (prevale sulla provenienza iniziale)](docs/AGGIORNAMENTO-RC6.md)
 - [Specifiche](docs/GAMEPLAY.md)
 - [Riuso iniziale](docs/RIUSO.md)
+- [Progetto del pack Modernità (da implementare)](docs/PROGETTO-PACK-MODERNITA.md)
 - `npm test`: suite importata; Node 22+.
 - `npm run simulate:reference`: simulazione del gioco sorgente.
 
