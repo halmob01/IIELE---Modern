@@ -36,7 +36,7 @@ export const regimeChanges=(before,after)=>REGIME_KINDS.filter(k=>before[k]!==af
 // Prospettiva del turno: cio' che il giocatore puo' sapere prima di decidere.
 export function outlookView(s){
  const o=outlook(s);if(!o)return null;
- return {demand:o.externalDemand,foodNeed:o.foodNeed,goodsNeed:o.goodsNeed,harvestKey:'outlook.harvest.'+o.harvest,epidemic:o.epidemic,uncertain:available(s).some(a=>a.id==='venture')};
+ return {demand:o.externalDemand,foodNeed:o.foodNeed,goodsNeed:o.goodsNeed,harvestKey:'outlook.harvest.'+o.harvest,epidemic:o.epidemic,uncertain:available(s).some(a=>a.id==='venture'),foodWarningKey:o.foodWarning?'outlook.food.'+o.foodWarning:null};
 }
 
 // Cause di un resoconto o di un'anteprima, in ordine di importanza. Voci: {key,params}; `params.project` e' un id da tradurre.
@@ -172,7 +172,7 @@ export function textKeys(){
  for(const id of sectorIds)k.push('sector.'+id,'sector.help.'+id,'board.state.'+id);
  for(const key of ['food','goods','unpaid','consentDown','consentUp','health','completed','spoiled','population','unsold','sold','stable'])k.push('reason.'+key);
  for(const key of ['food','goods','external'])k.push('cover.'+key);
- k.push('outlook.title','outlook.harvest.poor','outlook.harvest.fair','outlook.harvest.good','outlook.epidemic','outlook.ventureRisk','outlook.demand','outlook.need');
+ k.push('outlook.title','outlook.harvest.poor','outlook.harvest.fair','outlook.harvest.good','outlook.epidemic','outlook.ventureRisk','outlook.food.low','outlook.food.critical','outlook.demand','outlook.need');
  k.push('alarm.warn','alarm.why','bar.empty','bar.one','bar.ready','bar.dilemma','bar.remove');
  k.push('chapter.met','chapter.missed','chapter.resultTitle','chapter.start');
  k.push('summary.compare','summary.start','summary.end','summary.facts','summary.chapters','summary.years','summary.year','summary.met','summary.missed','summary.question','summary.profile','summary.regimes','happened.regime');

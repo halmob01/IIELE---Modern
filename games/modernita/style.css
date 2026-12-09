@@ -63,6 +63,7 @@ button[aria-pressed=true]{background:var(--blue);color:#fff}
 .outlook strong{font:700 1rem var(--ui);letter-spacing:.03em}
 .outlook ul{margin:2px 0 0;padding-inline-start:20px;font-size:.9rem}
 .harvest-poor{color:var(--bad);font-weight:700}.harvest-good{color:var(--good);font-weight:700}
+.food-warning{color:var(--bad);font-weight:700}
 .coverage{display:grid;gap:4px;margin-block:6px}
 .cover-row{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:center;gap:8px;font:600 .92rem var(--ui)}
 .cover-row meter{width:100%;accent-color:var(--good)}.cover-row.short meter{accent-color:var(--terra)}.cover-row.short span::after{content:' !';color:var(--terra);font-weight:800}

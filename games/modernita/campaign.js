@@ -27,16 +27,17 @@ export const actions=[
  {id:'loan',min:0,policy:{borrow:20},when:e=>e.debt<100},
  {id:'tax',min:0,policy:{tax:8}},
  {id:'relief',min:0,policy:{relief:8},when:e=>e.stocks.cash>=8},
- {id:'negotiate',min:0,policy:{negotiate:true}},
+ {id:'negotiate',min:0,policy:{negotiate:true},when:e=>e.stocks.cash>=4+(e.negotiated??0)},
+ {id:'repay',min:1,policy:{repay:true},when:e=>e.debt>0&&e.stocks.cash>=8},
  {id:'maintenance',min:0,policy:{maintenance:true},when:e=>e.stocks.cash>=6},
  {id:'build-market',min:0,policy:{project:'market'}},
  {id:'build-warehouse',min:1,policy:{project:'warehouse'}},
  {id:'build-hospital',min:1,policy:{project:'hospital'}},
- {id:'annona',min:1,policy:{annona:true},when:e=>e.stocks.cash>=5},
+ {id:'annona',min:1,policy:{annona:true},when:e=>e.stocks.cash>=9},
  {id:'import-food',min:1,policy:{importFood:true},when:e=>built(e,'market')},
  {id:'home-market',min:1,policy:{exportShare:15}},
  {id:'export',min:1,policy:{exportShare:60}},
- {id:'build-school',min:2,policy:{project:'school'}},
+ {id:'build-school',min:1,policy:{project:'school'}},
  {id:'build-bank',min:2,policy:{project:'bank'}},
  {id:'build-press',min:2,policy:{project:'press'}},
  {id:'guild-protect',min:2,policy:{guild:'protect'},when:e=>e.guild!=='protect'},
@@ -47,7 +48,7 @@ export const actions=[
  {id:'mediate',min:4,policy:{mediate:true}},
  {id:'press-free',min:4,policy:{press:'free'},when:e=>e.press!=='none'&&e.press!=='free'},
  {id:'press-regulate',min:4,policy:{press:'regulate'},when:e=>e.press!=='none'&&e.press!=='regulate'},
- {id:'build-offices',min:5,policy:{project:'offices'}},
+ {id:'build-offices',min:3,policy:{project:'offices'}},
  {id:'services',min:5,policy:{services:true},when:e=>e.stocks.cash>=6}
 ];
 // Raggruppamento per l'interfaccia (fase D). Un ordine puo' comparire in piu' settori.
@@ -56,7 +57,7 @@ export const sectors={
  workshops:['workshop-first','guild-protect','guild-open','home-market','export'],
  trade:['trade-first','build-market','build-port','venture','maintenance'],
  knowledge:['build-school','build-press','press-free','press-regulate','patronage'],
- city:['loan','tax','relief','negotiate','build-hospital','build-bank','build-offices','services','mediate']
+ city:['loan','tax','relief','negotiate','build-hospital','build-bank','build-offices','services','mediate','repay']
 };
 
 // Un'opzione puo' sovrascrivere un ordine dello stesso turno (ad esempio `workshops` sostituisce il piano di lavoro): e' voluto.
@@ -100,22 +101,25 @@ function resolveDecision(s,t,decision){
  return {effects:portless&&!built(s.economy,'port')?portless:effects};
 }
 const harvestFor=(s,t)=>Math.round((65+Math.floor(draw(s.seed^0x51f15e,s.index)*61))*(t.crisis==='famine'?.9:1));
-const ventureReturnFor=s=>40+Math.floor(draw(s.seed^0x0cea,s.index)*141); // 40-180, ignoto al giocatore
+const ventureReturnFor=s=>20+Math.floor(draw(s.seed^0x0cea,s.index)*161); // 20-180 (media 100: nessun vantaggio atteso), ignoto al giocatore
 function contextFor(s,t){
  return {externalDemand:t.externalDemand,harvestPercent:harvestFor(s,t),level:t.level,epidemic:t.epidemic,famine:t.crisis==='famine',revolt:t.crisis==='revolt',creditCrisis:t.crisis==='credit',ventureReturn:ventureReturnFor(s)};
 }
+
+// Allarme di carestia prima del collasso: 'low' sotto 35 di scorta (15 sopra la soglia della crisi `famine`), 'critical' sotto 20.
+export const foodWarning=food=>food<20?'critical':food<35?'low':null;
 
 // Cio' che il giocatore puo' sapere prima di decidere: domanda del turno, fabbisogni e un'indicazione qualitativa del raccolto.
 export function outlook(s){
  const t=current(s);if(!t)return null;
  const h=harvestFor(s,t),w=s.economy.workforce;
- return {externalDemand:t.externalDemand,foodNeed:Math.ceil(w*params.foodPer100/100),goodsNeed:Math.ceil(w*params.goodsPer100/100),harvest:h<80?'poor':h<105?'fair':'good',epidemic:t.epidemic,ventureRisk:'high'};
+ return {externalDemand:t.externalDemand,foodNeed:Math.ceil(w*params.foodPer100/100),goodsNeed:Math.ceil(w*params.goodsPer100/100),harvest:h<80?'poor':h<105?'fair':'good',epidemic:t.epidemic,ventureRisk:'high',foodWarning:foodWarning(s.economy.stocks.food)};
 }
 
 export function preview(s,ids,decision=null){
  const t=current(s);
  if(!t||!Array.isArray(ids)||ids.length!==2||new Set(ids).size!==2)throw Error('two distinct orders required');
- const choices=ids.map(id=>available(s).find(a=>a.id===id));
+ const open=available(s),choices=ids.map(id=>open.find(a=>a.id===id));
  if(choices.some(a=>!a))throw Error('unavailable order');
  const keys=choices.map(a=>Object.keys(a.policy)[0]);
  if(keys[0]===keys[1])throw Error('conflicting orders');

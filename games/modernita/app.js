@@ -82,6 +82,7 @@ function outlookPanel(parent){
  el('li',t(o.harvestKey),list).className='harvest-'+o.harvestKey.split('.').at(-1);
  if(o.epidemic)el('li',t('outlook.epidemic'),list);
  if(o.uncertain)el('li',t('outlook.ventureRisk'),list);
+ if(o.foodWarningKey)el('li',t(o.foodWarningKey),list).className='food-warning';
 }
 function projectPanel(parent){
  const site=s.economy.projects.site;if(!site)return;

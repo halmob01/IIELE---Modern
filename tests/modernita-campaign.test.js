@@ -138,3 +138,19 @@ test('ending covers all branches',()=>{
  const e=(o)=>ending({collapsed:false,economy:{consent:60,tension:30,debt:0,...o}});
  assert.equal(e({}),'resilient');assert.equal(e({tension:65}),'conflict');assert.equal(e({debt:70}),'debt');assert.equal(e({consent:50}),'strained');
 });
+test('new orders and unlock levels: repay needs debt and cash, negotiate needs cash, school from level II, offices from level IV, outlook warns about food',()=>{
+ const ids=s=>available(s).map(a=>a.id),s0=start(1);
+ assert.ok(!ids(s0).includes('repay'),'repay non ancora disponibile al livello I');
+ const l1={...start(1),index:3};
+ assert.ok(!ids(l1).includes('repay'),'senza debito');
+ const debt={...l1,economy:{...l1.economy,debt:30}};assert.ok(ids(debt).includes('repay'));
+ assert.ok(!ids({...debt,economy:{...debt.economy,stocks:{...debt.economy.stocks,cash:7}}}).includes('repay'));
+ assert.ok(ids(l1).includes('build-school')&&!ids(s0).includes('build-school'));
+ assert.ok(ids({...start(1),index:10}).includes('build-offices'),'uffici dal livello IV');
+ assert.ok(!ids({...start(1),index:9}).includes('build-offices'));
+ const worn={...s0,economy:{...s0.economy,negotiated:60}};assert.ok(!ids(worn).includes('negotiate'),'con la fiducia logora trattare costa troppo');
+ assert.equal(outlook(start(1)).foodWarning,null);
+ assert.equal(outlook({...s0,economy:{...s0.economy,stocks:{...s0.economy.stocks,food:25}}}).foodWarning,'low');
+ assert.equal(outlook({...s0,economy:{...s0.economy,stocks:{...s0.economy.stocks,food:5}}}).foodWarning,'critical');
+ assert.ok(sectors.city.includes('repay'));
+});
