@@ -1,0 +1,1475 @@
+{
+ "nota": "Registro unico della bottega. Ogni voce: id usabile nelle scene (\"simbolo\"), famiglia, stato, epoca d'uso, fonte. Stati: pronto (validato e identico alla fonte), bozza (utilizzabile ma da rivedere), da-fare (richiesto, non ancora disegnato), archivio (riferimento storico, non usare nelle scene). Il test bottega verifica che ogni simbolo generato sia qui e che ogni voce \"pronto\" esista.",
+ "licenza": "Disegni derivati dagli studi forniti dall'autore del progetto (PR #12). Autore e licenza di ridistribuzione da confermare prima della pubblicazione.",
+ "temi": "bottega/temi.json",
+ "esempi": [
+  "bottega/esempi/lavoro.json",
+  "bottega/esempi/coda.json",
+  "bottega/esempi/coda-pazienza.json",
+  "bottega/esempi/catena-merci.json",
+  "bottega/esempi/scontro.json",
+  "bottega/esempi/raduno.json",
+  "bottega/esempi/dispersione.json",
+  "bottega/esempi/pane.json",
+  "bottega/esempi/varianti.json"
+ ],
+ "figure": {
+  "stato": "pronto",
+  "generatore": "bottega/figura/figura.js",
+  "dati": "bottega/figura/pose.js",
+  "fonte": "prototypes/laika-studi-originali/studio personaggi.html#buildOminoSVG",
+  "descrizione": "Figura articolata con 14 giunture, 29 pose/azioni, 18 varianti, 3 corpi, 4 ruoli. Oggetti in mano agganciati a prese. Le cinque varianti aggiuntive sono bozze registrate qui sotto.",
+  "varianti": [
+   {
+    "id": "marinaio",
+    "nome": "Marinaio",
+    "stato": "bozza",
+    "epoca": "Archetipo navale russo di inizio Novecento; destinazione Kronstadt, 1917.",
+    "fonte": "https://www.loc.gov/pictures/item/2016804335/",
+    "riscontro": "Library of Congress, LC-DIG-det-4a14901: marinai della Rynda, 1893. Scheda indicizzata e fotografia digitale consultate il 23 ottobre 2026. Riferimento di foggia per casacca con colletto e berretto senza visiera; nastri semplificati da verificare.",
+    "limiti": "La fonte precede il 1917 e non verifica l'equipaggiamento di Kronstadt nel marzo-luglio 1917. Taglio, numero delle righe e nastri sono semplificati. Nessuna scritta di nave, coccarda o insegna; colori affidati al tema. Da riscontrare con una fotografia locale datata prima dell'uso storico definitivo.",
+    "verifica": "docs/laika/disegni/FIGURE-1917.md"
+   },
+   {
+    "id": "soldato_guarnigione",
+    "nome": "Soldato di guarnigione",
+    "stato": "bozza",
+    "epoca": "Archetipo di fanteria russa, marzo-luglio 1917.",
+    "fonte": "https://www.loc.gov/pictures/item/2009631821/",
+    "riscontro": "Library of Congress, LC-USZ62-2186: folla prevalentemente di soldati a Pietrogrado, 1917. Testo indicizzato della scheda consultato il 23 ottobre 2026; immagine non controllata per HTTP 403. La foggia proposta riusa tunica e berretto dell'archetipo militare.",
+    "limiti": "Non identifica un reparto di guarnigione né verifica una dotazione uniforme per tutti i mesi. Serve un controllo iconografico diretto. Colletto, chiusura e fibbia sono schematizzati; spalline, gradi, coccarde e simboli politici omessi. Il ruolo esercito scambia token e non certifica il colore del tessuto.",
+    "verifica": "docs/laika/disegni/FIGURE-1917.md"
+   },
+   {
+    "id": "soldatessa",
+    "nome": "Soldatessa",
+    "stato": "bozza",
+    "epoca": "Archetipo dei battaglioni femminili russi, estate 1917; non usare prima della loro formazione.",
+    "fonte": "https://www.londonmuseum.org.uk/collections/v/object-968959/emmeline-pankhurst-and-the-russia-women-soldiers/",
+    "riscontro": "London Museum, NN30312, fotografia del 1917: tunica con cintura, pantaloni e berretto con visiera. Corpo donna, senza gonna o chignon esposto sotto il berretto. Consultato il 23 ottobre 2026.",
+    "limiti": "Il museo indica Pietrogrado come luogo probabile. La scheda non identifica con certezza il reparto di Bočkarëva o una data entro luglio. Nessun ritratto della comandante. Nessuna insegna o emblema di battaglione; particolari della tunica e colori non verificati.",
+    "verifica": "docs/laika/disegni/FIGURE-1917.md"
+   },
+   {
+    "id": "uomo_cappello",
+    "nome": "Uomo senza barba con cappello",
+    "stato": "bozza",
+    "epoca": "Archetipo civile di inizio Novecento, compatibilità puntuale con il 1917 da verificare.",
+    "fonte": "prototypes/laika-studi-originali/studio personaggi.html#buildOminoSVG",
+    "riscontro": "Combinazione del corpo uomo con il berretto già presente nello studio. Testa circolare senza barba, baffi o dettagli del viso; nessun tratto di persone reali.",
+    "limiti": "Il berretto è un archetipo grafico. Non riproduce un travestimento documentato né la fisionomia di una persona; la sua foggia specifica nel 1917 non è verificata.",
+    "verifica": "docs/laika/disegni/FIGURE-1917.md"
+   },
+   {
+    "id": "dignitario",
+    "nome": "Dignitario in uniforme",
+    "stato": "bozza",
+    "epoca": "Archetipo di dignitario di corte o funzionario in uniforme, Russia 1861-1917.",
+    "fonte": "https://www.loc.gov/pictures/item/2016804335/",
+    "riscontro": "Nessuna fotografia identificata per questo archetipo: la foggia (colletto alto, spalline, fila di bottoni, berretto o testa scoperta) è generica ed è stata riscontrata solo come tipo con le uniformi civili e di corte russe di fine Ottocento viste su fotografie della Library of Congress della serie Rynda, già citata per il marinaio.",
+    "limiti": "Non identifica un corpo, un grado o un ministero: spalline, bottoni e colletto sono schematizzati e senza insegne, nastri o decorazioni. Serve un controllo iconografico diretto prima di usarlo per un personaggio storico preciso.",
+    "verifica": "docs/laika/disegni/FIGURE-1917.md"
+   }
+  ],
+  "giunture": [
+   "root",
+   "head",
+   "arm-far",
+   "forearm-far",
+   "hand-far",
+   "leg-far",
+   "shin-far",
+   "leg-near",
+   "shin-near",
+   "arm-near",
+   "forearm-near",
+   "wrist-near",
+   "hand-near",
+   "grip-near"
+  ],
+  "epoca": "Silhouette generica XX secolo. Abiti e copricapi sono archetipi: verificare per scena (es. clero, fedora)."
+ },
+ "formazioni": {
+  "stato": "pronto",
+  "modulo": "bottega/formazioni.js",
+  "tipi": [
+   "statica",
+   "marcia",
+   "carica",
+   "barricata",
+   "discorso",
+   "scontro",
+   "fila",
+   "righe",
+   "gruppo",
+   "coda"
+  ]
+ },
+ "azioni": {
+  "stato": "pronto",
+  "modulo": "bottega/movimenti.js",
+  "tipi": [
+   "walk",
+   "march",
+   "gather",
+   "disperse",
+   "speak",
+   "listen",
+   "raise",
+   "lower",
+   "pose",
+   "work",
+   "repeat",
+   "queue",
+   "advance",
+   "confront",
+   "retreat",
+   "wave",
+   "transfer",
+   "replace",
+   "reveal",
+   "transform",
+   "camera"
+  ]
+ },
+ "voci": [
+  {
+   "id": "brut-cemento-vista",
+   "famiglia": "architettura-brutalista",
+   "nome": "Cemento a vista",
+   "stato": "pronto",
+   "epoca": "Secondo Novecento (architettura brutalista, anni 1950–1980): non usare prima del 1945",
+   "fonte": "prototypes/laika-studi-originali/estetiche brutaliste 1.html#cemento_vista"
+  },
+  {
+   "id": "brut-finestre-modulari",
+   "famiglia": "architettura-brutalista",
+   "nome": "Finestre modulari",
+   "stato": "pronto",
+   "epoca": "Secondo Novecento (architettura brutalista, anni 1950–1980): non usare prima del 1945",
+   "fonte": "prototypes/laika-studi-originali/estetiche brutaliste 1.html#finestre_modulari"
+  },
+  {
+   "id": "brut-griglie",
+   "famiglia": "architettura-brutalista",
+   "nome": "Griglie",
+   "stato": "pronto",
+   "epoca": "Secondo Novecento (architettura brutalista, anni 1950–1980): non usare prima del 1945",
+   "fonte": "prototypes/laika-studi-originali/estetiche brutaliste 1.html#griglie"
+  },
+  {
+   "id": "brut-bucature-profonde",
+   "famiglia": "architettura-brutalista",
+   "nome": "Bucature profonde",
+   "stato": "pronto",
+   "epoca": "Secondo Novecento (architettura brutalista, anni 1950–1980): non usare prima del 1945",
+   "fonte": "prototypes/laika-studi-originali/estetiche brutaliste 1.html#bucature_profonde"
+  },
+  {
+   "id": "brut-aggetti",
+   "famiglia": "architettura-brutalista",
+   "nome": "Aggetti",
+   "stato": "pronto",
+   "epoca": "Secondo Novecento (architettura brutalista, anni 1950–1980): non usare prima del 1945",
+   "fonte": "prototypes/laika-studi-originali/estetiche brutaliste 1.html#aggetti"
+  },
+  {
+   "id": "brut-pareti-scanalate",
+   "famiglia": "architettura-brutalista",
+   "nome": "Pareti scanalate",
+   "stato": "pronto",
+   "epoca": "Secondo Novecento (architettura brutalista, anni 1950–1980): non usare prima del 1945",
+   "fonte": "prototypes/laika-studi-originali/estetiche brutaliste 1.html#pareti_scanalate"
+  },
+  {
+   "id": "brut-pannelli-prefabbricati",
+   "famiglia": "architettura-brutalista",
+   "nome": "Pannelli prefabbricati",
+   "stato": "pronto",
+   "epoca": "Secondo Novecento (architettura brutalista, anni 1950–1980): non usare prima del 1945",
+   "fonte": "prototypes/laika-studi-originali/estetiche brutaliste 1.html#pannelli_prefabbricati"
+  },
+  {
+   "id": "brut-pilotis",
+   "famiglia": "architettura-brutalista",
+   "nome": "Pilotis",
+   "stato": "pronto",
+   "epoca": "Secondo Novecento (architettura brutalista, anni 1950–1980): non usare prima del 1945",
+   "fonte": "prototypes/laika-studi-originali/estetiche brutaliste 1.html#pilotis"
+  },
+  {
+   "id": "brut-passerelle",
+   "famiglia": "architettura-brutalista",
+   "nome": "Passerelle",
+   "stato": "pronto",
+   "epoca": "Secondo Novecento (architettura brutalista, anni 1950–1980): non usare prima del 1945",
+   "fonte": "prototypes/laika-studi-originali/estetiche brutaliste 1.html#passerelle"
+  },
+  {
+   "id": "brut-scale-esterne",
+   "famiglia": "architettura-brutalista",
+   "nome": "Scale esterne",
+   "stato": "pronto",
+   "epoca": "Secondo Novecento (architettura brutalista, anni 1950–1980): non usare prima del 1945",
+   "fonte": "prototypes/laika-studi-originali/estetiche brutaliste 1.html#scale_esterne"
+  },
+  {
+   "id": "brut-rampe",
+   "famiglia": "architettura-brutalista",
+   "nome": "Rampe",
+   "stato": "pronto",
+   "epoca": "Secondo Novecento (architettura brutalista, anni 1950–1980): non usare prima del 1945",
+   "fonte": "prototypes/laika-studi-originali/estetiche brutaliste 1.html#rampe"
+  },
+  {
+   "id": "brut-torri-scala",
+   "famiglia": "architettura-brutalista",
+   "nome": "Torri scala",
+   "stato": "pronto",
+   "epoca": "Secondo Novecento (architettura brutalista, anni 1950–1980): non usare prima del 1945",
+   "fonte": "prototypes/laika-studi-originali/estetiche brutaliste 1.html#torri_scala"
+  },
+  {
+   "id": "brut-blocchi-sovrapposti",
+   "famiglia": "architettura-brutalista",
+   "nome": "Blocchi sovrapposti",
+   "stato": "pronto",
+   "epoca": "Secondo Novecento (architettura brutalista, anni 1950–1980): non usare prima del 1945",
+   "fonte": "prototypes/laika-studi-originali/estetiche brutaliste 1.html#blocchi_sovrapposti"
+  },
+  {
+   "id": "brut-ingresso-monumentale",
+   "famiglia": "architettura-brutalista",
+   "nome": "Ingresso monumentale",
+   "stato": "pronto",
+   "epoca": "Secondo Novecento (architettura brutalista, anni 1950–1980): non usare prima del 1945",
+   "fonte": "prototypes/laika-studi-originali/estetiche brutaliste 1.html#ingresso_monumentale"
+  },
+  {
+   "id": "brut-cortile",
+   "famiglia": "architettura-brutalista",
+   "nome": "Cortile",
+   "stato": "pronto",
+   "epoca": "Secondo Novecento (architettura brutalista, anni 1950–1980): non usare prima del 1945",
+   "fonte": "prototypes/laika-studi-originali/estetiche brutaliste 1.html#cortile"
+  },
+  {
+   "id": "brut-pensilina",
+   "famiglia": "architettura-brutalista",
+   "nome": "Pensilina",
+   "stato": "pronto",
+   "epoca": "Secondo Novecento (architettura brutalista, anni 1950–1980): non usare prima del 1945",
+   "fonte": "prototypes/laika-studi-originali/estetiche brutaliste 1.html#pensilina"
+  },
+  {
+   "id": "brut-segnaletica",
+   "famiglia": "architettura-brutalista",
+   "nome": "Segnaletica",
+   "stato": "pronto",
+   "epoca": "Secondo Novecento (architettura brutalista, anni 1950–1980): non usare prima del 1945",
+   "fonte": "prototypes/laika-studi-originali/estetiche brutaliste 1.html#segnaletica"
+  },
+  {
+   "id": "brut-elementi-modulari",
+   "famiglia": "architettura-brutalista",
+   "nome": "Elementi modulari",
+   "stato": "pronto",
+   "epoca": "Secondo Novecento (architettura brutalista, anni 1950–1980): non usare prima del 1945",
+   "fonte": "prototypes/laika-studi-originali/estetiche brutaliste 1.html#elementi_modulari"
+  },
+  {
+   "id": "brut-piazza-ventosa",
+   "famiglia": "architettura-brutalista",
+   "nome": "Piazza ventosa",
+   "stato": "pronto",
+   "epoca": "Secondo Novecento (architettura brutalista, anni 1950–1980): non usare prima del 1945",
+   "fonte": "prototypes/laika-studi-originali/estetiche brutaliste 1.html#piazza_ventosa"
+  },
+  {
+   "id": "brut-cortile-residenziale",
+   "famiglia": "architettura-brutalista",
+   "nome": "Cortile residenziale",
+   "stato": "pronto",
+   "epoca": "Secondo Novecento (architettura brutalista, anni 1950–1980): non usare prima del 1945",
+   "fonte": "prototypes/laika-studi-originali/estetiche brutaliste 1.html#cortile_residenziale"
+  },
+  {
+   "id": "brut-scalinata-monumentale",
+   "famiglia": "architettura-brutalista",
+   "nome": "Scalinata monumentale",
+   "stato": "pronto",
+   "epoca": "Secondo Novecento (architettura brutalista, anni 1950–1980): non usare prima del 1945",
+   "fonte": "prototypes/laika-studi-originali/estetiche brutaliste 1.html#scalinata_monumentale"
+  },
+  {
+   "id": "palazzo-torre-residenziale",
+   "famiglia": "palazzi-brutalisti",
+   "nome": "Torre residenziale",
+   "stato": "pronto",
+   "epoca": "Secondo Novecento (edilizia sovietica e brutalista, anni 1950–1980): non usare prima del 1945",
+   "fonte": "prototypes/laika-studi-originali/Estetiche brutaliste 2.html#torre_residenziale"
+  },
+  {
+   "id": "palazzo-torre-residenziale-var",
+   "famiglia": "palazzi-brutalisti",
+   "nome": "Torre resid. (Variante)",
+   "stato": "pronto",
+   "epoca": "Secondo Novecento (edilizia sovietica e brutalista, anni 1950–1980): non usare prima del 1945",
+   "fonte": "prototypes/laika-studi-originali/Estetiche brutaliste 2.html#torre_residenziale_var"
+  },
+  {
+   "id": "palazzo-blocco-abitativo",
+   "famiglia": "palazzi-brutalisti",
+   "nome": "Blocco abitativo",
+   "stato": "pronto",
+   "epoca": "Secondo Novecento (edilizia sovietica e brutalista, anni 1950–1980): non usare prima del 1945",
+   "fonte": "prototypes/laika-studi-originali/Estetiche brutaliste 2.html#blocco_abitativo"
+  },
+  {
+   "id": "palazzo-blocco-abitativo-var",
+   "famiglia": "palazzi-brutalisti",
+   "nome": "Blocco abit. (Variante)",
+   "stato": "pronto",
+   "epoca": "Secondo Novecento (edilizia sovietica e brutalista, anni 1950–1980): non usare prima del 1945",
+   "fonte": "prototypes/laika-studi-originali/Estetiche brutaliste 2.html#blocco_abitativo_var"
+  },
+  {
+   "id": "palazzo-palazzo-amministrativo",
+   "famiglia": "palazzi-brutalisti",
+   "nome": "Palazzo amministrativo",
+   "stato": "pronto",
+   "epoca": "Secondo Novecento (edilizia sovietica e brutalista, anni 1950–1980): non usare prima del 1945",
+   "fonte": "prototypes/laika-studi-originali/Estetiche brutaliste 2.html#palazzo_amministrativo"
+  },
+  {
+   "id": "palazzo-palazzo-amministrativo-var",
+   "famiglia": "palazzi-brutalisti",
+   "nome": "Palazzo amm. (Variante)",
+   "stato": "pronto",
+   "epoca": "Secondo Novecento (edilizia sovietica e brutalista, anni 1950–1980): non usare prima del 1945",
+   "fonte": "prototypes/laika-studi-originali/Estetiche brutaliste 2.html#palazzo_amministrativo_var"
+  },
+  {
+   "id": "palazzo-centro-civico",
+   "famiglia": "palazzi-brutalisti",
+   "nome": "Centro civico",
+   "stato": "pronto",
+   "epoca": "Secondo Novecento (edilizia sovietica e brutalista, anni 1950–1980): non usare prima del 1945",
+   "fonte": "prototypes/laika-studi-originali/Estetiche brutaliste 2.html#centro_civico"
+  },
+  {
+   "id": "palazzo-centro-civico-var",
+   "famiglia": "palazzi-brutalisti",
+   "nome": "Centro civico (Variante)",
+   "stato": "pronto",
+   "epoca": "Secondo Novecento (edilizia sovietica e brutalista, anni 1950–1980): non usare prima del 1945",
+   "fonte": "prototypes/laika-studi-originali/Estetiche brutaliste 2.html#centro_civico_var"
+  },
+  {
+   "id": "palazzo-complesso-gradoni",
+   "famiglia": "palazzi-brutalisti",
+   "nome": "Complesso a gradoni",
+   "stato": "pronto",
+   "epoca": "Secondo Novecento (edilizia sovietica e brutalista, anni 1950–1980): non usare prima del 1945",
+   "fonte": "prototypes/laika-studi-originali/Estetiche brutaliste 2.html#complesso_gradoni"
+  },
+  {
+   "id": "palazzo-complesso-gradoni-var",
+   "famiglia": "palazzi-brutalisti",
+   "nome": "Gradoni (Variante)",
+   "stato": "pronto",
+   "epoca": "Secondo Novecento (edilizia sovietica e brutalista, anni 1950–1980): non usare prima del 1945",
+   "fonte": "prototypes/laika-studi-originali/Estetiche brutaliste 2.html#complesso_gradoni_var"
+  },
+  {
+   "id": "palazzo-edificio-pilotis",
+   "famiglia": "palazzi-brutalisti",
+   "nome": "Edificio con pilotis",
+   "stato": "pronto",
+   "epoca": "Secondo Novecento (edilizia sovietica e brutalista, anni 1950–1980): non usare prima del 1945",
+   "fonte": "prototypes/laika-studi-originali/Estetiche brutaliste 2.html#edificio_pilotis"
+  },
+  {
+   "id": "palazzo-edificio-pilotis-var",
+   "famiglia": "palazzi-brutalisti",
+   "nome": "Pilotis (Variante)",
+   "stato": "pronto",
+   "epoca": "Secondo Novecento (edilizia sovietica e brutalista, anni 1950–1980): non usare prima del 1945",
+   "fonte": "prototypes/laika-studi-originali/Estetiche brutaliste 2.html#edificio_pilotis_var"
+  },
+  {
+   "id": "palazzo-casa-cultura",
+   "famiglia": "palazzi-brutalisti",
+   "nome": "Casa della Cultura",
+   "stato": "pronto",
+   "epoca": "Secondo Novecento (edilizia sovietica e brutalista, anni 1950–1980): non usare prima del 1945",
+   "fonte": "prototypes/laika-studi-originali/Estetiche brutaliste 2.html#casa_cultura"
+  },
+  {
+   "id": "palazzo-casa-cultura-var1",
+   "famiglia": "palazzi-brutalisti",
+   "nome": "Casa Cultura (Variante 1)",
+   "stato": "pronto",
+   "epoca": "Secondo Novecento (edilizia sovietica e brutalista, anni 1950–1980): non usare prima del 1945",
+   "fonte": "prototypes/laika-studi-originali/Estetiche brutaliste 2.html#casa_cultura_var1"
+  },
+  {
+   "id": "palazzo-casa-cultura-var2",
+   "famiglia": "palazzi-brutalisti",
+   "nome": "Casa Cultura (Variante 2)",
+   "stato": "pronto",
+   "epoca": "Secondo Novecento (edilizia sovietica e brutalista, anni 1950–1980): non usare prima del 1945",
+   "fonte": "prototypes/laika-studi-originali/Estetiche brutaliste 2.html#casa_cultura_var2"
+  },
+  {
+   "id": "ambiente-piazza",
+   "famiglia": "ambienti",
+   "nome": "Piazza",
+   "stato": "pronto",
+   "epoca": "Generico XX secolo: verificare forma degli edifici per luogo e anno",
+   "fonte": "prototypes/laika-studi-originali/studio personaggi.html#piazza"
+  },
+  {
+   "id": "ambiente-fabbrica",
+   "famiglia": "ambienti",
+   "nome": "Fabbrica",
+   "stato": "pronto",
+   "epoca": "Generico XX secolo: verificare forma degli edifici per luogo e anno",
+   "fonte": "prototypes/laika-studi-originali/studio personaggi.html#fabbrica"
+  },
+  {
+   "id": "ambiente-stazione",
+   "famiglia": "ambienti",
+   "nome": "Stazione",
+   "stato": "pronto",
+   "epoca": "Generico XX secolo: verificare forma degli edifici per luogo e anno",
+   "fonte": "prototypes/laika-studi-originali/studio personaggi.html#stazione"
+  },
+  {
+   "id": "ambiente-rurale",
+   "famiglia": "ambienti",
+   "nome": "Casa rurale",
+   "stato": "pronto",
+   "epoca": "Generico XX secolo: verificare forma degli edifici per luogo e anno",
+   "fonte": "prototypes/laika-studi-originali/studio personaggi.html#rurale"
+  },
+  {
+   "id": "ambiente-strada",
+   "famiglia": "ambienti",
+   "nome": "Strada di città",
+   "stato": "pronto",
+   "epoca": "Fine Ottocento - 1917 (Pietroburgo e grandi città dell'impero): case d'affitto a quattro piani con botteghe al piano terra; archetipo generico, nessuna insegna con scritte.",
+   "fonte": "prototypes/kit-ambienti-primo-novecento/kit-ambienti-primo-novecento.html#strada",
+   "note": "Scala umana (porta circa 96 unità: figure a scala 1-1,1). Parte con id: luci (finestre accese). Approvato dall'utente il 21 ottobre 2026 (PR #1 di laika)."
+  },
+  {
+   "id": "ambiente-panetteria",
+   "famiglia": "ambienti",
+   "nome": "Bottega del pane",
+   "stato": "pronto",
+   "epoca": "Fine Ottocento - anni Venti (città russe): vetrina con pani e insegna sospesa a forma di kalač, segno tradizionale dei fornai; tabella dell'insegna vuota.",
+   "fonte": "prototypes/kit-ambienti-primo-novecento/kit-ambienti-primo-novecento.html#panetteria",
+   "note": "Per figure a scala 1-1,2. Adatta alle code del 1917 (formazione coda davanti alla porta). Parte con id: insegna (oscilla sul perno del braccio). Approvato dall'utente il 21 ottobre 2026 (PR #1 di laika)."
+  },
+  {
+   "id": "ambiente-isba-interno",
+   "famiglia": "ambienti",
+   "nome": "Interno di isba",
+   "stato": "pronto",
+   "epoca": "Ottocento - primo Novecento (Russia europea): interno contadino con stufa russa imbiancata, panche, tavolo, angolo delle icone; icona come cornice senza figure.",
+   "fonte": "prototypes/kit-ambienti-primo-novecento/kit-ambienti-primo-novecento.html#isba_interno",
+   "note": "Interno per figure a scala 2,2-2,4 (tavolo alto circa 85 unità). Parte con id: lampada (lampada votiva sospesa). Approvato dall'utente il 21 ottobre 2026 (PR #1 di laika)."
+  },
+  {
+   "id": "ambiente-ufficio",
+   "famiglia": "ambienti",
+   "nome": "Ufficio di cancelleria",
+   "stato": "pronto",
+   "epoca": "Fine Ottocento - anni Venti: ufficio amministrativo con stufa in maiolica, scaffali con faldoni, scrivania; cornice alla parete vuota.",
+   "fonte": "prototypes/kit-ambienti-primo-novecento/kit-ambienti-primo-novecento.html#ufficio",
+   "note": "Interno per figure a scala 2,2-2,4 (scrivania alta circa 80 unità). Utile anche per ministeri, commissariati e uffici del soviet: la scena decide gli oggetti in più. Approvato dall'utente il 21 ottobre 2026 (PR #1 di laika)."
+  },
+  {
+   "id": "ambiente-caserma",
+   "famiglia": "ambienti",
+   "nome": "Caserma",
+   "stato": "pronto",
+   "epoca": "Primo Ottocento - 1917 (Pietroburgo): archetipo di caserma neoclassica dei reggimenti di guardia, pronao a sei colonne e garitta a strisce; nessuno stemma.",
+   "fonte": "prototypes/kit-ambienti-primo-novecento/kit-ambienti-primo-novecento.html#caserma",
+   "note": "Larghezza 1200 a scala 1: per l'esterno a figure piccole usare scala 0,5-0,7. Approvato dall'utente il 21 ottobre 2026 (PR #1 di laika)."
+  },
+  {
+   "id": "ambiente-sala",
+   "famiglia": "ambienti",
+   "nome": "Sala a colonne",
+   "stato": "pronto",
+   "epoca": "Dal tardo Settecento (San Pietroburgo): archetipo di sala d'assemblea neoclassica a colonnato, modellata sulle sale del Palazzo di Tauride (Duma dal 1906, soviet nel 1917); non un rilievo.",
+   "fonte": "prototypes/kit-ambienti-primo-novecento/kit-ambienti-primo-novecento.html#sala",
+   "note": "Per figure a scala 1,4-1,6. Interno per Duma, soviet, Costituente, congressi. Approvato dall'utente il 21 ottobre 2026 (PR #1 di laika)."
+  },
+  {
+   "id": "ambiente-trincea",
+   "famiglia": "ambienti",
+   "nome": "Trincea",
+   "stato": "pronto",
+   "epoca": "1914-1918 (fronte orientale della prima guerra mondiale): parete con rivestimento di pali e graticci, sacchi di terra, camminamento di tavole. Non usare prima del 1914.",
+   "fonte": "prototypes/kit-ambienti-primo-novecento/kit-ambienti-primo-novecento.html#trincea",
+   "note": "Per figure a scala 1,4-1,6. Fondale: le figure stanno davanti. Abbinare a infra-filo-spinato e a ambiente-parapetto. Approvato dall'utente il 21 ottobre 2026 (PR #1 di laika)."
+  },
+  {
+   "id": "ambiente-parapetto",
+   "famiglia": "ambienti",
+   "nome": "Parapetto di trincea",
+   "stato": "pronto",
+   "epoca": "1914-1918 (prima guerra mondiale): ciglio anteriore di terra e sacchi. Non usare prima del 1914.",
+   "fonte": "prototypes/kit-ambienti-primo-novecento/kit-ambienti-primo-novecento.html#parapetto",
+   "note": "Per figure a scala 1,4-1,6. Da porre davanti alle figure (davanti: true) per mostrarle a mezzo busto dentro la trincea. Approvato dall'utente il 21 ottobre 2026 (PR #1 di laika)."
+  },
+  {
+   "id": "mezzo-treno",
+   "famiglia": "mezzi",
+   "nome": "Treno",
+   "stato": "pronto",
+   "epoca": "Da verificare per anno: tram e treno dalla fine dell'Ottocento, camion e carro armato dal 1916 circa",
+   "fonte": "prototypes/laika-studi-originali/studio personaggi.html#treno",
+   "note": "Il triangolo rosso sul treno è decorativo: verificare prima di usarlo come simbolo politico."
+  },
+  {
+   "id": "mezzo-tram",
+   "famiglia": "mezzi",
+   "nome": "Tram",
+   "stato": "pronto",
+   "epoca": "Da verificare per anno: tram e treno dalla fine dell'Ottocento, camion e carro armato dal 1916 circa",
+   "fonte": "prototypes/laika-studi-originali/studio personaggi.html#tram"
+  },
+  {
+   "id": "mezzo-camion",
+   "famiglia": "mezzi",
+   "nome": "Camion",
+   "stato": "pronto",
+   "epoca": "Da verificare per anno: tram e treno dalla fine dell'Ottocento, camion e carro armato dal 1916 circa",
+   "fonte": "prototypes/laika-studi-originali/studio personaggi.html#camion"
+  },
+  {
+   "id": "mezzo-tank",
+   "famiglia": "mezzi",
+   "nome": "Carro armato",
+   "stato": "pronto",
+   "epoca": "Dal 1916 (prima guerra mondiale); sagoma generica, non un modello identificato",
+   "fonte": "prototypes/laika-studi-originali/studio personaggi.html#tank"
+  },
+  {
+   "id": "infra-tralicci",
+   "famiglia": "infrastrutture",
+   "nome": "Tralicci e fili",
+   "stato": "pronto",
+   "epoca": "Elettrificazione: dal primo Novecento nelle città, più tardi nelle campagne",
+   "fonte": "prototypes/laika-studi-originali/studio personaggi.html#infra"
+  },
+  {
+   "id": "suolo",
+   "famiglia": "ambienti",
+   "nome": "Linea di terra",
+   "stato": "pronto",
+   "epoca": "Generico XX secolo: verificare forma degli edifici per luogo e anno",
+   "fonte": "prototypes/laika-studi-originali/studio personaggi.html#suolo"
+  },
+  {
+   "id": "oggetto-bandiera",
+   "famiglia": "oggetti",
+   "nome": "Bandiera rossa",
+   "stato": "pronto",
+   "epoca": "Generico XX secolo: il cartello \"ХЛЕБ\" è legato alle crisi alimentari russe (es. 1917)",
+   "fonte": "prototypes/laika-studi-originali/studio personaggi.html#bandiera"
+  },
+  {
+   "id": "oggetto-cartello-vuoto",
+   "famiglia": "oggetti",
+   "nome": "Cartello vuoto",
+   "stato": "pronto",
+   "epoca": "Generico XX secolo: il cartello \"ХЛЕБ\" è legato alle crisi alimentari russe (es. 1917)",
+   "fonte": "prototypes/laika-studi-originali/studio personaggi.html#cartello_vuoto"
+  },
+  {
+   "id": "oggetto-cartello-pane",
+   "famiglia": "oggetti",
+   "nome": "Cartello ХЛЕБ",
+   "stato": "pronto",
+   "epoca": "Generico XX secolo: il cartello \"ХЛЕБ\" è legato alle crisi alimentari russe (es. 1917)",
+   "fonte": "prototypes/laika-studi-originali/studio personaggi.html#cartello_pane"
+  },
+  {
+   "id": "oggetto-fucile",
+   "famiglia": "oggetti",
+   "nome": "Fucile",
+   "stato": "pronto",
+   "epoca": "Generico XX secolo: il cartello \"ХЛЕБ\" è legato alle crisi alimentari russe (es. 1917)",
+   "fonte": "prototypes/laika-studi-originali/studio personaggi.html#fucile"
+  },
+  {
+   "id": "oggetto-bastone",
+   "famiglia": "oggetti",
+   "nome": "Bastone",
+   "stato": "pronto",
+   "epoca": "Generico XX secolo: il cartello \"ХЛЕБ\" è legato alle crisi alimentari russe (es. 1917)",
+   "fonte": "prototypes/laika-studi-originali/studio personaggi.html#bastone"
+  },
+  {
+   "id": "oggetto-martello",
+   "famiglia": "oggetti",
+   "nome": "Martello",
+   "stato": "pronto",
+   "epoca": "Generico XX secolo: il cartello \"ХЛЕБ\" è legato alle crisi alimentari russe (es. 1917)",
+   "fonte": "prototypes/laika-studi-originali/studio personaggi.html#martello"
+  },
+  {
+   "id": "oggetto-megafono",
+   "famiglia": "oggetti",
+   "nome": "Megafono",
+   "stato": "pronto",
+   "epoca": "Generico XX secolo: il cartello \"ХЛЕБ\" è legato alle crisi alimentari russe (es. 1917)",
+   "fonte": "prototypes/laika-studi-originali/studio personaggi.html#megafono"
+  },
+  {
+   "id": "oggetto-cassa",
+   "famiglia": "oggetti",
+   "nome": "Cassa",
+   "stato": "pronto",
+   "epoca": "Generico XX secolo: il cartello \"ХЛЕБ\" è legato alle crisi alimentari russe (es. 1917)",
+   "fonte": "prototypes/laika-studi-originali/studio personaggi.html#cassa"
+  },
+  {
+   "id": "oggetto-barricata",
+   "famiglia": "oggetti",
+   "nome": "Barricata",
+   "stato": "pronto",
+   "epoca": "Generico XX secolo: il cartello \"ХЛЕБ\" è legato alle crisi alimentari russe (es. 1917)",
+   "fonte": "prototypes/laika-studi-originali/studio personaggi.html#barricata"
+  },
+  {
+   "id": "oggetto-tamburo",
+   "famiglia": "oggetti",
+   "nome": "Tamburo",
+   "stato": "pronto",
+   "epoca": "Generico XX secolo: il cartello \"ХЛЕБ\" è legato alle crisi alimentari russe (es. 1917)",
+   "fonte": "prototypes/laika-studi-originali/studio personaggi.html#tamburo"
+  },
+  {
+   "id": "oggetto-giornale",
+   "famiglia": "oggetti",
+   "nome": "Giornale",
+   "stato": "pronto",
+   "epoca": "Generico XX secolo: il cartello \"ХЛЕБ\" è legato alle crisi alimentari russe (es. 1917)",
+   "fonte": "prototypes/laika-studi-originali/studio personaggi.html#giornale"
+  },
+  {
+   "id": "oggetto-volantini",
+   "famiglia": "oggetti",
+   "nome": "Volantini & Sassi",
+   "stato": "pronto",
+   "epoca": "Generico XX secolo: il cartello \"ХЛЕБ\" è legato alle crisi alimentari russe (es. 1917)",
+   "fonte": "prototypes/laika-studi-originali/studio personaggi.html#volantini"
+  },
+  {
+   "id": "infra-lampione",
+   "famiglia": "infrastrutture",
+   "nome": "Lampione a gas",
+   "stato": "pronto",
+   "epoca": "Archetipo generico di primo Novecento (Europa orientale, 1900-1917): illuminazione a gas nelle vie cittadine, l'elettrico solo in alcuni quartieri",
+   "fonte": "prototypes/kit-infrastrutture-atmosfera/kit-infrastrutture-atmosfera.html#lampione",
+   "note": "Parti animabili: luce (sfarfallio), alone, lanterna."
+  },
+  {
+   "id": "infra-binari",
+   "famiglia": "infrastrutture",
+   "nome": "Binari",
+   "stato": "pronto",
+   "epoca": "Archetipo generico di primo Novecento (Europa orientale, 1900-1917): ferrovia a scartamento russo, dal 1851 la linea Pietroburgo-Mosca",
+   "fonte": "prototypes/kit-infrastrutture-atmosfera/kit-infrastrutture-atmosfera.html#binari"
+  },
+  {
+   "id": "infra-ciminiera",
+   "famiglia": "infrastrutture",
+   "nome": "Ciminiera",
+   "stato": "pronto",
+   "epoca": "Archetipo generico di primo Novecento (Europa orientale, 1900-1917): ciminiera industriale in mattoni, le bande rosse sono decorative",
+   "fonte": "prototypes/kit-infrastrutture-atmosfera/kit-infrastrutture-atmosfera.html#ciminiera",
+   "note": "Abbinabile ad atmo-fumo in cima."
+  },
+  {
+   "id": "infra-filo-spinato",
+   "famiglia": "infrastrutture",
+   "nome": "Filo spinato",
+   "stato": "pronto",
+   "epoca": "Archetipo generico di primo Novecento (Europa orientale, 1900-1917): difese del fronte dal 1914; non usare per scene precedenti la Grande Guerra",
+   "fonte": "prototypes/kit-infrastrutture-atmosfera/kit-infrastrutture-atmosfera.html#filo_spinato"
+  },
+  {
+   "id": "atmo-fumo",
+   "famiglia": "atmosfera",
+   "nome": "Fumo",
+   "stato": "pronto",
+   "epoca": "Archetipo generico di primo Novecento (Europa orientale, 1900-1917): fumo di ciminiere, locomotive e incendi",
+   "fonte": "prototypes/kit-infrastrutture-atmosfera/kit-infrastrutture-atmosfera.html#fumo",
+   "note": "Rifatto il 20 ottobre 2026: pennacchio piegato dal vento verso destra, senza contorni. La bocca del camino è a 91,5 unità a sinistra e 2 sopra il punto di posa (a scala 1): per un camino in (cx, cy) posare il fumo in (cx + 91,5 × scala, cy + 2 × scala); con flip il vento va a sinistra. Parti animabili: sbuffo-1 ... sbuffo-7."
+  },
+  {
+   "id": "atmo-neve",
+   "famiglia": "atmosfera",
+   "nome": "Neve",
+   "stato": "pronto",
+   "epoca": "Archetipo generico di primo Novecento (Europa orientale, 1900-1917): inverno russo; riquadro di 200 x 150 con base sulla linea di terra",
+   "fonte": "prototypes/kit-infrastrutture-atmosfera/kit-infrastrutture-atmosfera.html#neve",
+   "note": "Parte animabile: fiocchi (caduta in ciclo)."
+  },
+  {
+   "id": "atmo-pioggia",
+   "famiglia": "atmosfera",
+   "nome": "Pioggia",
+   "stato": "pronto",
+   "epoca": "Archetipo generico di primo Novecento (Europa orientale, 1900-1917): riquadro di 200 x 150 con base sulla linea di terra",
+   "fonte": "prototypes/kit-infrastrutture-atmosfera/kit-infrastrutture-atmosfera.html#pioggia",
+   "note": "Parte animabile: gocce (caduta in ciclo)."
+  },
+  {
+   "id": "luogo-palazzo",
+   "famiglia": "luoghi",
+   "nome": "Palazzo imperiale",
+   "stato": "pronto",
+   "epoca": "Dal 1762 (San Pietroburgo): archetipo di palazzo imperiale barocco modellato sul Palazzo d'Inverno; facciata semplificata, non un rilievo. Adatto a scene dal 1762 in poi.",
+   "fonte": "prototypes/kit-luoghi-monumentali/kit-luoghi-monumentali.html#palazzo",
+   "note": "Larghezza 1200 a scala 1, per figure minuscole (scala 0,3-0,5). Parte con id: portali."
+  },
+  {
+   "id": "luogo-colonna",
+   "famiglia": "luoghi",
+   "nome": "Colonna commemorativa",
+   "stato": "pronto",
+   "epoca": "Dal 1834 (San Pietroburgo): archetipo modellato sulla Colonna di Alessandro, Piazza del Palazzo.",
+   "fonte": "prototypes/kit-luoghi-monumentali/kit-luoghi-monumentali.html#colonna",
+   "note": "Alta 370 a scala 1. Da porre davanti a luogo-palazzo per la Piazza del Palazzo. Parte con id: angelo."
+  },
+  {
+   "id": "luogo-fabbrica",
+   "famiglia": "luoghi",
+   "nome": "Grande fabbrica",
+   "stato": "pronto",
+   "epoca": "Fine Ottocento - primo Novecento (Pietroburgo e grandi centri industriali dell'impero): stabilimento metalmeccanico generico con capannoni a shed, centrale e ciminiere in mattoni; non un edificio identificato.",
+   "fonte": "prototypes/kit-luoghi-monumentali/kit-luoghi-monumentali.html#fabbrica",
+   "note": "Larghezza 1300 a scala 1. Bocche dei camini (x, y rispetto al punto di posa, scala 1): (-590,-380) (-505,-348) (-210,-340) (70,-368) (330,-322) (540,-354). Parti con id: luci, cancello."
+  },
+  {
+   "id": "luogo-pianura",
+   "famiglia": "luoghi",
+   "nome": "Pianura arata",
+   "stato": "pronto",
+   "epoca": "Generico, campagna russa dell'Ottocento e del primo Novecento: campi a strisce in prospettiva.",
+   "fonte": "prototypes/kit-luoghi-monumentali/kit-luoghi-monumentali.html#pianura",
+   "note": "Orizzonte a 100 unità sopra il punto di posa (scala 1), larghezza 1600: con scala 2,3 copre il primo piano di una scena 1600 x 700."
+  },
+  {
+   "id": "luogo-tenuta",
+   "famiglia": "luoghi",
+   "nome": "Casa padronale",
+   "stato": "pronto",
+   "epoca": "Ottocento (Russia europea): archetipo di casa padronale neoclassica con portico e cupola; adatta alla tenuta di un proprietario nobile prima e dopo il 1861.",
+   "fonte": "prototypes/kit-luoghi-monumentali/kit-luoghi-monumentali.html#tenuta",
+   "note": "Da usare lontana, sulla linea dell'orizzonte."
+  },
+  {
+   "id": "luogo-chiesa",
+   "famiglia": "luoghi",
+   "nome": "Chiesa di villaggio",
+   "stato": "pronto",
+   "epoca": "Ottocento - primo Novecento (Russia europea): chiesa ortodossa di villaggio con cupola a bulbo e campanile a tenda; archetipo generico.",
+   "fonte": "prototypes/kit-luoghi-monumentali/kit-luoghi-monumentali.html#chiesa",
+   "note": "Da usare lontana, sulla linea dell'orizzonte."
+  },
+  {
+   "id": "luogo-isbe",
+   "famiglia": "luoghi",
+   "nome": "Fila di isbe",
+   "stato": "pronto",
+   "epoca": "Ottocento - primo Novecento (Russia europea): case contadine in legno, archetipo generico.",
+   "fonte": "prototypes/kit-luoghi-monumentali/kit-luoghi-monumentali.html#isbe",
+   "note": "Sei case in fila, da usare lontane; finestre in sabbia (luce accesa)."
+  },
+  {
+   "id": "luogo-betulle",
+   "famiglia": "luoghi",
+   "nome": "Betulle d'inverno",
+   "stato": "pronto",
+   "epoca": "Senza epoca (paesaggio della Russia europea): betulle spoglie.",
+   "fonte": "prototypes/kit-luoghi-monumentali/kit-luoghi-monumentali.html#betulle",
+   "note": "Sette alberi deterministici, larghezza circa 330."
+  },
+  {
+   "id": "luogo-ponte",
+   "famiglia": "luoghi",
+   "nome": "Ponte ad archi in ferro",
+   "stato": "pronto",
+   "epoca": "Dal 1879 (San Pietroburgo): archetipo modellato sul Ponte Litejnyj, archi in ferro su pile di granito.",
+   "fonte": "prototypes/kit-luoghi-monumentali/kit-luoghi-monumentali.html#ponte",
+   "note": "Lungo 1770 a scala 1, la base delle pile e' sulla linea di terra (acqua o ghiaccio); il piano stradale e' 88 sopra la terra: le figure camminano li'. Lampioni su ogni pila."
+  },
+  {
+   "id": "luogo-riva",
+   "famiglia": "luoghi",
+   "nome": "Riva in granito",
+   "stato": "pronto",
+   "epoca": "XVIII-XIX secolo (San Pietroburgo): argine in granito delle rive della Neva, archetipo generico.",
+   "fonte": "prototypes/kit-luoghi-monumentali/kit-luoghi-monumentali.html#riva",
+   "note": "Lunga 1770 a scala 1. Da porre davanti a edifici lontani per chiudere l'altra sponda."
+  },
+  {
+   "id": "luogo-folla",
+   "famiglia": "luoghi",
+   "nome": "Folla lontana",
+   "stato": "pronto",
+   "epoca": "Abiti generici di inizio Novecento; nessuna bandiera o insegna.",
+   "fonte": "prototypes/kit-luoghi-monumentali/kit-luoghi-monumentali.html#folla",
+   "note": "Massa di circa 250 sagome minuscole (segni, non personaggi) in quattro file, larga 650 e alta 24 a scala 1: a scala 0.55-0.6 ha l'altezza delle figure articolate a scala 0.2. Si muove come elemento (transfer con arco 0). Le figure in primo piano restano quelle articolate."
+  },
+  {
+   "id": "atmo-foschia",
+   "famiglia": "atmosfera",
+   "nome": "Foschia",
+   "stato": "pronto",
+   "epoca": "Senza epoca: bande di foschia orizzontali.",
+   "fonte": "prototypes/kit-luoghi-monumentali/kit-luoghi-monumentali.html#foschia",
+   "note": "Larghezza 1600, alta 82 a scala 1, base sul punto di posa. Si mette dopo i piani lontani e prima delle figure per dare profondità. Parte con id: velo."
+  },
+  {
+   "id": "corte-palazzo-ghiaccio",
+   "famiglia": "corte",
+   "nome": "Palazzo di ghiaccio",
+   "stato": "pronto",
+   "epoca": "Inverno 1739-1740 (San Pietroburgo, sulla Neva gelata): archetipo della casa di ghiaccio dell'imperatrice Anna, alta circa dieci metri; forma semplificata, nessuno stemma. Solo per il 1740.",
+   "fonte": "prototypes/kit-feste-di-corte/kit-feste-di-corte.html#palazzo_ghiaccio",
+   "note": "Larghezza 780 a scala 1, per figure a scala 0,6-0,8. Con luogo-riva e atmo-neve. Approvato dall'utente il 22 ottobre 2026 (gate P2, unità I.1)."
+  },
+  {
+   "id": "corte-cannone-ghiaccio",
+   "famiglia": "corte",
+   "nome": "Cannone di ghiaccio",
+   "stato": "pronto",
+   "epoca": "Inverno 1739-1740 (San Pietroburgo): i cannoni di ghiaccio davanti alla casa di ghiaccio. Solo per il 1740.",
+   "fonte": "prototypes/kit-feste-di-corte/kit-feste-di-corte.html#cannone_ghiaccio",
+   "note": "Piccolo: 100 a scala 1. Approvato dall'utente il 22 ottobre 2026 (gate P2, unità I.1)."
+  },
+  {
+   "id": "corte-elefante-gabbia",
+   "famiglia": "corte",
+   "nome": "Elefante con gabbia",
+   "stato": "pronto",
+   "epoca": "1740 (San Pietroburgo): l'elefante con la gabbia sul dorso del corteo delle nozze di ghiaccio. Nessun cavaliere: le persone sono figure articolate.",
+   "fonte": "prototypes/kit-feste-di-corte/kit-feste-di-corte.html#elefante_gabbia",
+   "note": "Alto circa 230 a scala 1 con la gabbia, per figure a scala 0,6-0,8. Si sposta con transfer, arco 0. Approvato dall'utente il 22 ottobre 2026 (gate P2, unità I.1)."
+  },
+  {
+   "id": "corte-elefante-gemme",
+   "famiglia": "corte",
+   "nome": "Elefante di gemme",
+   "stato": "pronto",
+   "epoca": "1791 (San Pietroburgo, festa di Potemkin): archetipo dell'elefante coperto di gemme con gualdrappa e baldacchino; non imita il meccanismo dell'automa.",
+   "fonte": "prototypes/kit-feste-di-corte/kit-feste-di-corte.html#elefante_gemme",
+   "note": "Stessa scala dell'elefante con gabbia. Approvato dall'utente il 22 ottobre 2026 (gate P2, unità I.1)."
+  },
+  {
+   "id": "corte-residenza-legno",
+   "famiglia": "corte",
+   "nome": "Residenza di legno",
+   "stato": "pronto",
+   "epoca": "Meta' del Settecento (San Pietroburgo e Mosca, corte di Elisabetta 1741-1761): archetipo di palazzo di legno a due piani con avancorpo e torretta; adatto anche come residenza di corte della prima meta' del secolo.",
+   "fonte": "prototypes/kit-feste-di-corte/kit-feste-di-corte.html#residenza_legno",
+   "note": "Larghezza 820 a scala 1, per figure a scala 0,5-0,7. Per farlo sprofondare: transfer verso il basso e corte-cumulo-neve davanti. Approvato dall'utente il 22 ottobre 2026 (gate P2, unità I.1)."
+  },
+  {
+   "id": "corte-cumulo-neve",
+   "famiglia": "corte",
+   "nome": "Banco di neve",
+   "stato": "pronto",
+   "epoca": "Senza epoca (inverno russo): banco di neve in primo piano.",
+   "fonte": "prototypes/kit-feste-di-corte/kit-feste-di-corte.html#cumulo_neve",
+   "note": "Da usare con davanti: true; nasconde la base di chi o che cosa sprofonda. Approvato dall'utente il 22 ottobre 2026 (gate P2, unità I.1)."
+  },
+  {
+   "id": "campagna-orto-cantiere",
+   "famiglia": "campagna",
+   "nome": "Orto: cantiere",
+   "stato": "pronto",
+   "epoca": "Archetipo generico di villaggio contadino russo (XVIII-XIX sec.): legno, paglia, graticci; nessun elemento posteriore al 1861",
+   "fonte": "prototypes/kit-campagna-villaggio/kit-campagna-villaggio.html#orto_cantiere",
+   "note": "Scala del kit: adulto in piedi = 90 unità; base a 200; sulla tavola di I.1 si usa scala 0.55-0.9. Coppie cantiere/finito con stessa larghezza e centro."
+  },
+  {
+   "id": "campagna-orto-finito",
+   "famiglia": "campagna",
+   "nome": "Orto: finito",
+   "stato": "pronto",
+   "epoca": "Archetipo generico di villaggio contadino russo (XVIII-XIX sec.): legno, paglia, graticci; nessun elemento posteriore al 1861",
+   "fonte": "prototypes/kit-campagna-villaggio/kit-campagna-villaggio.html#orto_finito",
+   "note": "Scala del kit: adulto in piedi = 90 unità; base a 200; sulla tavola di I.1 si usa scala 0.55-0.9. Coppie cantiere/finito con stessa larghezza e centro."
+  },
+  {
+   "id": "campagna-stalla-cantiere",
+   "famiglia": "campagna",
+   "nome": "Stalla: cantiere",
+   "stato": "pronto",
+   "epoca": "Archetipo generico di villaggio contadino russo (XVIII-XIX sec.): legno, paglia, graticci; nessun elemento posteriore al 1861",
+   "fonte": "prototypes/kit-campagna-villaggio/kit-campagna-villaggio.html#stalla_cantiere",
+   "note": "Scala del kit: adulto in piedi = 90 unità; base a 200; sulla tavola di I.1 si usa scala 0.55-0.9. Coppie cantiere/finito con stessa larghezza e centro."
+  },
+  {
+   "id": "campagna-stalla-finita",
+   "famiglia": "campagna",
+   "nome": "Stalla: finita",
+   "stato": "pronto",
+   "epoca": "Archetipo generico di villaggio contadino russo (XVIII-XIX sec.): legno, paglia, graticci; nessun elemento posteriore al 1861",
+   "fonte": "prototypes/kit-campagna-villaggio/kit-campagna-villaggio.html#stalla_finita",
+   "note": "Scala del kit: adulto in piedi = 90 unità; base a 200; sulla tavola di I.1 si usa scala 0.55-0.9. Coppie cantiere/finito con stessa larghezza e centro."
+  },
+  {
+   "id": "campagna-bosco-cantiere",
+   "famiglia": "campagna",
+   "nome": "Bosco: disboscamento",
+   "stato": "pronto",
+   "epoca": "Archetipo generico di villaggio contadino russo (XVIII-XIX sec.): legno, paglia, graticci; nessun elemento posteriore al 1861",
+   "fonte": "prototypes/kit-campagna-villaggio/kit-campagna-villaggio.html#bosco_cantiere",
+   "note": "Scala del kit: adulto in piedi = 90 unità; base a 200; sulla tavola di I.1 si usa scala 0.55-0.9. Coppie cantiere/finito con stessa larghezza e centro."
+  },
+  {
+   "id": "campagna-bosco-finito",
+   "famiglia": "campagna",
+   "nome": "Bosco: campo nuovo",
+   "stato": "pronto",
+   "epoca": "Archetipo generico di villaggio contadino russo (XVIII-XIX sec.): legno, paglia, graticci; nessun elemento posteriore al 1861",
+   "fonte": "prototypes/kit-campagna-villaggio/kit-campagna-villaggio.html#bosco_finito",
+   "note": "Scala del kit: adulto in piedi = 90 unità; base a 200; sulla tavola di I.1 si usa scala 0.55-0.9. Coppie cantiere/finito con stessa larghezza e centro."
+  },
+  {
+   "id": "campagna-sokha",
+   "famiglia": "campagna",
+   "nome": "Sokha (aratro di legno)",
+   "stato": "pronto",
+   "epoca": "Archetipo generico di villaggio contadino russo (XVIII-XIX sec.): legno, paglia, graticci; nessun elemento posteriore al 1861",
+   "fonte": "prototypes/kit-campagna-villaggio/kit-campagna-villaggio.html#sokha",
+   "note": "Scala del kit: adulto in piedi = 90 unità; base a 200; sulla tavola di I.1 si usa scala 0.55-0.9. Coppie cantiere/finito con stessa larghezza e centro."
+  },
+  {
+   "id": "campagna-mucca",
+   "famiglia": "campagna",
+   "nome": "Mucca",
+   "stato": "pronto",
+   "epoca": "Archetipo generico di villaggio contadino russo (XVIII-XIX sec.): legno, paglia, graticci; nessun elemento posteriore al 1861",
+   "fonte": "prototypes/kit-campagna-villaggio/kit-campagna-villaggio.html#mucca",
+   "note": "Scala del kit: adulto in piedi = 90 unità; base a 200; sulla tavola di I.1 si usa scala 0.55-0.9. Coppie cantiere/finito con stessa larghezza e centro."
+  },
+  {
+   "id": "campagna-cavallo",
+   "famiglia": "campagna",
+   "nome": "Cavallo",
+   "stato": "pronto",
+   "epoca": "Archetipo generico di villaggio contadino russo (XVIII-XIX sec.): legno, paglia, graticci; nessun elemento posteriore al 1861",
+   "fonte": "prototypes/kit-campagna-villaggio/kit-campagna-villaggio.html#cavallo",
+   "note": "Scala del kit: adulto in piedi = 90 unità; base a 200; sulla tavola di I.1 si usa scala 0.55-0.9. Coppie cantiere/finito con stessa larghezza e centro."
+  },
+  {
+   "id": "campagna-sacchi",
+   "famiglia": "campagna",
+   "nome": "Sacchi di grano",
+   "stato": "pronto",
+   "epoca": "Archetipo generico di villaggio contadino russo (XVIII-XIX sec.): legno, paglia, graticci; nessun elemento posteriore al 1861",
+   "fonte": "prototypes/kit-campagna-villaggio/kit-campagna-villaggio.html#sacchi",
+   "note": "Scala del kit: adulto in piedi = 90 unità; base a 200; sulla tavola di I.1 si usa scala 0.55-0.9. Coppie cantiere/finito con stessa larghezza e centro."
+  },
+  {
+   "id": "campagna-granaio",
+   "famiglia": "campagna",
+   "nome": "Granaio su ceppi",
+   "stato": "pronto",
+   "epoca": "Archetipo generico di villaggio contadino russo (XVIII-XIX sec.): legno, paglia, graticci; nessun elemento posteriore al 1861",
+   "fonte": "prototypes/kit-campagna-villaggio/kit-campagna-villaggio.html#granaio",
+   "note": "Scala del kit: adulto in piedi = 90 unità; base a 200; sulla tavola di I.1 si usa scala 0.55-0.9. Coppie cantiere/finito con stessa larghezza e centro."
+  },
+  {
+   "id": "campagna-carro",
+   "famiglia": "campagna",
+   "nome": "Carro contadino",
+   "stato": "pronto",
+   "epoca": "Archetipo generico di villaggio contadino russo (XVIII-XIX sec.): legno, paglia, graticci; nessun elemento posteriore al 1861",
+   "fonte": "prototypes/kit-campagna-villaggio/kit-campagna-villaggio.html#carro",
+   "note": "Scala del kit: adulto in piedi = 90 unità; base a 200; sulla tavola di I.1 si usa scala 0.55-0.9. Coppie cantiere/finito con stessa larghezza e centro."
+  },
+  {
+   "id": "campagna-banco-fiera",
+   "famiglia": "campagna",
+   "nome": "Banco della fiera",
+   "stato": "pronto",
+   "epoca": "Archetipo generico di villaggio contadino russo (XVIII-XIX sec.): legno, paglia, graticci; nessun elemento posteriore al 1861",
+   "fonte": "prototypes/kit-campagna-villaggio/kit-campagna-villaggio.html#banco_fiera",
+   "note": "Scala del kit: adulto in piedi = 90 unità; base a 200; sulla tavola di I.1 si usa scala 0.55-0.9. Coppie cantiere/finito con stessa larghezza e centro."
+  },
+  {
+   "id": "oggetto-aquila-imperiale",
+   "famiglia": "oggetti",
+   "nome": "Aquila bicipite",
+   "stato": "bozza",
+   "epoca": "Russia imperiale, XIX secolo-marzo 1917; come simbolo rimosso nelle scene della primavera 1917.",
+   "fonte": "prototypes/kit-primavera-1917/kit-primavera-1917.html#aquila_imperiale",
+   "note": "Archetipo generico bicipite senza blasone leggibile. Non riproduce un manufatto identificato; materiali e ornati da rivedere. Riferimenti: docs/laika/atti/atto-4.md, IV.1-e1; references/fonti/atlanti/LAIKA_NUOVI_ANEDDOTI_48.md, N007 (scheda su Stites, cap. 3, p. 67). Scala figura 1."
+  },
+  {
+   "id": "oggetto-ritratto-zar",
+   "famiglia": "oggetti",
+   "nome": "Ritratto in cornice",
+   "stato": "bozza",
+   "epoca": "Russia, fine XIX secolo-marzo 1917; conservazione o rimozione dei ritratti dopo febbraio.",
+   "fonte": "prototypes/kit-primavera-1917/kit-primavera-1917.html#ritratto_zar",
+   "note": "Cornice e busto generici senza volto riconoscibile, monogrammi o distintivi. Non si identifica un dipinto o un'uniforme. Riferimenti: piano II.1-e1; atlante nuovi aneddoti N006 (scheda su Stites, cap. 3, p. 65). Scala figura 1."
+  },
+  {
+   "id": "oggetto-statua-zar",
+   "famiglia": "oggetti",
+   "nome": "Statua su piedistallo",
+   "stato": "bozza",
+   "epoca": "Russia, marzo 1917; effigie effimera nelle feste descritte dal piano.",
+   "fonte": "prototypes/kit-primavera-1917/kit-primavera-1917.html#statua_zar",
+   "note": "Archetipo generico su piedistallo; non è il rilievo di un monumento né un ritratto. Abito ridotto a drappeggio senza gradi: dettaglio non verificato. Parte effigie con perno 0 151 nelle coordinate del kit. Riferimenti: piano II.1-e1; references/fonti/atlanti/LAIKA_ATLANTE_ANEDDOTI_E_FRASI_COMPLETO.md, R05. Scala figura 1."
+  },
+  {
+   "id": "oggetto-bara",
+   "famiglia": "oggetti",
+   "nome": "Bara nera",
+   "stato": "bozza",
+   "epoca": "Mosca, marzo 1917; bara nera del corteo satirico descritto dal piano.",
+   "fonte": "prototypes/kit-primavera-1917/kit-primavera-1917.html#bara",
+   "note": "Variante nera, priva della scritta attestata nelle fonti. Archetipo generico; forma e maniglie non documentate per la specifica bara. Stesso ingombro e appoggio di oggetto-bara-rossa. Riferimenti: piano II.1-e1; atlante completo R06, scheda da Miéville. Scala figura 1."
+  },
+  {
+   "id": "oggetto-bara-rossa",
+   "famiglia": "oggetti",
+   "nome": "Bara rossa",
+   "stato": "bozza",
+   "epoca": "Pietrogrado, primavera 1917; bare rosse dei funerali dei caduti di febbraio.",
+   "fonte": "prototypes/kit-primavera-1917/kit-primavera-1917.html#bara_rossa",
+   "note": "Variante rossa di oggetto-bara; nessuna croce o scritta. Archetipo generico: rivestimento e maniglie da rivedere. La data precisa del funerale resta da fissare secondo il piano, II.1-e2. Scala figura 1."
+  },
+  {
+   "id": "oggetto-elefante-circo",
+   "famiglia": "oggetti",
+   "nome": "Elefante del circo",
+   "stato": "bozza",
+   "epoca": "Mosca, marzo 1917; elefante del circo nel corteo descritto dal piano.",
+   "fonte": "prototypes/kit-primavera-1917/kit-primavera-1917.html#elefante_circo",
+   "note": "Nuovo disegno: nessun riuso dei due elefanti settecenteschi, nessuna gabbia, baldacchino o gemma. Morfologia generica; specie, attrezzatura e ornamenti del singolo animale non verificati. Parti coda e proboscide con perni nel kit. Riferimenti: piano II.1-e1; atlante completo R06. Scala figura 1-1,2."
+  },
+  {
+   "id": "oggetto-fiori",
+   "famiglia": "oggetti",
+   "nome": "Mazzo di fiori",
+   "stato": "bozza",
+   "epoca": "Russia, inizio XX secolo; per l'accoglienza della primavera 1917.",
+   "fonte": "prototypes/kit-primavera-1917/kit-primavera-1917.html#fiori",
+   "note": "Archetipo generico; specie floreali non identificate dalla fonte. Oggetto autonomo e prop fiori in figura/figura.js: presa hand-near in corrispondenza della legatura (0 0 nel prop). Stesso markup a token; la scena di esempio lo mostra sia sul tavolo sia nella mano. Riferimento narrativo: piano II.4-e1, scheda da Miéville. Scala figura 1."
+  },
+  {
+   "id": "oggetto-manifesto-prestito",
+   "famiglia": "oggetti",
+   "nome": "Manifesto vuoto",
+   "stato": "bozza",
+   "epoca": "Russia, 1914-1917; uso previsto nei confronti di fonti della primavera 1917.",
+   "fonte": "prototypes/kit-primavera-1917/kit-primavera-1917.html#manifesto_prestito",
+   "note": "Riquadro completamente vuoto. Non riproduce un manifesto del prestito identificato: carta, cornice e proporzioni sono archetipi generici. Il documento e il testo vanno scelti nella scheda dell'episodio. Riferimento: piano II.4-e2. Scala figura 1."
+  },
+  {
+   "id": "oggetto-mitragliatrice",
+   "famiglia": "oggetti",
+   "nome": "Mitragliatrice su affusto",
+   "stato": "bozza",
+   "epoca": "Russia, 1910-1917; sagoma compatibile con la prima guerra mondiale.",
+   "fonte": "prototypes/kit-primavera-1917/kit-primavera-1917.html#mitragliatrice",
+   "note": "Archetipo generico ispirato alla Maxim PM 1910: camicia di raffreddamento, scudo e affusto a ruote. Nessuna marcatura, ottica moderna o dettaglio interno. Non è un disegno tecnico; geometria dei comandi e affusto restano da rivedere. Fonte tipologica: Royal Armouries, Arms of the First World War, sezione Russia / Maxim PM 1910, https://royalarmouries.org/objects-and-stories/stories/arms-of-the-first-world-war (consultata il 23 ottobre 2026). Uso narrativo: piano II.5-e1. Scala figura 1."
+  },
+  {
+   "id": "oggetto-carriola",
+   "famiglia": "oggetti",
+   "nome": "Carriola vuota",
+   "stato": "bozza",
+   "epoca": "Russia, inizio XX secolo; uso narrativo nella primavera 1917.",
+   "fonte": "prototypes/kit-primavera-1917/kit-primavera-1917.html#carriola",
+   "note": "Archetipo generico ligneo, vuoto e senza occupante. Solo per un fatto riportato: mai come opzione di gioco o azione da premiare. Riferimento: piano II.3-e1, scheda che rimanda a Miéville e Stites cap. 3. Non verificati sagoma della carriola del fatto specifico e particolari costruttivi. Scala figura 1."
+  },
+  {
+   "id": "ambiente-caffe",
+   "famiglia": "ambienti",
+   "nome": "Interno di caffè",
+   "stato": "bozza",
+   "epoca": "Pietrogrado, circa 1900-1917; interno per la primavera 1917.",
+   "fonte": "prototypes/kit-primavera-1917/kit-primavera-1917.html#caffe",
+   "note": "Archetipo generico con tre tavolini, sedie e cartello a parete completamente vuoto. Non rappresenta un locale identificato: arredi e disposizione da rivedere. Riferimento narrativo: piano II.1-e1, scheda su Reed. Scala figure 1-1,2; piano dei tavoli a 323-330, pavimento a 400."
+  },
+  {
+   "id": "ambiente-teatro-palco",
+   "famiglia": "ambienti",
+   "nome": "Teatro con palco in primo piano",
+   "stato": "bozza",
+   "epoca": "Pietrogrado, 1860-1917; teatro imperiale per le scene della primavera 1917.",
+   "fonte": "prototypes/kit-primavera-1917/kit-primavera-1917.html#teatro_palco",
+   "note": "Sala con palco in primo piano e boccascena sul lato opposto. Ricostruzione generica: non verificati planimetria, tessuti e decorazione del palco del Mariinskij nel 1917. Nessuna aquila incorporata: si può comporre o rimuovere oggetto-aquila-imperiale. Parte sipario animabile. Riferimenti: piano II.1-e1/e4; atlante nuovi aneddoti N007. Scala figure 1-1,2 nel palco; 0,4-0,6 sulla scena lontana."
+  },
+  {
+   "id": "ambiente-salone-lampadari",
+   "famiglia": "ambienti",
+   "nome": "Salone con lampadari",
+   "stato": "bozza",
+   "epoca": "Pietrogrado, circa 1900-1917; interno di palazzo per la primavera 1917.",
+   "fonte": "prototypes/kit-primavera-1917/kit-primavera-1917.html#salone_lampadari",
+   "note": "Archetipo generico con tre lampadari, pannelli e un tavolo con pacchi di fogli senza scritte. Non è un rilievo del palazzo Kšesinskaja; lampadari, rivestimenti e collocazione degli arredi non verificati. Riferimento: piano II.4-e1. Parti lampadario-1, lampadario-2 e lampadario-3. Scala figure 1,2-1,5."
+  },
+  {
+   "id": "luogo-palazzo-tauride",
+   "famiglia": "luoghi",
+   "nome": "Palazzo di Tauride",
+   "stato": "bozza",
+   "epoca": "San Pietroburgo/Pietrogrado, dal 1789; esterno adatto al 1906-1917.",
+   "fonte": "prototypes/kit-primavera-1917/kit-primavera-1917.html#palazzo_tauride",
+   "note": "Facciata neoclassica dedicata: portico centrale dorico a sei colonne, timpano triangolare, cupola bassa e ali collegate da gallerie. Non riusa luogo-palazzo barocco. Fonte tipologica: portale del Ministero della cultura, https://www.culture.ru/institutes/13668/tavricheskii-dvorec; Saint Petersburg Encyclopaedia, https://www.encspb.ru/object/2804004262?lc=en (risultati consultati il 23 ottobre 2026). Proporzioni, finestre e dettagli del 1917 non rilevati metricamente; manca confronto con una fotografia datata. Riferimenti narrativi: piano II.1-e3 e II.2/II.5. Scala figure 0,35-0,6."
+  },
+  {
+   "id": "mir-piazzale",
+   "famiglia": "villaggio-mir",
+   "nome": "Piazzale del villaggio",
+   "stato": "bozza",
+   "epoca": "Russia europea centrale, 1861-1904: isbe di tronchi con tetto di assicelle o di paglia, chiesa di legno lontana, campi a strisce; archetipo generico, nessuna scritta.",
+   "fonte": "prototypes/kit-villaggio-mir/kit-villaggio-mir.html#mir_piazzale",
+   "note": "Larghezza 1240, figure a scala 1-1,2 nella fascia y 330-400, centro libero per il cerchio dell'assemblea. Parti con id: fumo-1, fumo-2, betulla-1, betulla-2. Disegnato dall'agente il 3 novembre 2026; da approvare dal docente."
+  },
+  {
+   "id": "mir-isba-presidente",
+   "famiglia": "villaggio-mir",
+   "nome": "Isba di chi presiede",
+   "stato": "bozza",
+   "epoca": "Russia europea centrale, 1861-1904: isba piu' grande con portico rialzato; l'assemblea all'aperto davanti alla casa di chi presiede e' da riscontrare (Fitzpatrick, Lewin).",
+   "fonte": "prototypes/kit-villaggio-mir/kit-villaggio-mir.html#mir_isba_presidente",
+   "note": "Parti con id: porta, fumo. Da approvare dal docente."
+  },
+  {
+   "id": "mir-pozzo",
+   "famiglia": "villaggio-mir",
+   "nome": "Pozzo a bilanciere",
+   "stato": "bozza",
+   "epoca": "Campagna russa dell'Ottocento: pozzo a bilanciere; archetipo.",
+   "fonte": "prototypes/kit-villaggio-mir/kit-villaggio-mir.html#mir_pozzo",
+   "note": "Parti con id: bilanciere, secchio. Da approvare dal docente."
+  },
+  {
+   "id": "mir-strisce-prima",
+   "famiglia": "villaggio-mir",
+   "nome": "Strisce prima della divisione",
+   "stato": "bozza",
+   "epoca": "Illustrazione di un campo diviso in strisce di larghezza diversa; la ridistribuzione periodica nel mir e' da riscontrare.",
+   "fonte": "prototypes/kit-villaggio-mir/kit-villaggio-mir.html#mir_strisce_prima",
+   "note": "Stessa inquadratura di mir-strisce-dopo. Da approvare dal docente."
+  },
+  {
+   "id": "mir-strisce-dopo",
+   "famiglia": "villaggio-mir",
+   "nome": "Strisce dopo la divisione",
+   "stato": "bozza",
+   "epoca": "Lo stesso campo dopo una nuova divisione; i paletti spostati sono rossi.",
+   "fonte": "prototypes/kit-villaggio-mir/kit-villaggio-mir.html#mir_strisce_dopo",
+   "note": "Stessa inquadratura di mir-strisce-prima. Da approvare dal docente."
+  },
+  {
+   "id": "mir-registro",
+   "famiglia": "villaggio-mir",
+   "nome": "Registro dei pagamenti",
+   "stato": "bozza",
+   "epoca": "Villaggio russo dopo il 1861: registro e cassetta dei pagamenti dovuti dal villaggio; nessun testo leggibile.",
+   "fonte": "prototypes/kit-villaggio-mir/kit-villaggio-mir.html#mir_registro",
+   "note": "Oggetto piccolo; rappresenta la cassa del riscatto. Da approvare dal docente."
+  },
+  {
+   "id": "mir-covone",
+   "famiglia": "villaggio-mir",
+   "nome": "Covone",
+   "stato": "bozza",
+   "epoca": "Archetipo agricolo.",
+   "fonte": "prototypes/kit-villaggio-mir/kit-villaggio-mir.html#mir_covone",
+   "note": "Oggetto piccolo. Da approvare dal docente."
+  },
+  {
+   "id": "citta-angolo-stanza",
+   "famiglia": "interni-citta",
+   "nome": "Angolo di stanza in affitto",
+   "stato": "bozza",
+   "epoca": "Pietroburgo, 1890-1904: stanza in affitto con letto di ferro, baule, lampada a petrolio, stufetta a legna e tenda di tela; fuori le ciminiere; archetipo.",
+   "fonte": "prototypes/kit-interni-citta/kit-interni-citta.html#citta_angolo_stanza",
+   "note": "Interno per figure a scala 2,2-2,4. Parti con id: fiamma, fumo, tenda. Disegnato dall'agente il 3 novembre 2026; da approvare dal docente."
+  },
+  {
+   "id": "citta-dormitorio",
+   "famiglia": "interni-citta",
+   "nome": "Dormitorio di fabbrica",
+   "stato": "bozza",
+   "epoca": "Citta' industriale russa, 1890-1904: cuccette a due piani, lampada a petrolio; archetipo.",
+   "fonte": "prototypes/kit-interni-citta/kit-interni-citta.html#citta_dormitorio",
+   "note": "Parti con id: lampada, fiamma. Da approvare dal docente."
+  },
+  {
+   "id": "citta-cella",
+   "famiglia": "interni-citta",
+   "nome": "Cella con finestrella",
+   "stato": "bozza",
+   "epoca": "Prigione russa dell'Ottocento: muro di blocchi, finestrella con sbarre, porta con spioncino; nessuna scritta.",
+   "fonte": "prototypes/kit-interni-citta/kit-interni-citta.html#citta_cella",
+   "note": "Parti con id: cielo, luce. Per la scena del razzo del condannato (I.3). Da approvare dal docente."
+  },
+  {
+   "id": "citta-foglio-razzo",
+   "famiglia": "interni-citta",
+   "nome": "Foglio con il disegno di un razzo",
+   "stato": "bozza",
+   "epoca": "Ricostruzione di fantasia dello stile di un disegno ottocentesco; NON e' una copia del progetto di Kibalcic ne' di altri documenti.",
+   "fonte": "prototypes/kit-interni-citta/kit-interni-citta.html#citta_foglio_razzo",
+   "note": "Parti con id: foglio, razzo. Seme del filo «il cielo». Da approvare dal docente."
+  },
+  {
+   "id": "citta-pane",
+   "famiglia": "interni-citta",
+   "nome": "Tavolo con il pane",
+   "stato": "bozza",
+   "epoca": "Archetipo domestico: pane nero, ciotola, cucchiaio di legno.",
+   "fonte": "prototypes/kit-interni-citta/kit-interni-citta.html#citta_pane",
+   "note": "Icona del posto «Pane» del gioco del salario. Da approvare dal docente."
+  },
+  {
+   "id": "citta-carbone",
+   "famiglia": "interni-citta",
+   "nome": "Stufetta e secchio di carbone",
+   "stato": "bozza",
+   "epoca": "Archetipo domestico: stufetta bassa e secchio di carbone.",
+   "fonte": "prototypes/kit-interni-citta/kit-interni-citta.html#citta_carbone",
+   "note": "Icona del posto «Carbone». Parte con id: fumo. Da approvare dal docente."
+  },
+  {
+   "id": "citta-lettera",
+   "famiglia": "interni-citta",
+   "nome": "Lettera con moneta",
+   "stato": "bozza",
+   "epoca": "Archetipo: busta con sigillo rosso e una moneta.",
+   "fonte": "prototypes/kit-interni-citta/kit-interni-citta.html#citta_lettera",
+   "note": "Icona del posto «Villaggio» (soldi a casa). Da approvare dal docente."
+  },
+  {
+   "id": "soviet-tavolo",
+   "famiglia": "soviet-coda",
+   "nome": "Tavolo del comitato",
+   "stato": "bozza",
+   "epoca": "Sala di un comitato di inizio Novecento: tavolo lungo con fogli e lampada a petrolio e due sgabelli; archetipo, nessuna scritta.",
+   "fonte": "prototypes/kit-soviet-coda/kit-soviet-coda.html#soviet_tavolo",
+   "note": "Parti con id: fiamma. Disegnato dall'agente il 3 novembre 2026; da approvare dal docente."
+  },
+  {
+   "id": "soviet-telegrafo",
+   "famiglia": "soviet-coda",
+   "nome": "Apparecchio telegrafico",
+   "stato": "bozza",
+   "epoca": "Telegrafo a nastro su un piccolo banco; archetipo generico di inizio Novecento.",
+   "fonte": "prototypes/kit-soviet-coda/kit-soviet-coda.html#soviet_telegrafo",
+   "note": "Oggetto piccolo. Disegnato dall'agente il 3 novembre 2026; da approvare dal docente."
+  },
+  {
+   "id": "coda-tessera",
+   "famiglia": "soviet-coda",
+   "nome": "Tessera quadrettata",
+   "stato": "bozza",
+   "epoca": "Cartoncino con riquadri da staccare: simbolo di razionamento. Le tessere del pane russe sono piu' tarde del 1917: simbolo del gioco, non ricostruzione; nessuna scritta.",
+   "fonte": "prototypes/kit-soviet-coda/kit-soviet-coda.html#coda_tessera",
+   "note": "Oggetto piccolo. Disegnato dall'agente il 3 novembre 2026; da approvare dal docente."
+  },
+  {
+   "id": "soviet-bandiera",
+   "famiglia": "soviet-coda",
+   "nome": "Bandiera di corteo",
+   "stato": "bozza",
+   "epoca": "Asta con drappo rosso senza scritte; archetipo di bandiera di corteo.",
+   "fonte": "prototypes/kit-soviet-coda/kit-soviet-coda.html#soviet_bandiera",
+   "note": "Parti con id: drappo. Disegnato dall'agente il 3 novembre 2026; da approvare dal docente."
+  },
+  {
+   "id": "colonia-case",
+   "famiglia": "atti-i-iii",
+   "nome": "Colonia militare: case in fila",
+   "stato": "bozza",
+   "epoca": "Russia, 1810-1857 (colonie militari di Arakcheev): archetipo di case tutte uguali in fila su una linea retta; nessuna insegna. Non usare per villaggi contadini liberi.",
+   "fonte": "prototypes/kit-atti-i-iii/kit-atti-i-iii.html#colonia_case",
+   "note": "Oggetto largo (560 a scala 1): in una scena a 1600 si usa a scala 0.6-1.0. Disegnato dall'agente il 4 novembre 2026; da approvare dal docente."
+  },
+  {
+   "id": "tazza-smaltata",
+   "famiglia": "atti-i-iii",
+   "nome": "Tazza smaltata",
+   "stato": "bozza",
+   "epoca": "Russia, maggio 1896: archetipo del dono distribuito a Chodynka per l'incoronazione di Nicola II (atlante C34, Montefiore, «an enamel mug»); nessuna cifra, blasone o scritta.",
+   "fonte": "prototypes/kit-atti-i-iii/kit-atti-i-iii.html#tazza_smaltata",
+   "note": "Oggetto piccolo (90 di larghezza). Disegnato dall'agente il 4 novembre 2026; da approvare dal docente."
+  },
+  {
+   "id": "icona-processione",
+   "famiglia": "atti-i-iii",
+   "nome": "Icona da processione",
+   "stato": "bozza",
+   "epoca": "Russia, gennaio 1905: archetipo di icona incorniciata portata su un'asta dal corteo; figura a sagoma senza volto, nessun santo identificabile.",
+   "fonte": "prototypes/kit-atti-i-iii/kit-atti-i-iii.html#icona_processione",
+   "note": "Alta circa 210 a scala 1; l'asta è lunga: poggia a terra. Disegnata dall'agente il 4 novembre 2026; da approvare dal docente."
+  },
+  {
+   "id": "podere-chutor",
+   "famiglia": "atti-i-iii",
+   "nome": "Podere consolidato con casa isolata",
+   "stato": "bozza",
+   "epoca": "Russia, 1906-1911 (riforma di Stolypin): archetipo di chutor con un podere recintato, una casa isolata e un pozzo.",
+   "fonte": "prototypes/kit-atti-i-iii/kit-atti-i-iii.html#podere_chutor",
+   "note": "Larghezza 400 a scala 1. Disegnato dall'agente il 4 novembre 2026; da approvare dal docente."
+  },
+  {
+   "id": "vetrina-gioielliere",
+   "famiglia": "atti-i-iii",
+   "nome": "Vetrina del gioielliere",
+   "stato": "bozza",
+   "epoca": "Pietroburgo, primo Novecento: archetipo di negozio di gioielli con tenda e insegna vuota; nessun nome di bottega.",
+   "fonte": "prototypes/kit-atti-i-iii/kit-atti-i-iii.html#vetrina_gioielliere",
+   "note": "Larghezza 260, alta circa 160. Disegnata dall'agente il 4 novembre 2026; da approvare dal docente."
+  }
+ ],
+ "da_fare": [
+  {
+   "famiglia": "abiti della figura",
+   "priorita": "alta",
+   "stato": "da-fare",
+   "epoca": "Archetipi civili di inizio Novecento; fogge locali nel 1917 da verificare.",
+   "fonte": "Ricognizione di bottega/figura/pose.js e bottega/figura/figura.js; nessuna fonte iconografica acquisita per questi tre abiti.",
+   "voci": [
+    "domestica: corpo donna, abito da lavoro con grembiule",
+    "lavandaia: corpo donna, gonna da lavoro con grembiule e fazzoletto",
+    "vetturino: soprabito da lavoro con cintura e copricapo da verificare"
+   ],
+   "gia_presenti": [
+    "donna",
+    "vestito",
+    "scialle",
+    "cappotto",
+    "bastone"
+   ],
+   "note": "Proposte senza disegni. Gli abiti esistenti sono generici: mancano grembiule, fazzoletto e soprabito con cintura. Non certificano questi mestieri. Verificare fogge e accessori prima di disegnarli."
+  },
+  {
+   "famiglia": "ambienti",
+   "priorita": "alta",
+   "voci": [
+    "appartamento"
+   ],
+   "gia_presenti": [
+    "ambiente-piazza",
+    "ambiente-fabbrica",
+    "ambiente-rurale",
+    "ambiente-stazione",
+    "ambiente-strada",
+    "ambiente-panetteria",
+    "ambiente-isba-interno",
+    "ambiente-ufficio",
+    "ambiente-caserma",
+    "ambiente-sala",
+    "ambiente-trincea",
+    "ambiente-parapetto",
+    "ambiente-caffe",
+    "ambiente-teatro-palco",
+    "ambiente-salone-lampadari"
+   ],
+   "note": "Fatti nel kit ambienti primo Novecento (P2b): strada, panetteria, interno di isba, ufficio, caserma, sala a colonne, trincea, parapetto. Resta l'appartamento (kommunalka, anni Venti): serve all'Atto III."
+  },
+  {
+   "famiglia": "mezzi",
+   "priorita": "media",
+   "voci": [
+    "automobile",
+    "nave",
+    "aereo"
+   ],
+   "gia_presenti": [
+    "mezzo-treno",
+    "mezzo-tram",
+    "mezzo-camion",
+    "mezzo-tank"
+   ]
+  },
+  {
+   "famiglia": "tecnologia del secolo",
+   "priorita": "media",
+   "voci": [
+    "catena di montaggio",
+    "macchina fotografica",
+    "cinepresa",
+    "satellite",
+    "razzo",
+    "computer"
+   ],
+   "note": "Un razzo esiste nel vecchio kit (prototypes/laika-kit/kit-forme-laika.html, env-cosmodromo): va ridisegnato nello stile degli studi."
+  },
+  {
+   "famiglia": "elementi atmosferici",
+   "priorita": "media",
+   "voci": [
+    "polvere",
+    "esplosioni stilizzate",
+    "luci"
+   ],
+   "note": "Nella foto l'ultima voce era coperta (\"...geometriche\"): da confermare."
+  },
+  {
+   "famiglia": "comunicazione e oggetti",
+   "priorita": "da confermare",
+   "voci": [
+    "macchina da scrivere",
+    "televisore"
+   ],
+   "note": "Nella foto era visibile solo la fine della riga: completare l'elenco.",
+   "gia_presenti": [
+    "oggetto-aquila-imperiale",
+    "oggetto-ritratto-zar",
+    "oggetto-statua-zar",
+    "oggetto-bara",
+    "oggetto-bara-rossa",
+    "oggetto-elefante-circo",
+    "oggetto-fiori",
+    "oggetto-manifesto-prestito",
+    "oggetto-mitragliatrice",
+    "oggetto-carriola"
+   ]
+  }
+ ],
+ "archivio": [
+  {
+   "percorso": "prototypes/laika-kit/kit-forme-laika.html",
+   "contenuto": "20 simboli del primo kit (stile geometrico precedente)"
+  },
+  {
+   "percorso": "prototypes/laika-kit/atto0-study.json",
+   "contenuto": "14 simboli dello studio Atto 0, già nel formato del motore, stile precedente"
+  },
+  {
+   "percorso": "prototypes/laika-kit/figure/",
+   "contenuto": "5 sagome organiche statiche (home v2): possibile pelle alternativa per la figura"
+  },
+  {
+   "percorso": "prototypes/rig-study/assets/",
+   "contenuto": "cane LAIKA con rig (marca, non scena storica)"
+  },
+  {
+   "percorso": "games/motion-study/assets/",
+   "contenuto": "tre figure dello studio di movimento precedente"
+  }
+ ]
+}

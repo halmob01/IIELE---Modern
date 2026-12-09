@@ -8,6 +8,9 @@
     "simulate": "node scripts/simulate-modernita.js",
     "simulate:reference": "node scripts/simulate-guerra.js",
     "serve": "python3 -m http.server 4173",
-    "test:browser": "node tests/browser/modernita-browser.mjs"
+    "test:browser": "node tests/browser/modernita-browser.mjs",
+    "bottega:importa": "node bottega/strumenti/importa-studi.js",
+    "bottega:verifica": "node bottega/strumenti/importa-studi.js --check",
+    "scena": "node bottega/strumenti/componi.js"
   }
 }
