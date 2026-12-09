@@ -84,7 +84,8 @@ test('simboli usati: nel catalogo, ne\' archivio ne\' da-fare, e dichiarati in d
 
 test('nessun SVG scritto a mano nei file JS del gioco',()=>{
  const dir=new URL('../games/modernita/',import.meta.url);
- for(const f of readdirSync(dir).filter(f=>f.endsWith('.js'))){
+ // qrcode.js e' la libreria dei QR (Kazuhiko Arase, MIT), usata solo dall'area docenti: disegna i codici QR, non scene.
+ for(const f of readdirSync(dir).filter(f=>f.endsWith('.js')&&f!=='qrcode.js')){
   const src=readFileSync(new URL(f,dir),'utf8');
   for(const bad of ['<svg','<path','createElementNS','Math.random'])assert.ok(!src.includes(bad),f+' contiene '+bad);
  }
