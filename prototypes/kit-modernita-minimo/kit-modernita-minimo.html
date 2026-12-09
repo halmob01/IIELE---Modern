@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kit Modernità minimo (bozza)</title>
+<!-- Il CSS riguarda soltanto l'interfaccia HTML. I disegni SVG usano attributi. -->
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: monospace; background: var(--p2); color: var(--ink); }
+  header { padding: 24px; border-bottom: 2px solid var(--ink); }
+  h1 { margin: 6px 0 12px; font-size: 24px; font-weight: 500; }
+  p { margin: 8px 0; line-height: 1.6; max-width: 90ch; }
+  small { font-size: 11px; letter-spacing: 0.08em; }
+  label { display: inline-block; margin-top: 10px; padding: 6px 0; cursor: pointer; }
+  input { accent-color: var(--ink); }
+  #griglia { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 480px), 1fr)); gap: 16px; padding: 24px; }
+  figure { margin: 0; border: 1px solid var(--ink); background: var(--bg); min-width: 0; }
+  svg { display: block; width: 100%; height: auto; }
+  figcaption { padding: 12px 16px; border-top: 1px solid var(--ink); line-height: 1.65; }
+  strong { display: block; font-size: 14px; }
+  code { font-size: 11px; overflow-wrap: anywhere; }
+  figcaption p { margin: 6px 0 0; font-size: 11px; }
+  footer { padding: 0 24px 24px; font-size: 11px; }
+  @media (max-width: 540px) { header { padding: 16px; } #griglia { padding: 16px; } h1 { font-size: 20px; } }
+</style>
+</head>
+<body>
+<header>
+  <small>BOTTEGA / MODERNITÀ / 4 PEZZI / BOZZA</small>
+  <h1>Il kit minimo di Modernità</h1>
+  <p>Europa occidentale e mediterranea, 1355-1590. Archetipi generici, non ricostruzioni di edifici o navi reali, per le sole voci che il catalogo della bottega non aveva: nave a vela, torchio da stampa, chiesa con campanile, case di muratura. Bozza da far rivedere da un docente.</p>
+  <p>Anteprime alla stessa scala. Il riferimento laterale è alto 90 unità; la linea di appoggio è a y = 200 (per la nave è la linea di galleggiamento). Riferimento, linea e didascalie appartengono soltanto all'anteprima.</p>
+  <label><input id="monocromo" type="checkbox"> Anteprima in grigi</label>
+</header>
+<main id="griglia" aria-label="Catalogo dei pezzi"></main>
+<footer>Bozza per l'importazione. Le parti con perno sono statiche; il movimento verrà applicato dal motore. Nessuna insegna, stemma, bandiera o croce.</footer>
+<script>
+const C = {
+  bg: '#f6f1e3', p2: '#ece5d3', ink: '#161614', red: '#e02a1b', blue: '#6b92a4', sand: '#decba8',
+  cLight: '#c9d6df', cMid: '#8ea8b8', cDark: '#4f6b7c', sky: '#b8cbd8', tree: '#97b0c0'
+};
+const GROUND_Y = 200;
+const FIGURE_SCALE = 1;
+// Scala comune: una persona adulta in piedi misura 90 unità. Tutti i centri sono x = 0.
+// Le larghezze sono gli ingombri geometrici effettivi (contorni inclusi).
+const ITEMS = [
+  // Europa atlantica e mediterranea, secoli XV-XVI: nave mercantile a vele quadre a due alberi (tipo carrack/nao); archetipo generico, non una nave reale. Nessuna bandiera né insegna.
+  { id: 'nave_a_vela', label: 'Nave a vela mercantile', width: 290 },
+  // Europa, secoli XV-XVI: torchio a vite per stampa a caratteri mobili, legno; archetipo generico. Nessun testo leggibile.
+  { id: 'tipografia_torchio', label: 'Torchio da stampa', width: 140 },
+  // Europa occidentale, secoli XIV-XVI: chiesa di pietra con facciata a capanna e campanile a cuspide; archetipo generico. Nessuna croce.
+  { id: 'campanile_chiesa', label: 'Chiesa con campanile', width: 215 },
+  // Città dell'Europa occidentale, secoli XIV-XVI: tre case di muratura con tetti di coppi, una con portico a botteghe; archetipo generico.
+  { id: 'case_muratura', label: 'Case di muratura', width: 320 }
+];
+
+// --- Strumenti del tratto (gli stessi del kit campagna del villaggio) ---------------------
+const f1 = n => (Math.round(n * 10) / 10).toString();
+// Generatore pseudo-casuale deterministico (mulberry32).
+function rng(seed) {
+  let a = seed >>> 0;
+  return function () {
+    a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function linea(pts, r, amp = 0.8, passo = 22) {
+  let d = '';
+  for (let i = 0; i < pts.length - 1; i++) {
+    const [x1, y1] = pts[i], [x2, y2] = pts[i + 1];
+    const L = Math.hypot(x2 - x1, y2 - y1) || 1, n = Math.max(1, Math.round(L / passo));
+    const nx = -(y2 - y1) / L, ny = (x2 - x1) / L;
+    for (let k = i === 0 ? 0 : 1; k <= n; k++) {
+      const t = k / n, j = (r() - 0.5) * 2 * amp * (k === 0 || k === n ? 0.5 : 1);
+      d += (d ? ' L ' : 'M ') + f1(x1 + (x2 - x1) * t + nx * j) + ' ' + f1(y1 + (y2 - y1) * t + ny * j);
+    }
+  }
+  return d;
+}
+function riga(x1, y1, x2, y2, r, amp = 0.8, sborda = 3) {
+  const L = Math.hypot(x2 - x1, y2 - y1) || 1, ux = (x2 - x1) / L, uy = (y2 - y1) / L;
+  const a = sborda * r(), b = sborda * r();
+  return linea([[x1 - ux * a, y1 - uy * a], [x2 + ux * b, y2 + uy * b]], r, amp);
+}
+// Poligono chiuso con leggero scarto dei vertici (mano libera).
+function macchiaP(pts, r, sp = 1.2) {
+  return 'M ' + pts.map(([x, y]) => f1(x + (r() - 0.5) * 2 * sp) + ' ' + f1(y + (r() - 0.5) * 2 * sp)).join(' L ') + ' Z';
+}
+// Tracciato chiuso da punti già pronti (nessuno scarto).
+const poli = pts => 'M ' + pts.map(([x, y]) => f1(x) + ' ' + f1(y)).join(' L ') + ' Z';
+const inchiostro = (d, w = 1.4, op = 1) => `<path d="${d}" fill="none" stroke="${C.ink}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"${op < 1 ? ` opacity="${op}"` : ''}/>`;
+// Tratto chiaro (carta) su una campitura scura: finestre a croce, imposte.
+const chiaro = (d, w = 1) => `<path d="${d}" fill="none" stroke="${C.bg}" stroke-width="${w}" stroke-linecap="round"/>`;
+const tinta = (d, fill, op = 1) => `<path d="${d}" fill="${fill}"${op < 1 ? ` opacity="${op}"` : ''}/>`;
+const grana = (d, op = 1) => `<path d="${d}" fill="url(#grana)"${op < 1 ? ` opacity="${op}"` : ''}/>`;
+// Campitura, grana e contorno della stessa sagoma.
+const materia = (d, colore, peso = 1.2, op = 0.6) => tinta(d, colore) + grana(d, op) + inchiostro(d, peso);
+const ovale = (cx, cy, rx, ry) => `M ${f1(cx - rx)} ${f1(cy)} A ${f1(rx)} ${f1(ry)} 0 1 0 ${f1(cx + rx)} ${f1(cy)} A ${f1(rx)} ${f1(ry)} 0 1 0 ${f1(cx - rx)} ${f1(cy)} Z`;
+// Apertura ad arco a tutto sesto: x centro, w larghezza, top = cima dell'arco, base = soglia.
+const arco = (x, w, top, base) => `M ${f1(x - w / 2)} ${f1(base)} L ${f1(x - w / 2)} ${f1(top + w / 2)} A ${f1(w / 2)} ${f1(w / 2)} 0 0 1 ${f1(x + w / 2)} ${f1(top + w / 2)} L ${f1(x + w / 2)} ${f1(base)} Z`;
+
+function getDefs() {
+  const r = rng(11);
+  let punti = '', chiari = '', segni = '';
+  for (let i = 0; i < 14; i++) { const x = r() * 46 + 1, y = r() * 46 + 1, q = 0.5 + r() * 0.7; punti += `M ${f1(x - q)} ${f1(y)} L ${f1(x + q)} ${f1(y + 0.3)} `; }
+  for (let i = 0; i < 10; i++) { const x = r() * 44 + 2, y = r() * 44 + 2, q = 1.5 + r() * 2.5; chiari += `M ${f1(x)} ${f1(y)} L ${f1(x + q)} ${f1(y - q * 0.4)} `; }
+  for (let i = 0; i < 3; i++) { const x = r() * 44 + 2, y = r() * 30 + 2; segni += `M ${f1(x)} ${f1(y)} L ${f1(x + 0.3)} ${f1(y + 8 + r() * 6)} `; }
+  return `<pattern id="grana" width="48" height="48" patternUnits="userSpaceOnUse">` +
+    `<path d="${punti.trim()}" fill="none" stroke="${C.ink}" stroke-width="1.1" stroke-linecap="round" opacity="0.32"/>` +
+    `<path d="${chiari.trim()}" fill="none" stroke="${C.bg}" stroke-width="1.3" stroke-linecap="round" opacity="0.55"/>` +
+    `<path d="${segni.trim()}" fill="none" stroke="${C.cDark}" stroke-width="0.7" opacity="0.35"/>` +
+    `</pattern>`;
+}
+
+// Tegole a coppi: file di archetti lungo una falda delimitata da quattro punti (a, b in alto; c, d in basso).
+function coppi(x0, x1, yTop, yBot, r, passo = 9) {
+  let d = '';
+  for (let y = yTop + passo; y < yBot; y += passo) d += linea([[x0 + 2, y], [x1 - 2, y + (r() - 0.5)]], r, 0.5, 30) + ' ';
+  for (let x = x0 + 6; x < x1 - 3; x += 11) d += `M ${f1(x)} ${f1(yTop + 3)} L ${f1(x + (r() - 0.5))} ${f1(yBot - 2)} `;
+  return inchiostro(d.trim(), 0.6, 0.55);
+}
+// Tegole a coppi su un tetto triangolare (cuspide o capanna): le file si accorciano verso il vertice.
+function coppiTri(cx, apice, base, mezza, r, passo = 8) {
+  let d = '';
+  for (let y = apice + passo; y < base; y += passo) {
+    const m = mezza * (y - apice) / (base - apice) - 2;
+    d += linea([[cx - m, y], [cx + m, y + (r() - 0.5)]], r, 0.5, 30) + ' ';
+  }
+  for (const k of [-0.7, -0.35, 0, 0.35, 0.7]) d += `M ${f1(cx + k * mezza * 0.15)} ${f1(apice + 4)} L ${f1(cx + k * (mezza - 3))} ${f1(base - 2)} `;
+  return inchiostro(d.trim(), 0.6, 0.55);
+}
+// Conci di pietra: file di tratti orizzontali con giunti sfalsati dentro un rettangolo.
+function conci(x, y, w, h, r, riga_h = 10, blocco = 18) {
+  let d = '';
+  let k = 0;
+  for (let yy = y + riga_h; yy < y + h - 1; yy += riga_h, k++) {
+    d += `M ${f1(x + 1)} ${f1(yy)} L ${f1(x + w - 1)} ${f1(yy + (r() - 0.5) * 0.6)} `;
+    for (let xx = x + (k % 2 ? blocco / 2 : blocco); xx < x + w - 2; xx += blocco) d += `M ${f1(xx)} ${f1(yy - riga_h)} L ${f1(xx + (r() - 0.5))} ${f1(yy)} `;
+  }
+  return inchiostro(d.trim(), 0.55, 0.45);
+}
+
+// Famiglia unica, pura: nessun DOM e nessuna dipendenza dal tempo.
+function drawItem(id, ox = 0, oy = 0) {
+  let s = '';
+  if (id === 'nave_a_vela') {
+    const r = rng(7101);
+    // Onde: tratti blu sulla linea di galleggiamento (parte animabile, perno al centro).
+    let onde = '';
+    for (let x = -140; x < 130; x += 34) onde += `M ${x} 201 Q ${x + 8} 195 ${x + 17} 201 T ${x + 34} 201 `;
+    // Scafo: castello di prua a sinistra, castello di poppa rialzato a destra, chiglia sulla linea di galleggiamento.
+    const scafo = 'M -128 142 L -108 142 L -106 150 L 72 150 L 72 124 L 124 124 L 126 156 C 120 180 98 196 72 199 L -66 199 C -98 196 -122 172 -128 142 Z';
+    s += materia(scafo, C.sand, 1.6, 0.7);
+    // Fasciame: corsi di tavole che seguono la curva dello scafo, e un cinturone scuro.
+    s += inchiostro('M -120 160 C -96 176 -40 180 40 180 C 90 180 112 170 124 158 M -108 174 C -80 188 -20 190 50 190 C 84 190 100 184 112 176', 0.8, 0.7);
+    s += tinta('M -126 150 C -110 168 -40 172 40 172 C 90 172 114 164 125 152 L 125 158 C 112 168 90 176 40 176 C -40 176 -110 172 -125 156 Z', C.cDark);
+    s += inchiostro('M -126 150 C -110 168 -40 172 40 172 C 90 172 114 164 125 152', 0.9);
+    // Bocche di carico (nessuna artiglieria): riquadri scuri lungo il fianco.
+    for (const x of [-40, -8, 24]) s += tinta(`M ${x} 158 L ${x + 12} 158 L ${x + 12} 166 L ${x} 166 Z`, C.ink) + inchiostro(`M ${x} 158 L ${x + 12} 158 L ${x + 12} 166 L ${x} 166 Z`, 0.7);
+    // Castelli: parapetto di tavole e finestrelle del castello di poppa.
+    s += materia('M 72 124 L 124 124 L 124 132 L 72 132 Z', C.sand, 1, 0.5);
+    s += inchiostro('M 80 124 L 80 132 M 90 124 L 90 132 M 100 124 L 100 132 M 110 124 L 110 132 M 120 124 L 120 132', 0.6);
+    s += tinta('M 82 136 L 92 136 L 92 144 L 82 144 Z M 102 136 L 112 136 L 112 144 L 102 144 Z', C.ink);
+    // Alberi, pennone e bompresso: legno senza insegne.
+    s += inchiostro(poli([[-12, 150], [-8, 150], [-9, 30], [-13, 30]]), 1.2) + tinta(poli([[-12, 150], [-8, 150], [-9, 30], [-13, 30]]), C.sand);
+    s += inchiostro(poli([[-80, 142], [-76, 142], [-77, 66], [-81, 66]]), 1.2) + tinta(poli([[-80, 142], [-76, 142], [-77, 66], [-81, 66]]), C.sand);
+    s += inchiostro(poli([[96, 124], [99, 124], [99, 82], [96, 82]]), 1.1) + tinta(poli([[96, 124], [99, 124], [99, 82], [96, 82]]), C.sand);
+    s += inchiostro('M -124 138 L -146 122', 2.2);
+    // Vela maestra (parte animabile, perno sul pennone) e gabbia sopra.
+    s += `<g id="vela-maestra" data-pivot="-11 54">` + materia(poli([[-62, 54], [40, 54], [44, 80], [40, 108], [-8, 114], [-58, 108], [-66, 80]]), C.bg, 1.4, 0.35) +
+      inchiostro('M -22 56 L -20 112 M 18 56 L 20 110', 0.7, 0.6) + inchiostro('M -64 54 L 42 54', 2.6) + '</g>';
+    s += `<g id="vela-gabbia" data-pivot="-11 32">` + materia(poli([[-40, 34], [18, 34], [20, 46], [16, 52], [-38, 52], [-42, 46]]), C.bg, 1.2, 0.35) +
+      inchiostro('M -42 34 L 20 34', 2.2) + '</g>';
+    // Vela di trinchetto (parte animabile).
+    s += `<g id="vela-trinchetto" data-pivot="-78 84">` + materia(poli([[-112, 84], [-46, 84], [-44, 100], [-48, 120], [-78, 124], [-110, 120], [-114, 100]]), C.bg, 1.3, 0.35) +
+      inchiostro('M -80 86 L -79 122', 0.7, 0.6) + inchiostro('M -114 84 L -44 84', 2.4) + '</g>';
+    // Vela latina sul pennone di poppa.
+    s += materia(poli([[99, 84], [99, 122], [60, 122]]), C.bg, 1.2, 0.35) + inchiostro('M 99 84 L 58 122', 1.6);
+    // Sartie e stralli: sottili tratti di corda.
+    s += inchiostro('M -11 32 L -104 142 M -11 32 L 72 126 M -79 66 L -124 138 M -11 34 L -79 66', 0.5, 0.75);
+    // Coffa dell'albero maestro.
+    s += materia('M -19 56 L -3 56 L -5 62 L -17 62 Z', C.sand, 0.9, 0.4);
+    s += `<g id="onde" data-pivot="0 200">` + `<path d="${onde.trim()}" fill="none" stroke="${C.blue}" stroke-width="2.4" stroke-linecap="round"/>` + '</g>';
+  } else if (id === 'tipografia_torchio') {
+    const r = rng(7102);
+    // Piede e letto del torchio.
+    s += materia('M -62 190 L 62 190 L 62 200 L -62 200 Z', C.sand, 1.3, 0.6);
+    s += materia(poli([[-54, 176], [54, 176], [54, 190], [-54, 190]]), C.sand, 1.2, 0.6);
+    s += inchiostro('M -54 183 L 54 183', 0.6, 0.6);
+    // Montanti, traversa alta e traversa di mezzo.
+    for (const x of [-38, 28]) s += materia(poli([[x, 190], [x + 10, 190], [x + 10, 54], [x, 54]]), C.sand, 1.3, 0.6);
+    s += materia(poli([[-44, 46], [44, 46], [44, 62], [-44, 62]]), C.sand, 1.3, 0.6);
+    s += materia(poli([[-34, 104], [34, 104], [34, 114], [-34, 114]]), C.sand, 1.1, 0.5);
+    // Vite (spirale a tratti) e piastra di pressione.
+    s += tinta(poli([[-4, 40], [4, 40], [4, 126], [-4, 126]]), C.cMid) + inchiostro(poli([[-4, 40], [4, 40], [4, 126], [-4, 126]]), 1.1);
+    let spira = '';
+    for (let y = 52; y < 122; y += 8) spira += `M -4 ${y + 4} L 4 ${y} `;
+    s += inchiostro(spira, 0.7, 0.8);
+    s += materia(poli([[-24, 126], [24, 126], [24, 138], [-24, 138]]), C.cMid, 1.2, 0.4);
+    // Forma con i caratteri sul letto (segni, nessun testo leggibile) e mazzo di fogli.
+    s += tinta(poli([[-20, 166], [20, 166], [20, 176], [-20, 176]]), C.ink);
+    s += chiaro('M -16 170 L 16 170 M -16 173 L 12 173', 0.9);
+    s += materia(poli([[30, 168], [52, 168], [52, 176], [30, 176]]), C.bg, 1, 0.3);
+    s += inchiostro('M 30 171 L 52 171 M 30 174 L 52 174', 0.5, 0.7);
+    // Barra del torchio (parte animabile): leva orizzontale infilata nella testa della vite.
+    s += `<g id="barra" data-pivot="0 52">` + tinta(poli([[-58, 50], [60, 54], [60, 58], [-58, 54]]), C.sand) + inchiostro(poli([[-58, 50], [60, 54], [60, 58], [-58, 54]]), 1.3) +
+      tinta(ovale(-60, 52, 4, 4), C.sand) + inchiostro(ovale(-60, 52, 4, 4), 1) + '</g>';
+    // Tamponi per l'inchiostro su un cavalletto, a sinistra del letto.
+    s += tinta(ovale(-52, 168, 7, 5), C.ink) + inchiostro('M -52 172 L -52 190', 1.3);
+  } else if (id === 'campanile_chiesa') {
+    const r = rng(7103);
+    // Navata: facciata a capanna, portale ad arco, finestra tonda. Nessuna croce.
+    s += materia(poli([[-104, 200], [-104, 124], [-44, 88], [16, 124], [16, 200]]), C.cLight, 1.5, 0.55);
+    s += conci(-104, 124, 120, 76, r, 10, 18);
+    s += tinta(poli([[-110, 126], [-44, 84], [22, 126], [18, 130], [-44, 94], [-106, 130]]), C.cDark) + inchiostro(poli([[-110, 126], [-44, 84], [22, 126], [18, 130], [-44, 94], [-106, 130]]), 1.3);
+    s += tinta(arco(-44, 30, 150, 200), C.ink) + inchiostro(arco(-44, 30, 150, 200), 1.2) + inchiostro(arco(-44, 40, 142, 200), 1.1);
+    s += tinta(ovale(-44, 118, 9, 9), C.ink) + inchiostro(ovale(-44, 118, 11, 11), 1);
+    // Campanile: fusto di pietra, fascia alta con bifore ad arco, cuspide.
+    s += materia(poli([[28, 200], [28, 56], [92, 56], [92, 200]]), C.cLight, 1.5, 0.55);
+    s += conci(28, 56, 64, 144, r, 12, 16);
+    s += inchiostro('M 28 100 L 92 100', 1.6);
+    s += tinta(poli([[26, 100], [26, 104], [94, 104], [94, 100]]), C.cDark);
+    s += tinta(arco(46, 16, 68, 98), C.ink) + inchiostro(arco(46, 16, 68, 98), 1) + tinta(arco(74, 16, 68, 98), C.ink) + inchiostro(arco(74, 16, 68, 98), 1);
+    s += `<g id="campana" data-pivot="46 72">` + tinta('M 40 76 L 52 76 L 54 92 L 38 92 Z', C.sand) + inchiostro('M 40 76 L 52 76 L 54 92 L 38 92 Z', 0.8) + '</g>';
+    s += tinta(poli([[38, 164], [42, 164], [42, 178], [38, 178]]), C.ink) + tinta(poli([[78, 130], [82, 130], [82, 142], [78, 142]]), C.ink);
+    s += materia(poli([[22, 58], [60, 8], [98, 58]]), C.cDark, 1.5, 0.55);
+    s += tinta(ovale(60, 6, 3.4, 3.4), C.sand) + inchiostro(ovale(60, 6, 3.4, 3.4), 0.9);
+    s += coppiTri(60, 8, 58, 38, r, 8);
+  } else if (id === 'case_muratura') {
+    const r = rng(7104);
+    // Casa A (sinistra): bassa, tetto a una falda, bottega con arco al piano terra.
+    s += materia(poli([[-160, 200], [-160, 112], [-70, 112], [-70, 200]]), C.cLight, 1.4, 0.55);
+    s += conci(-160, 112, 90, 88, r, 11, 20);
+    s += materia(poli([[-166, 112], [-150, 88], [-64, 88], [-70, 112]]), C.cDark, 1.4, 0.5);
+    s += coppi(-158, -66, 88, 112, r, 8);
+    s += tinta(arco(-132, 36, 140, 200), C.ink) + inchiostro(arco(-132, 36, 140, 200), 1.2);
+    s += materia(poli([[-148, 156], [-116, 156], [-116, 162], [-148, 162]]), C.sand, 0.9, 0.4);
+    s += tinta(poli([[-106, 126], [-90, 126], [-90, 144], [-106, 144]]), C.ink) + chiaro('M -98 126 L -98 144', 1);
+    // Casa B (centro): alta e stretta, tetto a capanna, piano nobile con due finestre e portale.
+    s += materia(poli([[-70, 200], [-70, 72], [-23, 40], [24, 72], [24, 200]]), C.sand, 1.5, 0.6);
+    s += conci(-70, 72, 94, 128, r, 12, 20);
+    s += materia(poli([[-78, 68], [-23, 30], [32, 68], [28, 72], [-23, 40], [-74, 72]]), C.cDark, 1.5, 0.5);
+    for (const [x, y] of [[-52, 82], [-12, 82], [-52, 126], [-12, 126]]) {
+      s += tinta(arco(x + 7, 14, y, y + 26), C.ink) + inchiostro(arco(x + 7, 14, y, y + 26), 1);
+      s += chiaro(`M ${x + 7} ${y + 7} L ${x + 7} ${y + 26} M ${x} ${y + 16} L ${x + 14} ${y + 16}`, 1);
+    }
+    s += tinta(arco(-23, 20, 164, 200), C.ink) + inchiostro(arco(-23, 20, 164, 200), 1.1);
+    s += tinta(poli([[-70, 114], [24, 114], [24, 118], [-70, 118]]), C.cDark);
+    // Casa C (destra): media, tetto a due falde con comignolo, portico a due arcate e balcone di legno.
+    s += materia(poli([[24, 200], [24, 94], [160, 94], [160, 200]]), C.cLight, 1.4, 0.55);
+    s += conci(24, 94, 136, 106, r, 12, 22);
+    s += materia(poli([[18, 96], [50, 62], [134, 62], [166, 96]]), C.cDark, 1.5, 0.5);
+    s += coppi(30, 150, 62, 96, r, 8);
+    s += materia(poli([[110, 44], [122, 44], [122, 66], [110, 66]]), C.cLight, 1, 0.4);
+    s += tinta(arco(56, 34, 146, 200), C.ink) + inchiostro(arco(56, 34, 146, 200), 1.2) + tinta(arco(106, 34, 146, 200), C.ink) + inchiostro(arco(106, 34, 146, 200), 1.2);
+    s += materia(poli([[30, 140], [150, 140], [150, 146], [30, 146]]), C.sand, 1, 0.4);
+    s += tinta(poli([[130, 160], [152, 160], [152, 200], [130, 200]]), C.ink) + inchiostro('M 130 160 L 152 160', 0.8);
+    s += materia(poli([[36, 108], [64, 108], [64, 112], [36, 112]]), C.sand, 0.9, 0.4);
+    s += tinta(arco(80, 14, 100, 128), C.ink) + inchiostro(arco(80, 14, 100, 128), 1) + tinta(arco(120, 14, 100, 128), C.ink) + inchiostro(arco(120, 14, 100, 128), 1);
+    // Un solo accento rosso: tenda della bottega sotto il portico.
+    s += tinta(poli([[36, 146], [76, 146], [72, 156], [40, 156]]), C.red) + inchiostro(poli([[36, 146], [76, 146], [72, 156], [40, 156]]), 0.9);
+  } else {
+    throw new Error('Voce sconosciuta: ' + id);
+  }
+  return `<g transform="translate(${ox} ${oy})">${s}</g>`;
+}
+// AVVIO
+(function () {
+  for (const [nome, valore] of Object.entries(C)) document.documentElement.style.setProperty('--' + nome, valore);
+  const griglia = document.getElementById('griglia');
+  const checkbox = document.getElementById('monocromo');
+  const grigio = valore => {
+    const n = parseInt(valore.slice(1), 16);
+    const y = Math.round(0.2126 * (n >> 16) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255));
+    return `rgb(${y}, ${y}, ${y})`;
+  };
+  function aggiorna() {
+    for (const [nome, valore] of Object.entries(C)) document.documentElement.style.setProperty('--' + nome, checkbox.checked ? grigio(valore) : valore);
+    griglia.replaceChildren();
+    ITEMS.forEach((v, i) => {
+      const fig = document.createElement('figure');
+      // Il riferimento umano e il piano comune restano fuori da drawItem.
+      const riferimento = `<g opacity="0.4"><path d="M -300 200 L 300 200" fill="none" stroke="${C.ink}" stroke-width="0.5"/><circle cx="-280" cy="117" r="7" fill="${C.ink}"/><path d="M -285 128 L -275 128 L -272 158 L -274 171 L -271 200 L -277 200 L -280 174 L -283 200 L -289 200 L -285 167 L -287 140 Z" fill="${C.ink}"/></g>`;
+      const markup = `<defs>${getDefs()}</defs>${riferimento}${drawItem(v.id)}`;
+      // ID locali anche nella pagina con molti SVG: gli originali rimangono quelli del pezzo.
+      let anteprima = markup.replace(/id="([^"]+)"/g, (_, nome) => `id="anteprima-${i}-${nome}"`).replace(/url\(#([^)]+)\)/g, (_, nome) => `url(#anteprima-${i}-${nome})`);
+      if (checkbox.checked) for (const valore of Object.values(C)) anteprima = anteprima.split(valore).join(grigio(valore));
+      const parti = [...drawItem(v.id).matchAll(/id="([^"]+)" data-pivot="([^"]+)"/g)].map(m => `${m[1]} (${m[2]})`).join('; ') || 'nessuna';
+      fig.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-310 0 620 218" role="img" aria-label="${v.label}">${anteprima}</svg><figcaption><strong>${v.label}</strong><code>${v.id}</code><p>Secoli XIV-XVI / Europa / archetipo generico (bozza)<br>Larghezza ${v.width} unità, appoggio a y = ${GROUND_Y}.<br>Parti animabili: ${parti}</p></figcaption>`;
+      griglia.appendChild(fig);
+    });
+  }
+  checkbox.addEventListener('change', aggiorna);
+  aggiorna();
+})();
+</script>
+</body>
+</html>
