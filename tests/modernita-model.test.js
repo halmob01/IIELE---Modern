@@ -1,9 +1,9 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';
 import {translator} from '../src/i18n/index.js';
-import {start,current,available,advance,calendar,actions,dilemmas,sectors} from '../games/modernita/campaign.js';
+import {start,current,available,advance,calendar,actions,dilemmas,sectors,previewOrder} from '../games/modernita/campaign.js';
 import {visibleGroups,catalogue,initial,groupsByLevel,params} from '../games/modernita/economy.js';
 const params2=()=>params;
-import {SAVE_KEY,INDICATORS,MAIN,SECONDARY,THRESHOLDS,alertOf,tone,indicators,indicatorRow,reasons,reasonText,coverage,ordersBySector,sectorsOf,sectorIds,orderStates,groupsView,serialize,restore,firstValid,tryPreview,textKeys,labelKey,buildings,buildingZone,boardView,effectChips,tutorialStep,activeStep,confirmKey,previousOutcome,workPlanOf,outlookView,regimeChanges} from '../games/modernita/model.js';
+import {SAVE_KEY,INDICATORS,MAIN,SECONDARY,THRESHOLDS,alertOf,tone,indicators,indicatorRow,reasons,reasonText,coverage,ordersBySector,sectorsOf,sectorIds,orderStates,groupsView,serialize,restore,firstValid,tryPreview,textKeys,labelKey,buildings,buildingZone,boardView,effectChips,tutorialStep,activeStep,confirmKey,previousOutcome,workPlanOf,outlookView,regimeChanges,estimateState,numbersView,reportView} from '../games/modernita/model.js';
 
 const d=Object.fromEntries(['it','ar'].map(l=>[l,JSON.parse(readFileSync(new URL('../games/modernita/locales/'+l+'.json',import.meta.url)))]));
 const play=(seed=3,onTurn=()=>{})=>{
@@ -202,5 +202,32 @@ test('texts: costs and incomes quoted in order hints match the engine',()=>{
   assert.ok(d[l]['action.build-bank.hint'].includes(String(E.bankIncome)),l+' banca: entrate');
   assert.ok(d[l]['action.build-press.hint'].includes(String(E.pressIncome)),l+' tipografia: entrate');
   assert.ok(d[l]['action.build-offices.hint'].includes(String(E.officesIncome)),l+' uffici: entrate');
+ }
+});
+
+test('F3: numbers are the current state, then an estimate with one order, then the exact preview with two',()=>{
+ const s=start(1);
+ assert.equal(numbersView(s,[],'bargain').mode,'now');
+ assert.equal(numbersView(s,['balanced'],null).mode,'now','con il dilemma aperto nessuna stima');
+ const one=numbersView(s,['farm-first'],'bargain');
+ assert.equal(one.mode,'estimate');assert.equal(one.result,null);
+ const eff=previewOrder(s,'farm-first','bargain');
+ assert.equal(one.state.stocks.food,s.economy.stocks.food+eff.food);assert.equal(one.state.consent,Math.min(100,Math.max(0,s.economy.consent+eff.consent)));
+ assert.equal(estimateState(s,['farm-first','loan'],'bargain').stocks.cash,s.economy.stocks.cash+previewOrder(s,'farm-first','bargain').cash+previewOrder(s,'loan','bargain').cash);
+ const two=numbersView(s,['balanced','loan'],'bargain');
+ assert.equal(two.mode,'preview');assert.deepEqual(two.state,tryPreview(s,['balanced','loan'],'bargain').result.state);
+ assert.equal(numbersView(s,['balanced','farm-first'],'bargain').mode,'estimate','coppia incompatibile: resta la stima');
+});
+test('F4: the report has the five indicators before and after, coverage with a neutral external row, at most five causes',()=>{
+ let s=start(3);
+ for(let i=0;i<20&&current(s);i++){
+  const m=firstValid(s),p=tryPreview(s,m.ids,m.decision),before=s.economy;
+  s=advance(s,m.ids,m.decision);
+  const entry=s.history.at(-1),v=reportView({before,after:s.economy,result:p.result,ids:m.ids,chapter:entry.chapter??null});
+  assert.deepEqual(v.rows.map(r=>r.id),INDICATORS);
+  for(const r of v.rows){assert.equal(r.delta,r.after-r.before);assert.equal(r.after,(s.economy.stocks[r.id]??s.economy[r.id]));}
+  assert.equal(v.coverage.external.short,false);assert.ok(v.reasons.length>=1&&v.reasons.length<=5);
+  assert.equal(!!v.chapter,!!calendar[entry.index+1]===false||calendar[entry.index+1].level!==calendar[entry.index].level);
+  if(s.collapsed)break;
  }
 });

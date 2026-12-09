@@ -239,3 +239,28 @@ details{overflow:visible}
  .col-left,.col-right{display:contents}
  .turn-mast{order:1}.alarm-note,.crisis-note{order:2}.indicators{order:3}.prev-outcome{order:4}.flow{order:5}.more-detail{order:6}.sector-map{order:7}main.game>.col-right>.quiet{order:8}
 }
+
+/* Esempio nel prologo */
+.demo{border:2px solid var(--ink);background:#f7f2e4;padding:12px;margin-block:12px;display:grid;gap:8px}
+.demo-label{font:700 .85rem var(--ui);letter-spacing:.08em;text-transform:uppercase}
+.demo-card .explained-order{cursor:default;padding:10px 12px}
+.demo-result{font:600 1.05rem var(--ui);margin:0}.demo-result strong{font-size:1.3rem}
+.demo-note{margin:0;font-size:.92rem}
+
+/* Resoconto del turno */
+.report-orders{font-size:1rem}.report-orders strong{font:700 1.1rem var(--ui)}
+.report-grid{display:grid;border-block:2px solid var(--ink);margin-block:12px}
+.report-row{display:grid;grid-template-columns:minmax(0,1.4fr) 3.5ch 2ch 4ch minmax(0,1fr);align-items:baseline;gap:8px;padding:8px 4px;border-block-end:1px solid var(--line);font-variant-numeric:tabular-nums}
+.report-row:last-child{border:0}
+.report-name{font:600 1rem var(--ui)}
+.report-before{font:600 1.1rem var(--display);text-align:end;color:var(--grey)}
+.report-arrow{text-align:center;color:var(--grey)}
+.report-after{font:800 1.6rem var(--display)}
+.report-delta{font:700 1.05rem var(--ui)}
+.report-row.tone-good .report-delta{color:var(--good)}.report-row.tone-bad .report-delta{color:var(--bad)}.report-row.tone-neutral .report-delta{color:var(--grey);font-weight:400}
+.report-row.danger{background:#983a2222}
+.report-warn{grid-column:1/-1;font:600 .85rem var(--ui);color:var(--bad)}
+.report-page .primary{min-height:52px;margin-block-start:16px}
+.report-page .sector-map{margin-block:16px}
+.final-page .metrics-grid{margin-block:8px}
+@media(max-width:420px){.report-row{grid-template-columns:minmax(0,1.3fr) 3ch 1.5ch 3.5ch minmax(0,1fr);gap:4px}.report-after{font-size:1.4rem}}

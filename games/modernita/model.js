@@ -232,7 +232,8 @@ export function textKeys(){
  k.push('social.title','social.relation','social.inspect','social.note');
  k.push('board.orders','board.map','board.site','board.ruin');
  k.push('home.how.0','home.how.1','home.how.2','home.title','home.body','home.start','home.resume','restart','restartConfirm','saveWarning','continue','confirm','unavailable','finished','orders','board','allOrders','ordersSelected','effects.hint','effects.none','projectCost','projectRemaining','projectProgress','turn','year','title','preview','state','economicDetails');
- for(const i of [0,1,2])k.push('prologue.'+i+'.title','prologue.'+i+'.body');
+ for(const i of [0,1,2,3])k.push('prologue.'+i+'.title','prologue.'+i+'.body');
+ k.push('metrics.estimate','metrics.preview','report.kicker','report.title','report.needs','report.why','report.next','report.chapter','report.final','report.change','report.same','demo.label','demo.note');
  k.push('objective.prize');
  return [...new Set(k)];
 }

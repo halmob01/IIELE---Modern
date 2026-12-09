@@ -1,15 +1,15 @@
-import {start,current,available,advance,summary,calendar} from './campaign.js?v=m1';
+import {start,current,available,advance,summary,calendar,previewOrder} from './campaign.js?v=m1';
 import {catalogue} from './economy.js?v=m1';
 import {board} from './board.js?v=m1';
-import {SAVE_KEY,MAX_TURNS,INDICATORS,indicators,outlookView,reasons,reasonText,coverage,orderStates,effectChips,sectorIds,sectorsOf,overridesWork,groupsView,serialize,restore,labelKey,explainKey,tutorialStep,activeStep,confirmKey,numbersView,previousOutcome,workPlanOf,tryPreview} from './model.js?v=m1';
+import {SAVE_KEY,MAX_TURNS,INDICATORS,indicators,outlookView,reasons,reasonText,coverage,orderStates,effectChips,sectorIds,sectorsOf,overridesWork,groupsView,serialize,restore,labelKey,explainKey,tutorialStep,activeStep,confirmKey,numbersView,previousOutcome,workPlanOf,tryPreview,reportView} from './model.js?v=m1';
 import {translator,applyLanguage} from '../../src/i18n/index.js';
 
 const dictionaries=Object.fromEntries(await Promise.all(['it','ar'].map(async l=>[l,await (await fetch('./locales/'+l+'.json?v=m1')).json()])));
 const root=document.querySelector('#game'),live=document.querySelector('#live');
-const PROLOGUE=3;
+const PROLOGUE=4;
 const newSeed=()=>Date.now()%2**31; // il seed nasce solo qui: il motore non legge mai l'orologio
 
-let lang='it',s=start(newSeed()),selected=[],decision=null,last=null,warning=false,t,sector='all',screen='home',prologue=0,skipTutorial=false,editOrders=false,announced=null,announcedStep=-1,pendingFocus=false,shownStep=null,shownTurn=-1;
+let lang='it',s=start(newSeed()),selected=[],decision=null,last=null,warning=false,t,sector='all',screen='home',prologue=0,skipTutorial=false,editOrders=false,announced=null,nextScreen='game',announcedStep=-1,pendingFocus=false,shownStep=null,shownTurn=-1;
 try{
  lang=localStorage.getItem(SAVE_KEY+':lang')==='ar'?'ar':'it';
  skipTutorial=localStorage.getItem(SAVE_KEY+':tutorial')==='skip';
@@ -88,7 +88,8 @@ function indicatorsSection(view,parent){
  const o=outlookView(s),needs=o?{food:o.foodNeed,goods:o.goodsNeed}:null;
  const sec=el('section',null,parent);sec.className='indicators';
  const v=indicators(view.state,view.mode==='now'?null:s.economy,needs);
- metricGrid(v.main,sec,{preview:view.mode==='preview',label:t('metrics.main')});
+ if(view.mode!=='now')el('p',t('metrics.'+view.mode),sec).className='metrics-state';
+ metricGrid(v.main,sec,{preview:view.mode!=='now',label:t('metrics.main')});
  if(o){
   const list=el('ul',null,sec);list.className='outlook-notes';
   el('li',t(o.harvestKey),list).className='harvest-'+o.harvestKey.split('.').at(-1);
@@ -162,14 +163,13 @@ function narrative(){
  if(intro){const dots=el('div',null,page);dots.className='dots';dots.setAttribute('role','img');dots.setAttribute('aria-label',number(prologue+1)+' / '+number(PROLOGUE));for(let i=0;i<PROLOGUE;i++)el('span',null,dots).className=i<=prologue?'on':'';}
  el('h1',t(home?'home.title':id+(intro?'.title':'')),page);
  el('p',t(id+'.body'),page).className='narrative-copy';
- if(intro&&prologue===PROLOGUE-1){
+ if(intro&&prologue===1)demo(page);
+ if(intro&&prologue===2){
   el('h2',t('intro.indicators'),page);
   const dl=el('dl',null,page);dl.className='indicator-help';
   for(const i of INDICATORS){el('dt',t(labelKey(i)),dl);el('dd',t(explainKey(i)),dl);}
  }
  if(home){const ul=el('ul',null,page);ul.className='how-to';for(let i=0;i<3;i++)el('li',t('home.how.'+i),ul);}
- const done=screen==='chapter'?s.history.at(-1)?.chapter:null;
- if(done){const box=el('section',null,page);box.className='chapter-result '+(done.met?'met':'missed');el('strong',t('chapter.resultTitle')+' · '+t('level.'+done.id),box);el('p',t(done.met?'chapter.met':'chapter.missed'),box);}
  const b=button(t(home?(s.index?'home.resume':'home.start'):screen==='chapter'?'chapter.start':'continue'),()=>{
   if(home){screen=s.index?'game':'prologue';if(!s.index)prologue=0;}
   else if(intro){if(prologue<PROLOGUE-1)prologue++;else screen='chapter';}
@@ -220,6 +220,60 @@ function finalScreen(){
 }
 
 
+
+// Resoconto del turno appena giocato: ordini, i cinque indicatori prima e dopo, fabbisogni coperti, cause, allarme, scena aggiornata.
+// L'esito dell'obiettivo compare solo all'ultimo turno del livello.
+function report(){
+ const v=reportView(last);
+ const page=el('section',null);page.className='report-page';
+ el('div',t('report.kicker',{n:number(last.turnIndex+1),year:yearText(last.year)}),page).className='narrative-kicker';
+ el('h1',t('report.title'),page);
+ const chosen=el('p',null,page);chosen.className='report-orders';
+ el('span',t('prev.orders')+' ',chosen);el('strong',last.ids.map(id=>t('action.'+id)).join(' + '),chosen);
+ const grid=el('div',null,page);grid.className='report-grid';grid.setAttribute('role','list');
+ for(const r of v.rows){
+  const row=el('div',null,grid);row.className='report-row tone-'+(r.delta?r.tone:'neutral');row.dataset.indicator=r.id;row.setAttribute('role','listitem');
+  row.setAttribute('aria-label',t('report.change',{name:t(r.label),a:number(r.before),b:number(r.after)})+(r.delta?' '+signed(r.delta):''));
+  el('span',t(r.label),row).className='report-name';
+  el('span',number(r.before),row).className='report-before';
+  const arrow=el('span',lang==='ar'?'←':'→',row);arrow.className='report-arrow';arrow.setAttribute('aria-hidden','true');
+  el('strong',number(r.after),row).className='report-after';
+  el('span',r.delta?signed(r.delta):t('report.same'),row).className='report-delta';
+  if(r.alert){row.classList.add('danger');el('span','! '+t(r.alertKey),row).className='report-warn';}
+ }
+ el('h2',t('report.needs'),page);coveragePanel(last.result,page);
+ el('h2',t('report.why'),page);
+ const ul=el('ul',null,page);ul.className='feedback-list';
+ for(const r of v.reasons)el('li',reasonText(r,t),ul);
+ if(v.chapter){const box=el('section',null,page);box.className='chapter-result '+(v.chapter.met?'met':'missed');el('strong',t('chapter.resultTitle')+' · '+t('level.'+v.chapter.id),box);el('p',t(v.chapter.met?'chapter.met':'chapter.missed'),box);}
+ if(s.alarm>0){const a=el('section',null,page);a.className='alarm-note';el('strong',t('alarm.warn',{n:s.alarm}),a);el('p',t('alarm.why'),a);}
+ if(last.turnIndex===0&&!skipTutorial)el('p',t('tutorial.next'),page).className='project-note';
+ // La scena aggiornata: la mappa dei settori con gli edifici; qui e' solo da guardare.
+ board(page,s,'all',t,()=>{});
+ page.querySelectorAll('.zone').forEach(b=>{b.disabled=true;});page.querySelector('.map-all')?.remove();
+ const next=current(s);
+ const b=button(next?(nextScreen==='chapter'?t('report.chapter'):t('report.next',{n:number(s.index+1)})):t('report.final'),()=>{screen=next?nextScreen:'game';pendingFocus=true;render();window.scrollTo(0,0);},page,false,'report-next');b.className='primary';
+ announce([t('report.title'),last.ids.map(id=>t('action.'+id)).join(' + '),...v.rows.map(r=>row_text(r)),...v.reasons.map(r=>reasonText(r,t))].join('. '));
+}
+const row_text=r=>t(r.label)+' '+number(r.before)+' → '+number(r.after);
+// Esempio nel prologo: un ordine vero del primo turno con i suoi effetti e il risultato sui numeri.
+function demo(page){
+ const base=s.index===0?s:start(1),eff=previewOrder(base,'farm-first','bargain');if(!eff)return;
+ const box=el('div',null,page);box.className='demo';box.setAttribute('role','group');box.setAttribute('aria-label',t('demo.label'));
+ el('strong',t('demo.label'),box).className='demo-label';
+ const card=el('div',null,box);card.className='order-card demo-card';
+ const inner=el('div',null,card);inner.className='explained-order';
+ el('span',t('action.farm-first'),inner).className='order-title';
+ chips(eff,inner);
+ const res=el('p',null,box);res.className='demo-result';
+ const arrow=lang==='ar'?' ← ':' → ',st=base.economy.stocks;
+ [['food',st.food,eff.food],['goods',st.goods,eff.goods]].forEach(([id,a,d],i)=>{
+  if(i)el('span','  ·  ',res);
+  el('span',t(labelKey(id))+' '+number(a)+arrow,res);el('strong',number(a+d),res).className=d>=0?'good':'bad';
+ });
+ el('p',t('demo.note'),box).className='demo-note';
+}
+
 // Dopo un cambio di schermata il focus passa al titolo (h1), cosi' la tastiera riparte dal contenuto nuovo.
 function focusTop(){
  if(!pendingFocus)return false;pendingFocus=false;
@@ -233,6 +287,7 @@ function render(){
  for(const l of ['it','ar'])document.querySelector('#'+l).setAttribute('aria-pressed',String(lang===l));
  root.replaceChildren();
  if(warning)el('p',t('saveWarning')).setAttribute('role','status');
+ if(screen==='report'&&last){report();focusTop();return;}
  if(screen!=='game'){narrative();focusTop();return;}
  const turn=current(s);
  if(!turn){finalScreen();focusTop();return;}
@@ -242,7 +297,6 @@ function render(){
  columns();
  if(stepChanged)focusStep();
  else if(!focusTop()&&focus)document.querySelector('[data-fid="'+focus+'"]')?.focus({preventScroll:true});
- if(last&&announced!==last){announced=last;announce([...document.querySelectorAll('.prev-outcome h2,.prev-outcome p,.prev-outcome li')].map(n=>n.textContent).join('. '));}
 }
 
 // Colonna della situazione, in tono minore: testata compatta, obiettivo con premio, indicatori con fabbisogno,
@@ -324,10 +378,10 @@ function flow(turn,view){
  for(const id of selected)button(t('action.'+id)+' ×',()=>{selected=selected.filter(x=>x!==id);editOrders=false;render();},row,false,'chosen-'+id).setAttribute('aria-label',t('bar.remove',{name:t('action.'+id)}));
  const confirmButton=button(t(confirmKey(!!turn.dilemma,decision,selected.length)),()=>{
   const p=tryPreview(s,selected,decision);if(!p)return;
-  last={result:p.result,before:s.economy};
-  const oldLevel=turn.level;
+  const before=s.economy,oldLevel=turn.level;
   s=advance(s,selected,decision);
-  if(current(s)&&current(s).level!==oldLevel)screen='chapter';
+  last={result:p.result,before,after:s.economy,ids:[...selected],turnIndex:turn.index,year:turn.year,chapter:s.history.at(-1).chapter??null};
+  nextScreen=current(s)&&current(s).level!==oldLevel?'chapter':'game';screen='report';
   selected=[];decision=null;sector='all';editOrders=false;shownStep=null;save();pendingFocus=true;render();window.scrollTo(0,0);
  },bar,!result,'confirm');confirmButton.className='primary';
  button(t('restart'),reset,root).className='quiet';

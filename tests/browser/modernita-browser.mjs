@@ -51,6 +51,9 @@ const h1Count=page=>page.locator('h1').count();
 // Etichette dei settori non troncate: nessun testo dentro la mappa supera la larghezza del proprio pulsante.
 const clippedMap=page=>page.evaluate(()=>[...document.querySelectorAll('.zone')].flatMap(z=>{const zr=z.getBoundingClientRect();return [...z.querySelectorAll('span')].filter(x=>{const r=x.getBoundingClientRect();return r.width>0&&(r.right>zr.right+1||r.left<zr.left-1||x.scrollWidth>x.clientWidth+1);}).map(x=>x.textContent);}));
 const next=page=>page.locator('.narrative-page .primary').click();
+// Avanza home, prologo e capitolo fino al primo turno.
+const toGame=async page=>{for(let i=0;i<12&&await page.locator('.narrative-page').count();i++)await next(page);};
+const afterReport=async page=>{await page.locator('.report-page').waitFor();await page.locator('.report-page .primary').click();};
 // Sceglie la decisione (se c'e') e due ordini che producano un'anteprima valida. Con due ordini il passo degli ordini si chiude:
 // per ritentare si riapre con "Cambia".
 async function chooseOrders(page){
@@ -80,6 +83,7 @@ async function playToFinal(page,label,height){
  let turns=0;
  while(turns<25&&!(await page.locator('.final-page').count())){
   if(await page.locator('.narrative-page').count()){await next(page);continue;}
+  if(await page.locator('.report-page').count()){assert.ok(await overflow(page)<=2,label+': overflow nel resoconto');await page.locator('.report-page .primary').click();continue;}
   await chooseOrders(page);
   assert.ok(await overflow(page)<=2,label+': overflow al turno '+turns);
   const bar=await page.locator('.confirm-bar .primary').boundingBox();
@@ -106,13 +110,13 @@ try{
     // Home
     assert.equal(await page.locator('.how-to li').count(),3,'come si gioca');
     assert.match(await page.locator('.narrative-kicker').innerText(),/^1355.1590$/,'anni della home senza separatore');
-    // Introduzione in tre schermate con indicatori spiegati
+    // Introduzione in quattro schermate con indicatori spiegati
     await next(page);
-    assert.match(await page.locator('.narrative-kicker').innerText(),/1 \/ 3/);
+    assert.match(await page.locator('.narrative-kicker').innerText(),/1 \/ 4/);
     await next(page);await next(page);
     assert.equal(await page.locator('.indicator-help dt').count(),5,'cinque indicatori principali spiegati');
     assert.ok(await page.locator('.quiet',{hasText:/Salta/}).count()===1,'pulsante Salta assente');
-    await next(page);
+    await next(page);await next(page);
     // Capitolo, poi primo turno con tutorial
     assert.ok(await page.locator('.narrative-page h1').innerText(),'capitolo');
     await next(page);
@@ -150,7 +154,9 @@ try{
      await page.locator('#it').click();
     }
     await page.locator('.confirm-bar .primary').click();
-    assert.equal(await page.locator('.turn-feedback[aria-live]').count(),0,'il resoconto ridisegnato non deve essere la regione live');
+    await page.locator('.report-page').waitFor();
+    assert.equal(await page.locator('.report-row').count(),5,'resoconto con cinque righe');
+    await afterReport(page);
     assert.match(await page.locator('.turn-kicker').first().innerText(),/2/);
     // Ricarica: ripresa dal turno 2
     await page.reload();
@@ -175,7 +181,7 @@ try{
     const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
     const page=await context.newPage();const log=watch(page);
     await page.goto(URL);await page.locator('#ar').click();
-    for(let i=0;i<5;i++)await next(page);
+    await toGame(page);
     await playToFinal(page,name+' mobile AR',844);
     assert.equal(await page.locator('html').getAttribute('dir'),'rtl');
     assert.equal(await page.locator('.final-page table tr').count()>2,true);
@@ -188,7 +194,7 @@ try{
     const desk=await browser.newContext({viewport:{width:1280,height:800}});
     const page=await desk.newPage();const log=watch(page);
     await page.goto(URL);
-    await next(page);await next(page);await next(page);await next(page);await next(page);
+    await toGame(page);
     const l=await page.locator('.col-left').boundingBox(),r=await page.locator('.col-right').boundingBox();
     assert.ok(l&&r&&Math.abs(l.y-r.y)<4&&l.x!==r.x,'due colonne su desktop');
     if(name==='chromium')await page.screenshot({path:join(shots,'modernita-desktop-it.png')});
@@ -210,7 +216,7 @@ try{
     await check('home');
     const liveHandle=await page.evaluateHandle(()=>document.querySelector('#live'));
     assert.equal(await page.locator('#live[aria-live=polite][role=status]').count(),1,'regione live persistente');
-    await next(page);await check('introduzione');await next(page);await next(page);await check('introduzione 3');await next(page);await check('capitolo');await next(page);
+    await next(page);await check('introduzione');await next(page);await check('introduzione 2');await next(page);await check('introduzione 3');await next(page);await check('introduzione 4');await next(page);await check('capitolo');await next(page);
     await check('turno 1');
     assert.equal(await page.evaluate(()=>document.activeElement===document.querySelector('h1')),true,'focus sul titolo dopo il cambio di schermata');
     assert.deepEqual(await clippedMap(page),[],lang+': etichette della mappa troncate');
@@ -241,6 +247,7 @@ try{
     assert.ok(await liveHandle.evaluate(n=>n.isConnected),'regione live ancora nel documento');
     assert.equal(await page.locator('#game [aria-live]').count(),0);
     await check('resoconto');
+    await afterReport(page);
     // Ingrandimento 200% (finestra di 195 px) e testo al 200%, anche in arabo
     for(const [w,h,extra] of [[195,422,''],[320,640,'html{font-size:32px!important}']]){
      await page.setViewportSize({width:w,height:h});
@@ -266,7 +273,7 @@ try{
     const page=await context.newPage();
     await page.addInitScript(()=>localStorage.setItem('modernita.v1:lang','ar'));
     await page.goto(URL);
-    for(let i=0;i<5;i++)await next(page);
+    await toGame(page);
     assert.deepEqual(await contrastFailures(page),[],w+' AR turno: contrasto');
     assert.deepEqual(await smallTargets(page),[],w+' AR turno: bersagli');
     assert.deepEqual(await clippedMap(page),[],w+' AR: mappa');
