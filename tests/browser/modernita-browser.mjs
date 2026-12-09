@@ -26,6 +26,30 @@ const watch=page=>{
  page.on('request',r=>{const u=new globalThis.URL(r.url());if(!['127.0.0.1','localhost'].includes(u.hostname)&&!['data:','blob:'].includes(u.protocol))log.external.push(r.url());});
  return log;
 };
+
+// Controlli di accessibilita' eseguiti dentro la pagina.
+const contrastFailures=page=>page.evaluate(()=>{
+ const parse=c=>{const m=c.match(/rgba?\(([^)]+)\)/);if(!m)return[0,0,0,0];const p=m[1].split(/[ ,/]+/).filter(Boolean).map(Number);return[p[0],p[1],p[2],p.length>3?p[3]:1];};
+ const blend=(f,b)=>[0,1,2].map(i=>f[i]*f[3]+b[i]*(1-f[3])).concat([1]);
+ const lum=c=>{const l=c.slice(0,3).map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4;});return .2126*l[0]+.7152*l[1]+.0722*l[2];};
+ const ratio=(a,b)=>{const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05);};
+ const bgOf=e=>{const layers=[];for(let n=e;n;n=n.parentElement){const c=parse(getComputedStyle(n).backgroundColor);if(c[3]>0)layers.push(c);if(c[3]===1)break;}let base=[255,255,255,1];for(const l of layers.reverse())base=blend(l,base);return base;};
+ const opac=e=>{let o=1;for(let n=e;n;n=n.parentElement)o*=+getComputedStyle(n).opacity;return o;};
+ const out=[];
+ document.querySelectorAll('details').forEach(d=>{d.open=true;});
+ for(const e of document.querySelectorAll('body *')){
+  if(!e.checkVisibility())continue;
+  if(![...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim()))continue;
+  const cs=getComputedStyle(e),bg=bgOf(e);let fg=parse(cs.color);fg=blend([fg[0],fg[1],fg[2],fg[3]*opac(e)],bg);
+  const size=parseFloat(cs.fontSize),large=size>=24||(size>=18.66&&+cs.fontWeight>=700);
+  const r=ratio(fg,bg);if(r<(large?3:4.5))out.push(r.toFixed(2)+' '+(e.className||e.tagName)+' '+e.textContent.trim().slice(0,24));
+ }
+ return out;
+});
+const smallTargets=page=>page.evaluate(()=>[...document.querySelectorAll('button,summary,a[href],input,select')].filter(e=>e.checkVisibility()&&(e.getBoundingClientRect().width<43.5||e.getBoundingClientRect().height<43.5)).map(e=>(e.className||e.tagName)+' '+Math.round(e.getBoundingClientRect().width)+'x'+Math.round(e.getBoundingClientRect().height)));
+const h1Count=page=>page.locator('h1').count();
+// Etichette dei settori non troncate: nessun testo dentro la mappa supera la larghezza del proprio pulsante.
+const clippedMap=page=>page.evaluate(()=>[...document.querySelectorAll('.zone')].flatMap(z=>{const zr=z.getBoundingClientRect();return [...z.querySelectorAll('span')].filter(x=>{const r=x.getBoundingClientRect();return r.width>0&&(r.right>zr.right+1||r.left<zr.left-1||x.scrollWidth>x.clientWidth+1);}).map(x=>x.textContent);}));
 const next=page=>page.locator('.narrative-page .primary').click();
 // Sceglie la decisione (se c'e') e due ordini che producano un'anteprima valida.
 async function chooseOrders(page){
@@ -119,7 +143,7 @@ try{
     await page.locator('.info-toggle').first().click();
     assert.equal(await page.locator('.info-toggle').first().getAttribute('aria-expanded'),'true');
     await page.locator('.confirm-bar .primary').click();
-    assert.ok(await page.locator('.turn-feedback[aria-live=polite]').count()===1,'resoconto con aria-live');
+    assert.equal(await page.locator('.turn-feedback[aria-live]').count(),0,'il resoconto ridisegnato non deve essere la regione live');
     assert.match(await page.locator('.turn-kicker').first().innerText(),/2/);
     // Ricarica: ripresa dal turno 2
     await page.reload();
@@ -164,6 +188,86 @@ try{
     await playToFinal(page,name+' desktop',800);
     assert.deepEqual(log.errors,[]);assert.deepEqual(log.external,[]);
     await desk.close();
+   }
+   // Accessibilita': contrasti, bersagli, titoli, regione live persistente, ingombro della barra, zoom e testo ingrandito
+   for(const lang of ['it','ar']){
+    const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+    const page=await context.newPage();const log=watch(page);
+    await page.goto(URL);await page.locator('.narrative-page').waitFor();if(lang==='ar')await page.locator('#ar').click();
+    const check=async label=>{
+     assert.deepEqual(await contrastFailures(page),[],label+' '+lang+': contrasto AA');
+     assert.deepEqual(await smallTargets(page),[],label+' '+lang+': bersagli sotto 44 px');
+     assert.equal(await h1Count(page),1,label+' '+lang+': un solo h1');
+     assert.ok(await overflow(page)<=2,label+' '+lang+': overflow');
+    };
+    await check('home');
+    const liveHandle=await page.evaluateHandle(()=>document.querySelector('#live'));
+    assert.equal(await page.locator('#live[aria-live=polite][role=status]').count(),1,'regione live persistente');
+    await next(page);await check('introduzione');await next(page);await next(page);await check('introduzione 3');await next(page);await check('capitolo');await next(page);
+    await check('turno 1');
+    assert.equal(await page.evaluate(()=>document.activeElement===document.querySelector('h1')),true,'focus sul titolo dopo il cambio di schermata');
+    assert.deepEqual(await clippedMap(page),[],lang+': etichette della mappa troncate');
+    // Con il tutorial attivo la barra fissa e' bassa e non copre il contenuto
+    for(const [w,h] of [[390,844],[360,800]]){
+     await page.setViewportSize({width:w,height:h});
+     const bar=await page.locator('.confirm-bar').boundingBox();
+     assert.ok(bar.height<=92,lang+' '+w+': barra di conferma alta '+bar.height);
+     const tip=await page.locator('.coach-tip').boundingBox(),barBox=bar;
+     assert.ok(tip&&await page.locator('.confirm-bar .coach-tip').count()===0,'il suggerimento sta fuori dalla barra');
+     assert.ok(await page.evaluate(()=>getComputedStyle(document.querySelector('main')).paddingBottom)!=='0px','spazio sotto il contenuto');
+     assert.ok(barBox.y+barBox.height<=h+1);
+     assert.deepEqual(await clippedMap(page),[],lang+' '+w+': etichette della mappa troncate');
+    }
+    await page.setViewportSize({width:390,height:844});
+    // Focus visibile e tabulazione senza trappole
+    await page.keyboard.press('Tab');
+    const ring=await page.evaluate(()=>{const e=document.activeElement,c=getComputedStyle(e);return {w:parseFloat(c.outlineWidth),style:c.outlineStyle,shadow:c.boxShadow};});
+    assert.ok(ring.style!=='none'&&ring.w>=2&&ring.shadow!=='none','focus-visible ben visibile');
+    const visited=new Set();
+    for(let i=0;i<80;i++){await page.keyboard.press('Tab');visited.add(await page.evaluate(()=>{const e=document.activeElement;return e.dataset?.fid||e.id||e.tagName+e.textContent.slice(0,12);}));}
+    assert.ok(visited.size>12,lang+': la tabulazione scorre su piu di 12 elementi');
+    await chooseOrders(page);await check('anteprima');
+    const marker=await page.evaluate(()=>{document.querySelector('#live').dataset.keep='1';return document.querySelector('#live').dataset.keep;});
+    await page.locator('.confirm-bar .primary').click();
+    await page.waitForFunction(()=>document.querySelector('#live').textContent.length>10);
+    assert.equal(await page.evaluate(()=>document.querySelector('#live').dataset.keep),marker,'la regione live non e stata ridisegnata');
+    assert.ok(await liveHandle.evaluate(n=>n.isConnected),'regione live ancora nel documento');
+    assert.equal(await page.locator('#game [aria-live]').count(),0);
+    await check('resoconto');
+    // Ingrandimento 200% (finestra di 195 px) e testo al 200%, anche in arabo
+    for(const [w,h,extra] of [[195,422,''],[320,640,'html{font-size:32px!important}']]){
+     await page.setViewportSize({width:w,height:h});
+     const st=extra?await page.addStyleTag({content:extra}):null;
+     await page.evaluate(()=>window.scrollTo(0,0));
+     assert.ok(await overflow(page)<=2,lang+' '+w+(extra?' testo 200%':' zoom 200%')+': overflow orizzontale');
+     await chooseOrders(page);
+     assert.ok(await overflow(page)<=2,lang+' '+w+': overflow con anteprima');
+     const bar=await page.locator('.confirm-bar').boundingBox();
+     assert.ok(bar.height<h*.45,lang+' '+w+': la barra non deve occupare oltre il 45% dello schermo ('+bar.height+')');
+     if(st)await st.evaluate(n=>n.remove());
+    }
+    await page.setViewportSize({width:390,height:844});
+    // Prefers-reduced-motion: nessuna transizione o animazione attiva
+    await page.emulateMedia({reducedMotion:'reduce'});
+    assert.equal(await page.evaluate(()=>[...document.querySelectorAll('*')].every(e=>{const c=getComputedStyle(e);return parseFloat(c.transitionDuration)<=0.001&&parseFloat(c.animationDuration)<=0.001;})),true,'reduced-motion');
+    assert.deepEqual(log.errors,[]);assert.deepEqual(log.external,[]);
+    await context.close();
+   }
+   // Finale: titoli, contrasto e bersagli (italiano e arabo, 4 larghezze)
+   for(const [w,h] of [[390,844],[360,800],[768,1024],[1280,800]]){
+    const context=await browser.newContext({viewport:{width:w,height:h},isMobile:w<700,hasTouch:w<700});
+    const page=await context.newPage();
+    await page.addInitScript(()=>localStorage.setItem('modernita.v1:lang','ar'));
+    await page.goto(URL);
+    for(let i=0;i<5;i++)await next(page);
+    assert.deepEqual(await contrastFailures(page),[],w+' AR turno: contrasto');
+    assert.deepEqual(await smallTargets(page),[],w+' AR turno: bersagli');
+    assert.deepEqual(await clippedMap(page),[],w+' AR: mappa');
+    await playToFinal(page,'a11y '+w,h);
+    assert.deepEqual(await contrastFailures(page),[],w+' AR finale: contrasto');
+    assert.equal(await h1Count(page),1,'h1 del finale');
+    assert.equal(await page.evaluate(()=>[...document.querySelectorAll('h1,h2,h3')].map(h=>+h.tagName[1]).every((l,i,a)=>i===0||l-a[i-1]<=1)),true,'gerarchia dei titoli senza salti');
+    await context.close();
    }
    // Salvataggio non valido: ignorato con avviso
    {
