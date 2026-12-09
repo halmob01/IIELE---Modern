@@ -16,6 +16,8 @@ export function normalizeSettings(settings){
 
 // Fabbrica del client: tutto cio' che tocca il browser (configurazione, fetch, indirizzo della pagina, memoria locale) e' iniettabile, cosi' i test Node
 // provano il comportamento con `fetch` simulato e senza globali.
+const pick=({consent,tension}={})=>({...(Number.isInteger(consent)?{consent}:{}),...(Number.isInteger(tension)?{tension}:{})});
+
 export function createClassroom({settings=config,fetchImpl=globalThis.fetch,search=globalThis.location?.search??'',storage=globalThis.localStorage,newSecret=()=>globalThis.crypto.randomUUID()}={}){
  const conf=normalizeSettings(settings),configured=conf!==null;
  const params=new URLSearchParams(search);
@@ -43,9 +45,13 @@ export function createClassroom({settings=config,fetchImpl=globalThis.fetch,sear
   return {...identity,...result};
  }
  // Progressione: `index` e' il numero di turni giocati (0-20), `ended` vale a fine partita (anche per crollo prima del ventesimo turno).
- const sync=(identity,index,ended=index>=MAX_CYCLE)=>rpc('student','update',{code,secret:identity.secret,revision:index,cycle:index,score:0,status:ended?'ended':'playing'});
+ // `indicators` ({consent,tension}, interi 0-100) arrivano al docente per il confronto fra studenti; se mancano non si inviano.
+ const sync=(identity,index,ended=index>=MAX_CYCLE,indicators={})=>rpc('student','update',{code,secret:identity.secret,revision:index,cycle:index,...pick(indicators),status:ended?'ended':'playing'});
  return {configured,request,rpc,code,ticket,join,sync,savedAlias,url:conf?.url??''};
 }
+
+// Cella del CSV: racchiusa tra virgolette; un testo che inizia come una formula (= + @ -) è neutralizzato.
+export const csvCell=v=>'"'+String(v).replace(/^[=+@-]/,"'$&").replaceAll('"','""')+'"';
 
 const client=createClassroom();
 export const {configured,request,rpc,code,ticket,join,sync,savedAlias}=client;

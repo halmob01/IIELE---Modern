@@ -30,7 +30,7 @@ function button(txt,fn,parent=root,disabled=false,fid=null){const b=el('button',
 function syncNote(){const p=document.createElement('p');p.className='sync-warning';p.setAttribute('role','status');p.textContent=t('class.syncWarning');return p;}
 function save(){
  // Dopo ogni turno il progresso va alla classe; un errore di rete non ferma la partita.
- if(identity&&s.index>0)sync(identity,s.index,!current(s)).then(()=>{syncFailed=false;document.querySelector('.sync-warning')?.remove();}).catch(()=>{syncFailed=true;if(!document.querySelector('.sync-warning'))root.prepend(syncNote());announce(t('class.syncWarning'));});
+ if(identity&&s.index>0)sync(identity,s.index,!current(s),{consent:Math.round(s.economy.consent),tension:Math.round(s.economy.tension)}).then(()=>{syncFailed=false;document.querySelector('.sync-warning')?.remove();}).catch(()=>{syncFailed=true;if(!document.querySelector('.sync-warning'))root.prepend(syncNote());announce(t('class.syncWarning'));});
  try{localStorage.setItem(saveKey,JSON.stringify(serialize(s)));warning=false;}catch{warning=true;}
 }
 const number=n=>new Intl.NumberFormat(lang).format(n);
@@ -305,7 +305,7 @@ function joinPage(){
   try{
    identity=await join(field.value.trim());
    if(!s.index)s=start(identity.seed);
-   if(s.index>identity.revision)await sync(identity,s.index,!current(s));
+   if(s.index>identity.revision)await sync(identity,s.index,!current(s),{consent:Math.round(s.economy.consent),tension:Math.round(s.economy.tension)});
    screen='home';pendingFocus=true;render();
   }catch(err){status.textContent=t(joinErrorKey(err.message));go.disabled=false;}
  };

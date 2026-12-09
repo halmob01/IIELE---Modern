@@ -293,3 +293,65 @@ details{overflow:visible}
 .join-page [role=status]:not(:empty){border-inline-start:4px solid var(--ochre);padding-inline-start:10px;font-weight:600}
 .hint{font-size:.9rem;margin:0 0 6px}
 .sync-warning{border-inline-start:4px solid var(--bad);padding-inline-start:10px;font-weight:600}
+
+/* Pagina dei docenti (docente.html): stessa carta e stesso inchiostro del gioco */
+.teacher-page header{justify-content:flex-start}
+.teacher-page #back{color:var(--paper);font:600 1rem var(--ui);text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+.teacher-page #back:focus-visible,.link:focus-visible,.card-link:focus-visible{outline:3px solid var(--paper);outline-offset:2px;box-shadow:0 0 0 7px var(--ochre);position:relative;z-index:2}
+.teacher-page .head-title{margin-inline-start:auto;font:700 1.05rem var(--display)}
+.teacher-page main{max-width:720px}
+.teacher-page h1{font-size:clamp(1.9rem,7vw,3rem)}
+.teacher-steps{padding-inline-start:22px;font-size:.95rem}.teacher-steps li{margin-block:6px}
+.teacher-form{display:grid;gap:12px;border:1px solid var(--ink);background:var(--paper-2);padding:14px 16px;margin-block:16px}
+.teacher-form h2{border:0;padding:0;margin:0}
+.teacher-form label{display:grid;gap:4px;font:600 1rem var(--ui)}
+.teacher-form input,.teacher-form textarea,.roster input,.roster textarea{font:1rem var(--reading);padding:10px;min-height:44px;border:1px solid var(--ink);background:#fffdf6;color:var(--ink);width:100%}
+.teacher-form textarea,.roster textarea{font-family:var(--reading);line-height:1.4}
+.roster input{width:9em}
+.roster textarea{margin-block:8px}
+.teacher-form label.inline{display:flex;align-items:center;gap:8px}.teacher-form label.inline input{width:5em}
+input:focus-visible,textarea:focus-visible{outline:3px solid var(--ink);outline-offset:1px;box-shadow:0 0 0 6px var(--gold)}
+.form-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.form-actions .primary{width:auto;min-width:50%}
+.teacher-form .form-actions button:not(.primary),.teacher-page .actions button,.teacher-page button.small{border:1px solid var(--ink);padding:8px 12px}
+.teacher-page .actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.teacher-page button.small{min-height:44px;padding:2px 10px;font-size:.88rem}
+.teacher-page .primary-action{background:var(--ink);color:var(--paper)}
+.teacher-page #status:not(:empty){position:sticky;inset-block-start:0;z-index:4;background:var(--paper);border:2px solid var(--ink);border-inline-start-width:6px;padding:10px 12px;box-shadow:0 4px 10px #22262b22;font-weight:600}
+.teacher-page #status[data-kind=error]{border-color:var(--bad);color:var(--bad)}
+.teacher-page #status[data-kind=ok]{border-color:var(--good)}
+.db-warning{border:2px solid var(--bad);background:#983a2214;padding:10px 12px;margin-block:12px}
+.db-warning h2{border:0;padding:0;margin:0 0 4px;font-size:1.15rem}
+.db-warning p{margin:4px 0}
+.sessions-head{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:12px;border-block-start:1px solid var(--ink);margin-block-start:20px}
+.sessions-head h2{border:0;margin-block:12px 4px}
+.session{border:2px solid var(--ink);padding:14px 16px;margin-block:14px;display:grid;gap:10px;background:#f7f2e4;min-width:0}
+.session.is-closed{border-width:1px;background:none}
+.session h3{font:700 1.35rem var(--display);margin:0}
+.session-state{font:600 .95rem var(--ui);margin:0}
+.share{display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr);gap:16px;align-items:start}
+.share>div{min-width:0}
+.qr{background:#fff;padding:6px;line-height:0}.qr svg{width:100%;height:auto;display:block}
+.qr:fullscreen{display:grid;place-items:center;background:#fff;padding:4vmin}.qr:fullscreen svg{width:auto;height:90vmin}
+.link{display:block;font-size:.85rem;color:var(--ink);margin-block:6px;overflow-wrap:anywhere}
+.roster summary{font:700 1.02rem var(--ui);min-height:44px;display:flex;align-items:center;cursor:pointer;list-style:none}
+.roster summary::before{content:'▸';margin-inline-end:8px}.roster[open] summary::before{content:'▾'}
+.students{min-width:0}.students table{width:100%;font-size:.92rem}
+.students th[scope=row]{font-weight:700}
+.students progress{width:90px;margin-inline-start:6px;accent-color:var(--ink)}
+.row-actions{display:flex;flex-wrap:wrap;gap:4px;align-items:center}.row-actions .qr{flex-basis:100%;max-width:160px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-block:10px}
+.card{margin:0;border:1px dashed var(--ink);padding:8px;text-align:center;background:#fff;break-inside:avoid}
+.card figcaption{font:700 1.1rem var(--display)}.card small{display:block;font-size:.78rem}
+.card-link{display:block;font:400 .66rem/1.25 var(--reading);color:var(--ink);word-break:break-all;margin-block-start:4px;text-decoration:none}
+.card .small{margin-block-start:4px}
+.empty{font-style:italic}
+@media(max-width:560px){.share{grid-template-columns:1fr}.share .qr{max-width:240px}}
+@media print{
+ body.printing>header,body.printing main>*:not(#panel),body.printing #panel>*:not(#sessions),body.printing .session:not(.print-target){display:none!important}
+ body.printing .print-target>*:not(.roster),body.printing .roster>*:not(.cards){display:none!important}
+ body.printing .roster{display:block}body.printing .print-target{border:0;padding:0;background:none}
+ body.printing .cards{grid-template-columns:repeat(4,1fr)}
+ .no-print{display:none!important}
+}
+[hidden]{display:none!important}

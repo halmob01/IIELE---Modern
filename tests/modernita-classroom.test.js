@@ -1,6 +1,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import {config} from '../games/modernita/config.js';
-import {createClassroom,normalizeSettings,MAX_CYCLE} from '../games/modernita/classroom.js';
+import {runInNewContext} from 'node:vm';import {readFileSync} from 'node:fs';
+import {createClassroom,normalizeSettings,csvCell,MAX_CYCLE} from '../games/modernita/classroom.js';
 import {start,advance} from '../games/modernita/campaign.js';
 import {firstValid} from '../games/modernita/model.js';
 
@@ -46,7 +47,11 @@ test('with a fictitious configuration: student join and sync call modernita_stud
  // Un secondo ingresso riusa la stessa chiave segreta.
  const again=await c.join('3B-01');assert.equal(again.secret,id.secret);
  await c.sync(id,3);
- assert.deepEqual(f.calls.at(-1).body,{p_game:'modernita',p_version:1,p_op:'update',p_data:{code:'0123456789ABCDEF',secret:id.secret,revision:3,cycle:3,score:0,status:'playing'}});
+ assert.deepEqual(f.calls.at(-1).body,{p_game:'modernita',p_version:1,p_op:'update',p_data:{code:'0123456789ABCDEF',secret:id.secret,revision:3,cycle:3,status:'playing'}});
+ await c.sync(id,4,false,{consent:61,tension:12.5});
+ assert.deepEqual(f.calls.at(-1).body.p_data,{code:'0123456789ABCDEF',secret:id.secret,revision:4,cycle:4,consent:61,status:'playing'},'solo gli indicatori interi 0-100');
+ await c.sync(id,5,false,{consent:60,tension:14});
+ assert.deepEqual(f.calls.at(-1).body.p_data,{code:'0123456789ABCDEF',secret:id.secret,revision:5,cycle:5,consent:60,tension:14,status:'playing'});
  await c.sync(id,MAX_CYCLE);assert.equal(f.calls.at(-1).body.p_data.status,'ended');
  await c.sync(id,6,true);assert.equal(f.calls.at(-1).body.p_data.status,'ended','il crollo chiude la partita prima del turno 20');
 });
@@ -84,4 +89,18 @@ test('seeds from the database (0 to 4294967295) always give a playable, determin
   const play=()=>{let s=start(seed);for(let i=0;i<20&&!s.collapsed&&s.index<20;i++){const m=firstValid(s);assert.ok(m,'mossa valida con seed '+seed);s=advance(s,m.ids,m.decision);}return s;};
   const a=play(),b=play();assert.deepEqual(a.economy,b.economy);assert.ok(a.index>=3);
  }
+});
+
+test('qrcode.js keeps its MIT licence header and generates a QR code',()=>{
+ const text=readFileSync(new URL('../games/modernita/qrcode.js',import.meta.url),'utf8');
+ const head=text.split('\n').slice(0,16).join('\n');
+ assert.match(head,/Copyright \(c\) 2009 Kazuhiko Arase/);assert.match(head,/Licensed under the MIT license/);assert.match(head,/DENSO WAVE/);
+ const ctx={};runInNewContext(text,ctx); // script classico: definisce `qrcode` globale
+ const qrcode=ctx.qrcode;
+ const q=qrcode(0,'M');q.addData('https://esempio.invalid/games/modernita/?classe=0123456789ABCDEF&codice=3C-01&chiave=00000000-0000-4000-8000-000000000001');q.make();
+ assert.match(q.createSvgTag(3,8),/^<svg/);assert.ok(q.getModuleCount()>=21);
+});
+test('CSV cells are quoted and formulas are neutralised',()=>{
+ assert.equal(csvCell('Anna R.'),'"Anna R."');
+ assert.equal(csvCell('=SOMMA(A1)'),'"\'=SOMMA(A1)"');assert.equal(csvCell('@x'),'"\'@x"');assert.equal(csvCell('a"b'),'"a""b"');
 });
