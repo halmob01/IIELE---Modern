@@ -1,14 +1,22 @@
 -- Modernità: classi e studenti creati dal docente (da applicare dopo modernita-classroom.sql e modernita-owner-activation.sql).
 -- Aggiunge la chiave personale degli studenti (QR), l'elenco con la chiave per il docente, le operazioni add-players ed extend.
--- Idempotente: si può eseguire più volte. Non cancella né modifica dati esistenti.
+-- Idempotente: si può eseguire più volte, in qualunque ordine rispetto a modernita-classroom.sql e modernita-classroom-restart.sql. Non cancella né modifica dati esistenti.
+-- modernita_rows viene sostituita con la versione che include la chiave (ticket) solo se la versione completa del file restart (colonne restarts, best_cycle, finished) non c'è ancora:
+-- così riapplicare il roster dopo il restart non fa perdere le partite precedenti nell'elenco del docente.
 
 alter table classroom_private.modernita_players add column if not exists ticket uuid unique;
 
+do $m$begin
+ if not exists(select 1 from information_schema.columns where table_schema='classroom_private' and table_name='modernita_players' and column_name='restarts') then
+  execute $f$
 create or replace function classroom_private.modernita_rows(p_session uuid) returns jsonb
 language sql stable security invoker set search_path='' as $$
  select coalesce(jsonb_agg(jsonb_build_object('player',player_id,'alias',alias,'revision',revision,'cycle',cycle,'consent',consent,'tension',tension,'status',status,'ticket',ticket) order by alias,player_id),'[]'::jsonb)
  from classroom_private.modernita_players where session_id=p_session;
 $$;
+  $f$;
+ end if;
+end$m$;
 revoke all on function classroom_private.modernita_rows(uuid) from public,anon,authenticated;
 
 create or replace function classroom_private.modernita_teacher(p_game text,p_version integer,p_op text,p_data jsonb)

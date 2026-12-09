@@ -14,7 +14,7 @@ RUN "$BIN/initdb -D $DIR/data -A trust >/dev/null && $BIN/pg_ctl -D $DIR/data -o
 trap 'RUN "$BIN/pg_ctl -D $DIR/data -m fast stop >/dev/null" || true; rm -rf "$DIR"' EXIT
 SUPER=postgres; [ "$(id -u)" = 0 ] || SUPER=$(id -un)
 fail=0
-for f in modernita-roster modernita-shared-teachers; do
+for f in modernita-roster modernita-shared-teachers modernita-restart; do
  psql -h "$DIR" -p "$PORT" -U "$SUPER" -d postgres -q -c "create database $(echo $f | tr - _)" >/dev/null
  out=$(psql -h "$DIR" -p "$PORT" -U "$SUPER" -d "$(echo $f | tr - _)" -q -f "tests/sql/$f.sql" 2>&1 || true)
  if echo "$out" | grep -q "TUTTO OK" && ! echo "$out" | grep -qE "ERROR|FATAL"; then echo "$out" | grep "TUTTO OK"; else echo "FALLITO: tests/sql/$f.sql"; echo "$out" | grep -E "ERROR|FATAL|DETAIL|CONTEXT" | head -20; fail=1; fi

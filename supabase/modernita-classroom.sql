@@ -1,5 +1,7 @@
 -- Modernità: classi, studenti e progressi (schema e funzioni di base). Tabelle e funzioni con prefisso modernita_: non toccano quelle di altri giochi.
--- Applicare per PRIMA (poi modernita-owner-activation.sql e modernita-classroom-roster.sql). Idempotente: si può eseguire più volte.
+-- Applicare per PRIMA (poi modernita-owner-activation.sql, modernita-classroom-roster.sql e modernita-classroom-restart.sql). Idempotente: si può eseguire più volte.
+-- Le tre funzioni modernita_rows, modernita_student e modernita_teacher sono create SOLO se mancano: se i file roster e restart le hanno già
+-- sostituite con la versione completa, riapplicare questo file non le riporta alla versione di base. Si possono quindi riapplicare i tre file in qualunque ordine.
 -- Nessun dato di nessun altro gioco, nessun indirizzo personale. Vedi docs/BACKEND-MODERNITA.md e docs/AUDIT-BACKEND-MODERNITA.md.
 
 create schema if not exists classroom_private;
@@ -45,15 +47,25 @@ alter table classroom_private.modernita_sessions enable row level security;
 alter table classroom_private.modernita_players enable row level security;
 revoke all on classroom_private.modernita_sessions,classroom_private.modernita_players from public,anon,authenticated;
 
-create or replace function classroom_private.modernita_rows(p_session uuid) returns jsonb
+do $m$begin
+ if to_regprocedure('classroom_private.modernita_rows(uuid)') is null then
+  execute $f$
+create function classroom_private.modernita_rows(p_session uuid) returns jsonb
 language sql stable security invoker set search_path='' as $$
  select coalesce(jsonb_agg(jsonb_build_object('player',player_id,'alias',alias,'revision',revision,'cycle',cycle,'consent',consent,'tension',tension,'status',status) order by alias,player_id),'[]'::jsonb)
  from classroom_private.modernita_players where session_id=p_session;
 $$;
+
+  $f$;
+ end if;
+end$m$;
 revoke all on function classroom_private.modernita_rows(uuid) from public,anon,authenticated;
 
 -- Funzione dello studente (anonimo): entra con codice classe, alias e chiave segreta (uuid v4); aggiorna il proprio progresso.
-create or replace function classroom_private.modernita_student(p_game text,p_version integer,p_op text,p_data jsonb)
+do $m$begin
+ if to_regprocedure('classroom_private.modernita_student(text,integer,text,jsonb)') is null then
+  execute $f$
+create function classroom_private.modernita_student(p_game text,p_version integer,p_op text,p_data jsonb)
 returns jsonb language plpgsql security definer set search_path='' as $$
 declare s classroom_private.modernita_sessions%rowtype; p classroom_private.modernita_players%rowtype;
  digest bytea; alias_text text; rev integer; cyc integer; con integer; ten integer; stat text;
@@ -103,8 +115,15 @@ begin
  return '{"ok":false,"error":"invalid-operation"}';
 end;$$;
 
+  $f$;
+ end if;
+end$m$;
+
 -- Funzione del docente (autenticato e abilitato): classi proprie, elenco studenti, chiusura ed eliminazione. Il file roster aggiunge studenti con QR personale e proroga.
-create or replace function classroom_private.modernita_teacher(p_game text,p_version integer,p_op text,p_data jsonb)
+do $m$begin
+ if to_regprocedure('classroom_private.modernita_teacher(text,integer,text,jsonb)') is null then
+  execute $f$
+create function classroom_private.modernita_teacher(p_game text,p_version integer,p_op text,p_data jsonb)
 returns jsonb language plpgsql security definer set search_path='' as $$
 declare uid uuid:=auth.uid();s classroom_private.modernita_sessions%rowtype; lab text; days integer; code_text text; seed_value bigint;
 begin
@@ -143,6 +162,10 @@ begin
  if p_op='close' then update classroom_private.modernita_sessions set closed_at=coalesce(closed_at,now()) where id=s.id;return '{"ok":true}';end if;
  return '{"ok":false,"error":"invalid-operation"}';
 end;$$;
+
+  $f$;
+ end if;
+end$m$;
 
 -- Pulizia dei dati personali: cancella le classi scadute o chiuse (la data che viene prima) da più di `p_grace` (con gli studenti). NON è pianificata da questa migrazione:
 -- la esegue il titolare (a mano o con pg_cron, vedi docs/BACKEND-MODERNITA.md). Nessun ruolo dell'API può chiamarla.
