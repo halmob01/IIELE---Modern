@@ -50,6 +50,20 @@ const smallTargets=page=>page.evaluate(()=>[...document.querySelectorAll('button
 const h1Count=page=>page.locator('h1').count();
 // Etichette dei settori non troncate: nessun testo dentro la mappa supera la larghezza del proprio pulsante.
 const clippedMap=page=>page.evaluate(()=>[...document.querySelectorAll('.zone')].flatMap(z=>{const zr=z.getBoundingClientRect();return [...z.querySelectorAll('span')].filter(x=>{const r=x.getBoundingClientRect();return r.width>0&&(r.right>zr.right+1||r.left<zr.left-1||x.scrollWidth>x.clientWidth+1);}).map(x=>x.textContent);}));
+
+// Scene illustrate (parte G): pronta, descritta, composta in meno di 150 ms, senza errore.
+const sceneTimes=[];
+async function sceneOk(page,sel,label){
+ await page.waitForSelector(sel+'[data-ms]',{timeout:8000});
+ const f=page.locator(sel).first();
+ assert.equal(await f.getAttribute('data-error'),null,label+': scena in errore');
+ const ms=Number(await f.getAttribute('data-ms'));sceneTimes.push([label,ms]);
+ assert.ok(ms<150,label+': composizione '+ms+' ms (limite 150)');
+ const svgLabel=await f.locator('svg[role=img]').first().getAttribute('aria-label');
+ assert.ok(svgLabel&&svgLabel.length>20,label+': aria-label della scena');
+ assert.equal(await f.locator('svg').count()>0,true);
+ return {ms,label:svgLabel};
+}
 const next=page=>page.locator('.narrative-page .primary').click();
 // Avanza home, prologo e capitolo fino al primo turno.
 const toGame=async page=>{for(let i=0;i<12&&await page.locator('.narrative-page').count();i++)await next(page);};
@@ -80,10 +94,10 @@ async function chooseOrders(page){
  throw Error('nessuna coppia di ordini valida');
 }
 async function playToFinal(page,label,height){
- let turns=0;
+ let turns=0,reportDone=false;
  while(turns<25&&!(await page.locator('.final-page').count())){
   if(await page.locator('.narrative-page').count()){await next(page);continue;}
-  if(await page.locator('.report-page').count()){assert.ok(await overflow(page)<=2,label+': overflow nel resoconto');await page.locator('.report-page .primary').click();continue;}
+  if(await page.locator('.report-page').count()){assert.ok(await overflow(page)<=2,label+': overflow nel resoconto');if(!reportDone){await sceneOk(page,'.report-page .scene',label+' resoconto');reportDone=true;}await page.locator('.report-page .primary').click();continue;}
   await chooseOrders(page);
   assert.ok(await overflow(page)<=2,label+': overflow al turno '+turns);
   const bar=await page.locator('.confirm-bar .primary').boundingBox();
@@ -93,6 +107,8 @@ async function playToFinal(page,label,height){
  await page.locator('.final-page').waitFor();
  assert.ok(turns>=3&&turns<=20,label+': turni '+turns);
  assert.ok(await page.locator('.final-page h1').innerText());
+ await sceneOk(page,'.final-page .scene',label+' finale');
+ if(shots)await page.screenshot({path:join(shots,'scena-finale-'+label.replace(/[^a-zA-Z0-9]+/g,'-')+'.png')});
  assert.ok(await overflow(page)<=2,label+': overflow nel finale');
  return turns;
 }
@@ -355,6 +371,100 @@ try{
     assert.deepEqual(log.errors,[]);assert.deepEqual(log.external,[]);
     await context.close();
    }
+   // Piastre del prologo e del capitolo, desktop
+   {
+    const context=await browser.newContext({viewport:{width:1280,height:800}});
+    const page=await context.newPage();const log=watch(page);
+    await page.goto(URL);let i=0;
+    while(await page.locator('.narrative-page').count()&&i<8){
+     await sceneOk(page,'.narrative-page .scene','piastra '+i);
+     if(name==='chromium')await page.screenshot({path:join(shots,'piastra-'+i+'.png')});
+     await next(page);i++;
+    }
+    assert.ok(i>=6,'home, quattro schermate di prologo e capitolo');
+    assert.deepEqual(log.errors,[]);await context.close();
+   }
+   // Scene illustrate: home, turno, cambio di stato e di settore, resoconto, in italiano e arabo a quattro larghezze
+   {
+    const shotDir=process.env.MODERNITA_SHOTS??tmpdir();
+    for(const lang of ['it','ar'])for(const [w,h] of [[360,800],[390,844],[768,1024],[1280,800]]){
+     const tag=name+' scene '+lang+' '+w;
+     const context=await browser.newContext({viewport:{width:w,height:h},isMobile:w<700,hasTouch:w<700});
+     const page=await context.newPage();const log=watch(page);
+     await page.goto(URL);if(lang==='ar')await page.locator('#ar').click();
+     await sceneOk(page,'.narrative-page .scene',tag+' home');
+     assert.ok(await overflow(page)<=2,tag+': overflow home');
+     if(name==='chromium')await page.screenshot({path:join(shotDir,`scena-home-${lang}-${w}.png`)});
+     await toGame(page);
+     await sceneOk(page,'.sector-map .scene',tag+' turno');
+     assert.ok(await overflow(page)<=2,tag+': overflow turno');
+     assert.equal(await page.locator('.sector-map button.zone').count(),5,tag+': pulsanti dei settori ancora pulsanti');
+     const before=await page.locator('.sector-map .scene').getAttribute('data-scene');
+     const labelBefore=await page.locator('.sector-map .scene svg').getAttribute('aria-label');
+     // Cambio di settore: la scena cambia
+     await page.locator('.zone[data-zone=city]').click();
+     await page.waitForFunction(b=>document.querySelector('.sector-map .scene')?.dataset.scene!==b&&document.querySelector('.sector-map .scene[data-ms]'),before);
+     assert.equal(await page.locator('.sector-map .scene').getAttribute('data-scene'),'scena-city',tag+': scena della citta');
+     assert.notEqual(await page.locator('.sector-map .scene svg').getAttribute('aria-label'),labelBefore);
+     await page.locator('.zone[data-zone=trade]').click();
+     await page.waitForFunction(()=>document.querySelector('.sector-map .scene')?.dataset.scene==='scena-trade');
+     // Una nuova resa dell'app con la stessa scena non rimonta ne' riavvia la scena
+     const gen=await page.locator('.sector-map .scene svg').evaluate(n=>(n.__t=1));
+     if(await page.locator('.decision-panel button').count())await page.locator('.decision-panel button').first().click();
+     await page.locator('.info-toggle').first().click();
+     assert.equal(await page.locator('.sector-map .scene svg').evaluate(n=>n.__t),1,tag+': scena rimontata senza motivo');
+     await page.locator('.map-all').click();
+     assert.ok(await overflow(page)<=2,tag+': overflow dopo il cambio di settore');
+     // Controlli di movimento: bersagli da 44 px, pausa e ripresa
+     const pause=page.locator('.sector-map .scene-pause');
+     if(await pause.isVisible()){
+      const box=await pause.boundingBox();assert.ok(box.width>=43.5&&box.height>=43.5,tag+': pausa sotto 44 px');
+      await pause.click();
+     }
+     if(name==='chromium')await page.screenshot({path:join(shotDir,`scena-turno-${lang}-${w}.png`),fullPage:w<700});
+     // Resoconto dopo un turno
+     await chooseOrders(page);await page.locator('.confirm-bar .primary').click();
+     await sceneOk(page,'.report-page .scene',tag+' resoconto');
+     assert.ok(await overflow(page)<=2,tag+': overflow resoconto');
+     if(name==='chromium'&&w!==768)await page.screenshot({path:join(shotDir,`scena-resoconto-${lang}-${w}.png`),fullPage:w<700});
+     assert.deepEqual(log.errors,[],tag+': errori di console');assert.deepEqual(log.external,[],tag+': richieste esterne');
+     await context.close();
+    }
+    // Movimento ridotto: nessuna animazione, nessun pulsante di pausa
+    {
+     const context=await browser.newContext({viewport:{width:390,height:844},reducedMotion:'reduce'});
+     const page=await context.newPage();const log=watch(page);
+     await page.goto(URL);await sceneOk(page,'.narrative-page .scene','movimento ridotto');
+     assert.notEqual(await page.locator('.narrative-page .scene-stage').getAttribute('data-motion'),'playing');
+     assert.equal(await page.locator('.narrative-page .scene-controls').isVisible(),false,'controlli nascosti con movimento ridotto');
+     assert.deepEqual(log.errors,[]);await context.close();
+    }
+    // Caricamento fallito: resta la didascalia testuale e il gioco funziona
+    {
+     const context=await browser.newContext({viewport:{width:390,height:844}});
+     const page=await context.newPage();const log=watch(page);
+     await page.route('**/bottega/generati/studi.json',r=>r.abort());
+     await page.goto(URL);
+     await page.waitForSelector('.narrative-page .scene[data-error]');
+     assert.ok((await page.locator('.narrative-page .scene-caption').innerText()).length>20,'didascalia di riserva');
+     assert.equal(await page.locator('.narrative-page .scene-stage svg').count(),0);
+     await toGame(page);await page.waitForSelector('.sector-map .scene[data-error]');
+     assert.equal(await page.locator('.sector-map button.zone').count(),5,'mappa utilizzabile senza scena');
+     assert.ok(await overflow(page)<=2);
+     await context.close();
+    }
+    // Caricamento lento: il gioco resta usabile mentre la scena arriva
+    {
+     const context=await browser.newContext({viewport:{width:390,height:844}});
+     const page=await context.newPage();
+     await page.route('**/bottega/generati/studi.json',async r=>{await new Promise(x=>setTimeout(x,1500));await r.continue();});
+     await page.goto(URL);
+     assert.ok((await page.locator('.narrative-page .scene-caption').innerText()).length>20,'didascalia mentre la scena carica');
+     await page.locator('.narrative-page .primary').click();
+     await sceneOk(page,'.narrative-page .scene','caricamento lento');
+     await context.close();
+    }
+   }
    // Salvataggio non valido: ignorato con avviso
    {
     const context=await browser.newContext({viewport:{width:390,height:844}});
@@ -367,5 +477,6 @@ try{
    }
   }finally{await browser.close();}
   console.log('ok: '+name);
+  const ms=sceneTimes.map(x=>x[1]);console.log('scene: '+ms.length+' composizioni, massimo '+Math.max(...ms)+' ms, mediana '+ms.sort((a,b)=>a-b)[ms.length>>1]+' ms');
  }
 }finally{server.kill();}

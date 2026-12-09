@@ -8,6 +8,7 @@ PR1: importazione del gameplay e avvio del dominio storico. Il codice in games/g
 - [Specifiche](docs/GAMEPLAY.md)
 - [Riuso iniziale](docs/RIUSO.md)
 - [Progetto del pack Modernità](docs/PROGETTO-PACK-MODERNITA.md) e [misure di bilanciamento](docs/BILANCIAMENTO-MODERNITA.md): motore e campagna verificati dalla suite automatica; testi IT/AR (AR in bozza); interfaccia (`games/modernita`, avvio con `npm run serve`) verificata dalla suite automatica e dal test browser (`npm run test:browser`, Playwright); nessun playtest con persone; arabo in bozza.
+- [Illustrazioni di Modernità (parte G)](docs/ILLUSTRAZIONI-MODERNITA.md): scene illustrate con il kit LAIKA (tabella delle scelte, voci nuove in bozza, limiti sugli anacronismi); verificate dalla suite automatica e dal test browser, non da un docente.
 - `npm test`: suite importata; Node 22+.
 - [Collaudo v2 (parte F)](docs/COLLAUDO-MODERNITA.md): cinque indicatori principali, turno in tre passi, stime e anteprima, resoconto dopo ogni turno, prologo con esempio, testi riformulati; verificato dalla suite automatica e dal test browser; cosa non è stato eseguito è elencato nel documento.
 - [Progetto dell'interfaccia (fase D)](docs/PROGETTO-INTERFACCIA-MODERNITA.md): realizzata; `npm run test:browser` richiede Chromium e Playwright gia' installati (WebKit se disponibile).

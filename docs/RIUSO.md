@@ -45,3 +45,11 @@ Punto aperto sulla licenza: il catalogo dichiara **«Autore e licenza di ridistr
 - `bottega/temi.json`: aggiunto il tema `modernita` (token coerenti con `games/modernita/style.css`: carta, inchiostro, terracotta per `red`, blu, ocra/legno per `sand`, intonaci e tetti per `concrete-*`, cielo, verde dei campi per `tree`). Gli altri temi non sono toccati.
 - `bottega/figura/pose.js` e `figura.js`: tre varianti di figura in **bozza** (`tunica`, `grembiule`, `cappuccio`), registrate nel catalogo con limiti; nuovi solo l'abito `grembiule` e il copricapo `cappuccio`. Le tredici varianti storiche conservano esattamente il loro output (test della baseline).
 - `bottega/catalogo.json`: registro delle tre varianti. `tests/bottega.test.js`: le due liste di varianti attese includono le tre nuove (unica modifica ai test importati, necessaria per l'aggiunta).
+
+### Voci nuove e uso nel gioco (G3-G5)
+
+- `prototypes/kit-modernita-minimo/kit-modernita-minimo.html` (nuovo, scritto per Modernità secondo il contratto del kit): quattro voci in **bozza**, importate in `bottega/generati/studi.json` e registrate in `bottega/catalogo.json` come `modernita-nave-a-vela`, `modernita-tipografia-torchio`, `modernita-campanile-chiesa`, `modernita-case-muratura` (tetto: sei). `bottega/strumenti/importa-studi.js`: una riga nell'elenco KIT. `bottega/figura/pose.js`: la posa `lavora_banco`. Motivazioni in `docs/ILLUSTRAZIONI-MODERNITA.md`.
+- Il gioco usa `src/visual/*` e `bottega/scena.js` (`games/modernita/scene-host.js`): le schede sono in `games/modernita/scenes.js`. Nessun SVG scritto a mano nei file JS del gioco.
+- `sito-feudo` (halmob01): non importato; letto solo come ispirazione per le proporzioni delle case e della chiesa. Nessun disegno o file copiato.
+- Le voci riusate (campagna, mir, corte, luogo, ambiente) vengono dal catalogo importato in G1 e sono russe o d'epoca diversa: si usano come archetipi con i limiti dichiarati nella tabella delle scelte.
+- Punto aperto, immutato: **Autore e licenza di ridistribuzione da confermare prima della pubblicazione**. Le quattro voci nuove sono bozze, da rivedere da un docente.

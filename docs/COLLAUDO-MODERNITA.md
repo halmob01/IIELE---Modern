@@ -50,4 +50,15 @@ Aggiunte (IT e AR): `need.*`, `outlook.external`, `flow.label`, `step.*`, `goal.
 - Su mobile la situazione occupa circa metà della prima schermata prima del passo aperto; la mappa dei settori (filtro degli ordini) sta sotto gli ordini e si raggiunge scorrendo; dal passo degli ordini il filtro si può impostare anche dal pulsante dei gruppi sociali e si toglie con "Mostra tutti".
 - Le schede degli ordini restano alte (fino a quattro righe di effetti a 360 px).
 - Il testo arabo non è stato letto da una persona e i caratteri di sistema variano per piattaforma.
-- La mappa dei settori è quella disegnata a mano della fase D, in attesa della parte G (illustrazioni).
+- La mappa dei settori disegnata a mano è stata sostituita in parte G da una scena illustrata sopra i cinque pulsanti (vedi sotto).
+
+## Parte G (illustrazioni)
+
+Verificato dalla suite automatica e dal test browser (Chromium); nessuna revisione umana.
+
+- Fatto: import del kit LAIKA, tema `modernita`, tre varianti di figura e quattro voci nuove (bozza), 6 schede di settore e 16 piastre (home, prologo, capitoli, finali), IT e AR, integrate in `board.js` e nelle schermate di racconto, resoconto e finale.
+- `npm test`: nuovo `tests/modernita-scenes.test.js` (stati di `sceneState`, validità di ogni scheda in ogni condizione di edificio, simboli ammessi e nel catalogo, nessun SVG nei JS del gioco, chiavi IT/AR, niente emoji). Il test trovò due errori veri, corretti: id duplicato della foschia e sequenza del torchio su un edificio in cantiere.
+- `npm run test:browser`: scena in home, turno, resoconto e finale; cambio di stato e di settore; nessun rimontaggio a una nuova resa dell'app; nessun overflow a 360/390/768/1280 in IT e AR; console pulita; nessuna richiesta esterna; movimento ridotto; caricamento fallito (resta la didascalia) e lento; composizione sotto 150 ms (massimo misurato 30 ms, mediana 10 ms; il primo caricamento del kit è a parte).
+- Non verificato: WebKit e dispositivi reali, prestazioni su telefoni lenti, screen reader (l'`aria-label` e la didascalia sono controllati solo come DOM), giudizio storico e grafico di un docente, arabo letto da una persona.
+- Limiti: simboli riusati anacronistici o russi (`ambiente-panetteria`, `luogo-tenuta`, `corte-residenza-legno`, cartello in cirillico di `oggetto-cassa`), una "folla" di quattro figure che si sovrappongono e ne mostra due, foschia a bande rettangolari, rovina ottenuta con scheletro di legno più foschia.
+- Richieste al motore: nessuna modifica; `scenes.js` legge solo `stocks.food`, `stocks.goods`, `pressure`, `tension`, `consent`, `projects` e il turno corrente. Un campo "stagione" o "ultimo evento" nello stato permetterebbe scene più mirate.
