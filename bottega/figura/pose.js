@@ -44,7 +44,9 @@ export const POSE = {
   batte_piedi:    { label: 'Batte i piedi',   shL: 12,  elL: -28, shR: -12, elR: 28,  hipL: 22, knL: 22, hipR: -6,  knR: 0,  lean: 0,  yOff: 0 },
   si_stringe:     { label: 'Si stringe nello scialle', shL: -20, elL: -50, shR: -52, elR: 65, hipL: 8, knL: 8, hipR: -8, knR: 8, lean: 9,  yOff: 4 },
   // Aggiunta 4 novembre 2026 (K4): scrive con una penna. Angoli dentro gli intervalli esistenti.
-  scrive:         { label: 'Scrive', shL: -30, elL: -20, shR: -75, elR: -45, hipL: 10, knL: 0, hipR: -10, knR: 0, lean: 12, yOff: 0, prop: 'penna-in-mano' }
+  scrive:         { label: 'Scrive', shL: -30, elL: -20, shR: -75, elR: -45, hipL: 10, knL: 0, hipR: -10, knR: 0, lean: 12, yOff: 0, prop: 'penna-in-mano' },
+  // Modernità (parte G2): lo stesso gesto di `lavora` senza il mucchio di mattoni, per botteghe e tipografia. Bozza.
+  lavora_banco:   { label: 'Lavora al banco (martello)', shL: 20, elL: 15, shR: -95, elR: -25, hipL: 18, knL: 5, hipR: -16, knR: 5, lean: 10, yOff: 0, prop: 'martello-in-mano' }
 };
 
 // Varianti dello studio: corpo, copricapo, abito, accessorio.

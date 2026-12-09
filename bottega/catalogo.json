@@ -18,7 +18,7 @@
   "generatore": "bottega/figura/figura.js",
   "dati": "bottega/figura/pose.js",
   "fonte": "prototypes/laika-studi-originali/studio personaggi.html#buildOminoSVG",
-  "descrizione": "Figura articolata con 14 giunture, 29 pose/azioni, 21 varianti, 3 corpi, 4 ruoli. Oggetti in mano agganciati a prese. Le otto varianti aggiuntive sono bozze registrate qui sotto.",
+  "descrizione": "Figura articolata con 14 giunture, 30 pose/azioni, 21 varianti, 3 corpi, 4 ruoli. Oggetti in mano agganciati a prese. Le otto varianti aggiuntive sono bozze registrate qui sotto.",
   "varianti": [
    {
     "id": "marinaio",
@@ -1372,6 +1372,42 @@
    "epoca": "Pietroburgo, primo Novecento: archetipo di negozio di gioielli con tenda e insegna vuota; nessun nome di bottega.",
    "fonte": "prototypes/kit-atti-i-iii/kit-atti-i-iii.html#vetrina_gioielliere",
    "note": "Larghezza 260, alta circa 160. Disegnata dall'agente il 4 novembre 2026; da approvare dal docente."
+  },
+  {
+   "id": "modernita-nave-a-vela",
+   "famiglia": "modernita",
+   "nome": "Nave a vela mercantile",
+   "stato": "bozza",
+   "epoca": "Archetipo generico europeo, secoli XV-XVI (nave a vele quadre a due alberi, tipo carrack o nao); non è una nave reale. Nessuna bandiera, insegna o artiglieria.",
+   "fonte": "prototypes/kit-modernita-minimo/kit-modernita-minimo.html#nave_a_vela",
+   "note": "Linea di galleggiamento a y = 200. Parti animabili: vela-maestra, vela-gabbia, vela-trinchetto, onde. Bozza: va rivista da un docente (forma dello scafo, velatura)."
+  },
+  {
+   "id": "modernita-tipografia-torchio",
+   "famiglia": "modernita",
+   "nome": "Torchio da stampa",
+   "stato": "bozza",
+   "epoca": "Archetipo generico europeo, secoli XV-XVI (torchio a vite per caratteri mobili, legno); non è un torchio reale. Nessun testo leggibile.",
+   "fonte": "prototypes/kit-modernita-minimo/kit-modernita-minimo.html#tipografia_torchio",
+   "note": "Parte animabile: barra. Bozza: va rivista da un docente."
+  },
+  {
+   "id": "modernita-campanile-chiesa",
+   "famiglia": "modernita",
+   "nome": "Chiesa con campanile",
+   "stato": "bozza",
+   "epoca": "Archetipo generico dell'Europa occidentale, secoli XIV-XVI (chiesa di pietra con facciata a capanna e campanile a cuspide); non è un edificio reale. Nessuna croce né altro simbolo religioso: serve a indicare un luogo di culto senza una confessione.",
+   "fonte": "prototypes/kit-modernita-minimo/kit-modernita-minimo.html#campanile_chiesa",
+   "note": "Parte animabile: campana. Sostituisce luogo-chiesa (chiesa ortodossa con cupola a bulbo e croci). Bozza: va rivista da un docente."
+  },
+  {
+   "id": "modernita-case-muratura",
+   "famiglia": "modernita",
+   "nome": "Case di muratura",
+   "stato": "bozza",
+   "epoca": "Archetipo generico di città dell'Europa occidentale e mediterranea, secoli XIV-XVI (tre case di muratura con tetti di coppi, una con portico a botteghe); non sono edifici reali.",
+   "fonte": "prototypes/kit-modernita-minimo/kit-modernita-minimo.html#case_muratura",
+   "note": "Sostituisce le isbe di legno e la strada ottocentesca. Bozza: va rivista da un docente."
   }
  ],
  "da_fare": [
