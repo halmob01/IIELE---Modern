@@ -1,5 +1,6 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';
 import {translator} from '../src/i18n/index.js';
+import {sceneKeys} from '../games/modernita/scenes.js';
 import {start,current,available,advance,calendar,actions,dilemmas,sectors,previewOrder} from '../games/modernita/campaign.js';
 import {visibleGroups,catalogue,initial,groupsByLevel,params} from '../games/modernita/economy.js';
 const params2=()=>params;
@@ -189,7 +190,7 @@ test('F2: previous outcome comes from the history, also after a reload',()=>{
 });
 test('texts: every literal t(...) key used by the interface exists in both dictionaries',()=>{
  const missing=[];
- for(const f of ['app.js','board.js','model.js'])for(const m of readFileSync(new URL('../games/modernita/'+f,import.meta.url),'utf8').matchAll(/\bt\('([a-zA-Z0-9_.-]+)'[,)]/g))for(const l of ['it','ar'])if(typeof d[l][m[1]]!=='string')missing.push(l+' '+f+' '+m[1]);
+ for(const f of ['app.js','board.js','model.js','scene-host.js'])for(const m of readFileSync(new URL('../games/modernita/'+f,import.meta.url),'utf8').matchAll(/\bt\('([a-zA-Z0-9_.-]+)'[,)]/g))for(const l of ['it','ar'])if(typeof d[l][m[1]]!=='string')missing.push(l+' '+f+' '+m[1]);
  assert.deepEqual(missing,[]);
 });
 test('texts: costs and incomes quoted in order hints match the engine',()=>{
@@ -233,8 +234,8 @@ test('F4: the report has the five indicators before and after, coverage with a n
 });
 
 test('texts: no dictionary key is left unused',()=>{
- const used=new Set([...textKeys(),'resource.materials']); // resource.materials: richiesta dal test dei testi del motore
- for(const f of ['app.js','board.js','model.js'])for(const m of readFileSync(new URL('../games/modernita/'+f,import.meta.url),'utf8').matchAll(/\bt\('([a-zA-Z0-9_.-]+)'[,)]/g))used.add(m[1]);
+ const used=new Set([...textKeys(),...sceneKeys(),'scene.pause','scene.resume','scene.replay','resource.materials']); // resource.materials: richiesta dal test dei testi del motore
+ for(const f of ['app.js','board.js','model.js','scene-host.js'])for(const m of readFileSync(new URL('../games/modernita/'+f,import.meta.url),'utf8').matchAll(/\bt\('([a-zA-Z0-9_.-]+)'[,)]/g))used.add(m[1]);
  for(const l of ['it','ar'])assert.deepEqual(Object.keys(d[l]).filter(k=>!used.has(k)),[],l);
 });
 test('texts: the Italian interface text has no emoji and no unmatched quotes, the Arabic text is Arabic',()=>{

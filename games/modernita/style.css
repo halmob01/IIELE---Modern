@@ -101,7 +101,16 @@ button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
 
 /* Mappa dei settori: pianta stilizzata, pulsanti reali con etichetta, stato e numero di ordini */
 .sector-map{position:relative;border-block:3px solid var(--ink);margin-block:12px;background:var(--paper-2)}
-.map-roads{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.scene{margin:0;min-width:0}
+.scene-stage{aspect-ratio:960/370;width:100%;background:var(--paper-2);overflow:hidden;border-block-end:2px solid var(--ink)}
+.scene-stage svg{display:block;width:100%;height:100%}
+.scene-caption{padding:6px 8px;font:400 .86rem/1.35 var(--ui);min-height:2.7em}
+.scene-controls{display:flex;flex-wrap:wrap;gap:8px;padding:0 8px 8px}
+.scene-controls button{min-height:44px;min-width:44px;padding:6px 12px;border:2px solid var(--ink);background:var(--paper);color:var(--ink);font:600 .88rem var(--ui)}
+.scene-controls[hidden]{display:none}
+.scene[data-error] .scene-stage{display:none}
+.scene[data-error] .scene-controls{display:none}
+.narrative-page .scene,.final-page .scene{margin-block:12px;border:3px solid var(--ink)}
 .map-grid{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-areas:"farm workshops trade" "farm city knowledge";gap:6px;padding:8px}
 .zone{display:flex;flex-direction:column;gap:4px;min-width:0;min-height:112px;border:2px solid var(--ink);background:#f2ebd9e6;padding:6px;text-align:start;font:400 .86rem/1.3 var(--ui)}
 .zone[data-zone=farm]{grid-area:farm;border-style:double;border-width:5px}.zone[data-zone=workshops]{grid-area:workshops}.zone[data-zone=trade]{grid-area:trade}.zone[data-zone=knowledge]{grid-area:knowledge}.zone[data-zone=city]{grid-area:city;border-width:3px}
@@ -112,10 +121,8 @@ button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
 .zone-count::before{content:'#';margin-inline-end:2px}
 .building{display:flex;flex-wrap:wrap;align-items:center;gap:2px 4px;font:600 .8rem/1.2 var(--ui)}
 .building>span{flex:1 1 0;min-width:0}
-.building svg{flex:0 0 18px;width:18px;height:18px;fill:currentColor;stroke:currentColor}
 .building.site{outline:2px dashed currentColor;outline-offset:1px;padding:1px}
-.building.site svg{fill:none}
-.building.ruin{text-decoration:line-through}.building.ruin svg{opacity:.55}
+.building.ruin{text-decoration:line-through}
 .building progress{flex:0 0 100%;width:100%;height:8px}
 .map-all{display:block;width:100%;min-height:48px;border-block-start:1px solid var(--ink);text-align:center}
 .sector-help{font-size:.88rem;margin-block:2px 8px}

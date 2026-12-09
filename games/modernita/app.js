@@ -1,6 +1,8 @@
 import {start,current,available,advance,summary,calendar,previewOrder} from './campaign.js?v=m1';
 import {catalogue} from './economy.js?v=m1';
 import {board} from './board.js?v=m1';
+import {plateFor} from './scenes.js?v=m1';
+import {sceneFigure} from './scene-host.js?v=m1';
 import {SAVE_KEY,MAX_TURNS,INDICATORS,indicators,outlookView,reasons,reasonText,coverage,orderStates,effectChips,sectorIds,sectorsOf,overridesWork,groupsView,serialize,restore,labelKey,explainKey,tutorialStep,activeStep,confirmKey,numbersView,previousOutcome,workPlanOf,tryPreview,reportView} from './model.js?v=m1';
 import {translator,applyLanguage} from '../../src/i18n/index.js';
 
@@ -162,6 +164,7 @@ function narrative(){
  const ltr=el('span',home?'1355–1590':intro?number(prologue+1)+' / '+number(PROLOGUE):yearText(turn.year),kicker);ltr.dir='ltr';
  if(intro){const dots=el('div',null,page);dots.className='dots';dots.setAttribute('role','img');dots.setAttribute('aria-label',number(prologue+1)+' / '+number(PROLOGUE));for(let i=0;i<PROLOGUE;i++)el('span',null,dots).className=i<=prologue?'on':'';}
  el('h1',t(home?'home.title':id+(intro?'.title':'')),page);
+ page.append(sceneFigure('plate',home?plateFor('home',null,t):intro?plateFor('prologue',String(prologue),t):plateFor('level',turn.id,t),t));
  el('p',t(id+'.body'),page).className='narrative-copy';
  if(intro&&prologue===1)demo(page);
  if(intro&&prologue===2){
@@ -190,6 +193,7 @@ function finalScreen(){
  const r=summary(s),f=r.facts,page=el('section',null);page.className='final-page';
  el('div',t('finished'),page).className='turn-kicker';
  el('h1',t('ending.'+r.ending),page);
+ page.append(sceneFigure('plate',plateFor('ending',r.ending,t),t));
  el('p',t('ending.'+r.ending+'.body'),page).className='narrative-copy';
  el('p',t('ending.note'),page).className='project-note';
  const prof=el('section',null,page);prof.className='final-profile';el('h2',t('summary.profile'),prof);el('strong',t('profile.'+r.profile),prof);el('p',t('profile.'+r.profile+'.body'),prof);
@@ -249,7 +253,7 @@ function report(){
  if(s.alarm>0){const a=el('section',null,page);a.className='alarm-note';el('strong',t('alarm.warn',{n:s.alarm}),a);el('p',t('alarm.why'),a);}
  if(last.turnIndex===0&&!skipTutorial)el('p',t('tutorial.next'),page).className='project-note';
  // La scena aggiornata: la mappa dei settori con gli edifici; qui e' solo da guardare.
- board(page,s,'all',t,()=>{});
+ board(page,s,'all',t,()=>{},'report');
  page.querySelectorAll('.zone').forEach(b=>{b.disabled=true;});page.querySelector('.map-all')?.remove();
  const next=current(s);
  const b=button(next?(nextScreen==='chapter'?t('report.chapter'):t('report.next',{n:number(s.index+1)})):t('report.final'),()=>{screen=next?nextScreen:'game';pendingFocus=true;render();window.scrollTo(0,0);},page,false,'report-next');b.className='primary';

@@ -25,12 +25,12 @@ export const SYMBOLS=[
 ];
 export const VARIANTS=['nessuna','donna','bambino','scialle','vestito','cappello_largo','tunica','grembiule','cappuccio'];
 
-const VIEW=[0,130,960,410];
+const VIEW=[0,170,960,370];
 const ground=()=>({id:'terra',simbolo:'suolo',x:480,y:430,scala:1.9});
 const el=(id,simbolo,x,scala,extra={})=>({id,simbolo,x,y:430,scala,...extra});
 const fig=(id,x,y,scala,variante,posa)=>({id,x,y,scala,variante,posa});
 const group=(id,n,x,y,scala,pose,{passo=70,varianti=['nessuna'],tipo='fila'}={})=>({gruppo:id,formazione:{tipo,n,x,y,passo,scala,varianti,pose:[pose]}});
-const haze=(x=480,y=360,scala=.5)=>({id:'foschia',simbolo:'atmo-foschia',x,y,scala,davanti:true});
+const haze=(x=480,y=360,scala=.5)=>({id:'foschia-'+Math.round(x)+'-'+Math.round(y),simbolo:'atmo-foschia',x,y,scala,davanti:true});
 // Sequenze: la didascalia e' una chiave del dizionario, tradotta in `finish`.
 const work=(chi,id='lavoro',cicli=6,azione='work')=>({id,didascalia:'motion.work',passi:[{azione,chi,a:0,cicli}]});
 const speak=(chi,id,key)=>({id,didascalia:key,passi:[{azione:'speak',chi,a:0,cicli:4}]});
@@ -146,7 +146,8 @@ function knowledge(v,t){
   o.elements.push(el('fogli','citta-lettera',860,.9));
   o.figures.push(group('stampatori',2,500,492,1.5,'lavora_banco',{passo:80,varianti:['grembiule','tunica']}));
   o.figures.push(group('allievi',2,385,494,1.3,'seduto',{passo:55,varianti:['bambino','bambino']}));
-  o.sequences.push({id:'stampa',didascalia:'motion.press',passi:[{azione:'work',chi:'stampatori',a:0,cicli:5},{azione:'repeat',chi:'tipografia',parti:{barra:{rotate:-10}},a:0,cicli:4}]});
+  const alive=['new','worn'].includes(v.buildings.press??'new');
+  o.sequences.push({id:'stampa',didascalia:'motion.press',passi:[{azione:'work',chi:'stampatori',a:0,cicli:5},...(alive?[{azione:'repeat',chi:'tipografia',parti:{barra:{rotate:-10}},a:0,cicli:4}]:[])]});
   return finish('scena-knowledge','scene.knowledge.press',o,t,'stampa');
  }
  o.figures.push(fig('maestro',560,490,1.6,'cappuccio','parla'));
@@ -183,6 +184,7 @@ function overview(v,t,key='scene.all.'+v.state){
  if(b.warehouse)building(o,'magazzino',b.warehouse,{x:70,symbol:'campagna-granaio',scala:.85});
  if(b.market)building(o,'mercato',b.market,{x:310,symbol:'campagna-banco-fiera',scala:.95});
  if(b.press)building(o,'tipografia',b.press,{x:570,symbol:'modernita-tipografia-torchio',scala:1.0,figX:620});
+ if(!b.port)o.elements.push(el('carro','campagna-carro',880,.8,{y:back}));
  if(b.port){o.elements.push(el('riva','luogo-riva',800,.45,{y:438}));building(o,'porto',b.port,{x:815,symbol:'modernita-nave-a-vela',scala:1.0});}
  if(strain){
   o.figures.push(group('folla',4,440,492,1.2,'in_piedi',{passo:60,varianti:['nessuna','scialle','donna','cappuccio'],tipo:'gruppo'}));
