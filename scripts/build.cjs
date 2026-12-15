@@ -3,7 +3,7 @@
 const fs=require('node:fs'),path=require('node:path');
 const root=path.resolve(__dirname,'..');
 const target=path.resolve(root,process.argv[2]??'dist');
-const files=['index.html','gioco.css','economia.js','campagna.js','mappa-asset.js','mappa.js','testi.js','ripasso.js','app.js','classe.js','classifica.js','docente.html','docente.js','qrcode.js'].map(f=>['gioco/'+f,f]);
+const files=['index.html','gioco.css','economia.js','campagna.js','mappa-asset.js','mappa.js','testi.js','ripasso.js','app.js','classe.js','classifica.js','docente.html','docente.js','qrcode.js','test-finale.js','test-finale-ui.js'].map(f=>['gioco/'+f,f]);
 files.push(['docs/licenses/qrcode-generator.txt','docs/licenses/qrcode-generator.txt']);
 fs.rmSync(target,{recursive:true,force:true});fs.mkdirSync(target,{recursive:true});
 for(const [from,to] of files){fs.mkdirSync(path.dirname(path.join(target,to)),{recursive:true});fs.copyFileSync(path.join(root,from),path.join(target,to));}

@@ -20,7 +20,7 @@ Anno Mille è già la versione compatta e rifinita del ciclo di Guerra totale (t
 | Miniature SVG (case, castello, chiesa, magazzino, torri, fumo) | copiate senza modifiche | Anno Mille / Feudo II `mappa-asset.js` |
 | Mappa della città (porto, navi, bastioni, stamperia, università, banco, borsa, manifattura, osservatorio, contado) | nuova | `gioco/mappa.js` |
 | Economia della città (sapere, rivoluzione dei prezzi, porto, tasse del principe) | nuova, stessa contabilità | `gioco/economia.js` |
-| Test finale in quattro tappe | **non ancora fatto** | da scrivere sul modello di Anno Mille |
+| Test finale in quattro tappe «La catena della modernità» (domande chiuse formative, tre aperte valutate dal docente, pannello con voto, commento, CSV e PDF) | contenuti nuovi, struttura e interfaccia copiate | Anno Mille `gioco/test-finale*.js`, `supabase/anno-mille-test-finale.sql`; scheda in [TEST-FINALE.md](TEST-FINALE.md) |
 | Dizionario arabo | non ancora fatto | chiavi stabili pronte |
 
 ## Come si gioca
@@ -74,9 +74,10 @@ Rischi: «costruisci sempre» rende molto; la concordia finale media è bassa pe
 
 ## Prove eseguite (15 dicembre 2026)
 
-- `node --test tests/*.test.cjs`: 19 test verdi. Calendario, determinismo, imprevisti (solo nei turni giusti, mai ripetuti, sempre un’opzione possibile), anteprima esatta e senza mutazioni, regole degli ordini, bilancio del grano, sapere, abitudine, bastioni/accordo/ospedale, rivoluzione dei prezzi, crollo a tre turni, partite complete della strategia di riferimento, almeno due gruppi di ordini sempre possibili, mappa disegnabile in ogni stato e per ogni edificio, presenza di tutti i testi, punteggio, chiave di classe separata, barra della missione, qualità formale delle domande di fine capitolo.
+- `node --test tests/*.test.cjs`: 28 test verdi (19 del gioco, 9 del test finale: vedi [TEST-FINALE.md](TEST-FINALE.md)). Calendario, determinismo, imprevisti (solo nei turni giusti, mai ripetuti, sempre un’opzione possibile), anteprima esatta e senza mutazioni, regole degli ordini, bilancio del grano, sapere, abitudine, bastioni/accordo/ospedale, rivoluzione dei prezzi, crollo a tre turni, partite complete della strategia di riferimento, almeno due gruppi di ordini sempre possibili, mappa disegnabile in ogni stato e per ogni edificio, presenza di tutti i testi, punteggio, chiave di classe separata, barra della missione, qualità formale delle domande di fine capitolo.
 - `node tests/browser.cjs` (Chromium, 390×844, sul pacchetto `dist/`): partita completa di 30 turni giocata dall’interfaccia, cinque ripassi, ripresa dopo il ricaricamento al turno 3, schermata finale, pagina docente; nessun errore in console, nessuna richiesta di rete fallita (i font esterni sono bloccati nel test).
-- Non provati: classe con il database vero (QR, accesso, salvataggio, podio), stampa delle schede, iPhone/Safari.
+- `node tests/browser-test-finale.cjs` (stesso telefono, Supabase simulato): test finale completo di uno studente in classe, ripresa da un secondo dispositivo, pannello docente con voto, CSV, PDF e cancellazione.
+- Non provati: classe e test finale con il database vero (QR, accesso, salvataggio, podio, risposte), stampa delle schede, iPhone/Safari.
 
 ## Classe e database
 
@@ -84,6 +85,8 @@ Il gioco usa lo stesso backend Supabase di Anno Mille con la chiave di gioco **`
 
 **Da fare prima dell’uso in classe**: applicare `supabase/modernita-classe.sql` (sessioni senza scadenza e salvataggio in classe anche per `modernita`). **Non applicato**: serve l’autorizzazione del docente e una verifica sul progetto che la tabella `classroom_sessions` accetti la chiave `modernita` (lo schema di base non è nei repository). Senza la migrazione: la sessione dura 8 ore (la pagina docente lo segnala) e il salvataggio in classe non riesce (la partita resta sul dispositivo). Il file SQL non è stato provato su un database usa e getta.
 
+Per il test finale serve anche `supabase/modernita-test-finale.sql` (tabelle e funzioni proprie, chiave `modernita`), **non applicato**, da applicare dopo il primo. Senza, il test si svolge lo stesso ma le risposte restano sul dispositivo dello studente.
+
 ## Non ancora fatto
 
-Test finale in quattro tappe con domande aperte valutate dal docente (pannello nascosto nella pagina docente); prova con studenti al telefono; prova del docente; revisione storica dei testi; dizionario arabo; migrazione del database; pubblicazione.
+Prova del test finale in classe; prova con studenti al telefono; prova del docente; revisione storica dei testi; dizionario arabo; le due migrazioni del database; pubblicazione.

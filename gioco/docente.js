@@ -1,5 +1,5 @@
 /* La città moderna — area docente: classi, studenti, sessioni, QR e classifica. Copiata da Anno Mille (gioco/docente.js)
- * con la chiave di gioco 'modernita'. Il pannello del test finale resta nel codice ma è nascosto finché il test non c'è. */
+ * con la chiave di gioco 'modernita'; pannello del test finale «La catena della modernità» (contenuti in test-finale.js). */
 (function(){
 'use strict';
 const C=FeudoClassroom.make({game:'modernita',max:100,storage:'moderna:classe:docente'}),$=id=>document.getElementById(id);
@@ -277,8 +277,8 @@ $('export').onclick=()=>{
  const u=URL.createObjectURL(new Blob(['﻿'+csv],{type:'text/csv;charset=utf-8'}));
  const a=document.createElement('a');a.href=u;a.download='classifica-citta-moderna.csv';a.click();URL.revokeObjectURL(u);
 };
-// Test finale «Dal campo alla città»: risposte della sessione scelta, voto e commento sulle aperte, CSV e PDF.
-// Il voto lo scrive il docente: nessun calcolo automatico (docs/ANNO-MILLE-TEST-FINALE.md).
+// Test finale «La catena della modernità»: risposte della sessione scelta, voto e commento sulle aperte, CSV e PDF.
+// Il voto lo scrive il docente: nessun calcolo automatico (docs/TEST-FINALE.md).
 const TF=window.ModernaTestFinale;let testRows=null,testSession=null,clearArmed=false;
 const testApi=(op,data)=>C.request('/rest/v1/rpc/modernita_test_teacher',{method:'POST',token,body:{p_op:op,p_data:data}});
 const testStatus=t=>{$('test-status').textContent=t;};
@@ -361,7 +361,7 @@ $('test-pdf').onclick=()=>{
  const when=new Date().toLocaleDateString('it-IT');
  for(const r of testRows){
   const page=mk('article',null,box,'report-student');
-  mk('h2','La città moderna · Test finale',page);
+  mk('h2','La città moderna · Test finale «La catena della modernità»',page);
   mk('p',r.alias+' · '+sessionLabel()+' · stampato il '+when,page);
   mk('p','Tappe: '+TF.stages.map(st=>st.id+'. '+st.title+' '+stageCount(r,st)).join(' · ')+'. Domande chiuse giuste al 1° tentativo: '+firstTry(r)+' su '+closedTotal(r)+'; soluzioni viste: '+seen(r)+'.',page);
   for(const id of TF.OPEN){

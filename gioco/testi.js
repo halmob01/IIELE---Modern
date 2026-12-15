@@ -263,7 +263,7 @@ const it={
  'flow.hospital':'L’ospedale ha dimezzato le perdite per malattia.',
  'flow.trustUp':'La concordia sale di {n}.','flow.trustDown':'La concordia scende di {n}.',
  'mapnews.built':'Nuovo sulla mappa: {name}','mapnews.rank':'La città ora è: {name}!','mapnews.sack':'Fumo in città: il saccheggio','mapnews.abandoned':'Case vuote: famiglie morte o fuggite','mapnews.houses':'Nuove case','mapnews.ships':'Nuove navi nel porto','mapnews.drought':'Campi secchi per la carestia','mapnews.capital':'Bandiera sul palazzo: la città è capitale dello Stato',
- 'test.title':'Test finale','test.go':'Inizia il test finale','test.bodySolo':'Il test finale non è ancora disponibile.','test.bodyClass':'Il test finale non è ancora disponibile.',
+ 'test.title':'Test finale','test.go':'Inizia il test finale','test.bodySolo':'Quattro tappe, circa 45 minuti: rimetti in fila la catena della modernità e usala in casi nuovi. Le domande chiuse sono esercizi con aiuti; le tre risposte scritte le legge il docente. Non sei in una classe: le risposte restano su questo dispositivo.','test.bodyClass':'Quattro tappe, circa 45 minuti: rimetti in fila la catena della modernità e usala in casi nuovi. Le domande chiuse sono esercizi con aiuti; le tre risposte scritte arrivano al docente, che le valuta.',
  'final.kicker':'Partita finita',
  'ending.collapse.title':'La città si è svuotata','ending.collapse.body':'Fame e discordia hanno spinto le famiglie ad andarsene. Le botteghe chiudono, le navi non tornano.',
  'ending.capital.title':'Una capitale moderna','ending.capital.body':'La città è diventata la capitale di uno Stato: uffici, banche, porto, università. Il sapere e il denaro contano quanto le mura. Ma ora molte decisioni passano per gli uffici del principe.',

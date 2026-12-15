@@ -312,3 +312,6 @@ button.small{padding:.3rem .65rem;font-size:.85rem}
 .kind-event{background:#fff3d6;color:var(--warn)}
 .why.habit{color:var(--warn);font-weight:700}
 .outlook .price{font-size:.9rem;color:var(--mute)}
+.test-diary th .year{display:block;font-weight:400;color:var(--mute);font-size:.8rem}
+.test-diary table{font-size:.82rem}
+.test-diary th,.test-diary td{white-space:normal;padding:.3rem .25rem}

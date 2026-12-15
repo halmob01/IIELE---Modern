@@ -467,7 +467,7 @@ function finalScreen(){
  button(t('restart'),reset,page,'quiet');
 }
 
-// Test finale «Dal campo alla città»: dopo la partita, in quattro tappe (test-finale.js, test-finale-ui.js).
+// Test finale «La catena della modernità»: dopo la partita, in quattro tappe (test-finale.js, test-finale-ui.js).
 function testBox(page){
  if(!window.ModernaTestUI)return;
  const box=el('section',null,page,'class-box test-box');
