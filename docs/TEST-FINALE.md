@@ -8,7 +8,7 @@ CSV e PDF sono gli stessi; i contenuti sono nuovi.
 
 File: contenuti e correzione `gioco/test-finale.js` (puro, senza DOM); interfaccia studente `gioco/test-finale-ui.js`;
 collegamento alla schermata finale in `gioco/app.js`; invio delle risposte `gioco/classe.js`; pannello docente
-`gioco/docente.html` e `gioco/docente.js`; database `supabase/modernita-test-finale.sql` (**non applicato**). Prove:
+`gioco/docente.html` e `gioco/docente.js`; database `supabase/modernita-test-finale.sql` (applicato il 15 dicembre 2026). Prove:
 `tests/test-finale.test.cjs`, `tests/browser-test-finale.cjs`.
 
 ## Scopo e contesto
@@ -84,9 +84,8 @@ legge e scrive solo le sue risposte e solo con la sessione aperta; il docente so
 toccano. Chi gioca senza classe svolge il test lo stesso: le risposte restano solo sul dispositivo.
 
 Migrazione: `supabase/modernita-test-finale.sql` (idempotente; copia di quella di Anno Mille applicata lì in produzione il
-15 dicembre 2026, con nomi e chiave propri). **Non applicata**: serve l’autorizzazione del docente, dopo
-`supabase/modernita-classe.sql`. Non provata su un database usa e getta. Senza la migrazione il test funziona sul dispositivo
-ma le risposte non arrivano al docente (lo studente vede «Invia di nuovo»; il pannello segnala che il test non è attivo).
+15 dicembre 2026, con nomi e chiave propri). **Applicata in produzione il 15 dicembre 2026** con l’autorizzazione del
+docente (migrazione `modernita_test_finale`), dopo `supabase/modernita-classe.sql`. Verificata dopo l’applicazione con una prova annullata alla fine (nessun dato rimasto): sessione `modernita` senza scadenza, salvataggio e ripresa, risposta e lettura dello studente, risposta non valida rifiutata, lettura e voto del docente proprietario, altro docente rifiutato, commento visibile allo studente, nessun accesso incrociato con Anno Mille.
 
 ## Controllo qualità
 - **Bloccanti**: nessuno.
@@ -111,9 +110,8 @@ ma le risposte non arrivano al docente (lo studente vede «Invia di nuovo»; il 
   (T3.1, T3.2, T4.2).
 - **Limiti**: nessuna prova con studenti né con il docente; la prova nel browser risponde con uno script e verifica il
   funzionamento, non la comprensione; durata stimata, non misurata; solo italiano; distrattori ricavati dagli errori attesi,
-  non da un catalogo di errori osservati; nessuna revisione storica esterna; database non provato.
+  non da un catalogo di errori osservati; nessuna revisione storica esterna; sul database vero solo la prova SQL annullata, non un giro completo dal browser.
 
 ## Da decidere con il docente
-1. Se applicare le due migrazioni (`modernita-classe.sql`, poi `modernita-test-finale.sql`).
-2. Se la correttezza dell’italiano entra nel voto (oggi no).
-3. Se il test va mostrato anche a chi ha fatto crollare la città presto (oggi sì, con i capitoli giocati).
+1. Se la correttezza dell’italiano entra nel voto (oggi no).
+2. Se il test va mostrato anche a chi ha fatto crollare la città presto (oggi sì, con i capitoli giocati).

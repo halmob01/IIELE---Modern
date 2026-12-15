@@ -1,6 +1,7 @@
 -- La città moderna: classe con QR permanente e salvataggio in classe, sullo stesso backend di Anno Mille.
--- NON APPLICATO. Da applicare solo con l'autorizzazione del docente, dopo aver verificato sul progetto Supabase che
--- public.classroom_sessions accetti game_key='modernita' (lo schema di base delle tabelle non è nei repository).
+-- APPLICATO in produzione il 15 dicembre 2026 con l'autorizzazione del docente (migrazione `modernita_classe`), dopo aver
+-- verificato che public.classroom_sessions accetti game_key='modernita' e che save_game/load_game in produzione fossero
+-- identiche a queste salvo la chiave di gioco.
 -- Presuppone già applicati gli script di Anno Mille (halmob01/sito-anno-mille/supabase): anno-mille-save.sql,
 -- anno-mille-save-30.sql, anno-mille-standing.sql, anno-mille-classes.sql, anno-mille-roster.sql, anno-mille-no-expiry.sql.
 -- Classi, elenco studenti e podio sono già indipendenti dal gioco: non servono modifiche.

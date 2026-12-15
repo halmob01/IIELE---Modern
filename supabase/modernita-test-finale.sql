@@ -1,5 +1,6 @@
 -- La città moderna: test finale «La catena della modernità» (docs/TEST-FINALE.md).
--- NON APPLICATO. Da applicare solo con l'autorizzazione del docente, dopo modernita-classe.sql.
+-- APPLICATO in produzione il 15 dicembre 2026 con l'autorizzazione del docente (migrazione `modernita_test_finale`),
+-- dopo modernita-classe.sql.
 -- Copia di halmob01/sito-anno-mille, supabase/anno-mille-test-finale.sql (applicata lì in produzione il 15 dicembre 2026), con
 -- tabelle e funzioni proprie (modernita_*) e chiave di gioco 'modernita': non tocca né legge le risposte di Anno Mille.
 -- Tabelle nuove e isolate nello schema chiuso: non modifica sessioni, risultati né salvataggi. Idempotente.

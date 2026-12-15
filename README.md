@@ -25,4 +25,4 @@ Stato: candidato da provare con studenti, non approvato.
 | `gioco/test-finale.js`, `gioco/test-finale-ui.js` | test finale «La catena della modernità» in quattro tappe ([docs/TEST-FINALE.md](docs/TEST-FINALE.md)) |
 | `gioco/app.js`, `gioco/gioco.css`, `gioco/index.html` | interfaccia |
 | `gioco/classe.js`, `gioco/classifica.js`, `gioco/docente.*`, `gioco/qrcode.js` | classe, QR, area docente (backend condiviso con Anno Mille, chiave `modernita`) |
-| `supabase/modernita-classe.sql`, `supabase/modernita-test-finale.sql` | migrazioni per la classe e per le risposte del test finale, **non applicate** |
+| `supabase/modernita-classe.sql`, `supabase/modernita-test-finale.sql` | migrazioni per la classe e per le risposte del test finale, applicate in produzione il 15 dicembre 2026 |
