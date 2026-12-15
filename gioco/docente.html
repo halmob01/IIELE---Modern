@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="it" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>La città moderna — Classe e classifica</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&amp;family=Public+Sans:wght@400;600;700;800&amp;display=swap">
+<link rel="stylesheet" href="gioco.css?v=4">
+</head>
+<body class="teacher">
+<header class="top"><a id="brand" href="index.html">La città moderna</a><span class="top-sub">Area docente</span></header>
+<main>
+<section class="teacher-panel">
+<h1>Classe e classifica</h1>
+<p class="copy">Aggiungi la classe e i suoi studenti. Ogni classe ha un <strong>QR unico</strong> da proiettare (per chi usa il telefono) e un <strong>link personale per ogni studente</strong> (per i computer della scuola). QR e link non scadono: valgono anche da casa, finché non chiudi la classe. Tutti giocano con le stesse condizioni (tempo, razzie, eventi): cambia solo quello che decidono.</p>
+<form id="teacher-login" class="class-form">
+<h2>Accesso docente</h2>
+<label>Email<input type="email" name="email" autocomplete="username" required></label>
+<label>Password<input type="password" name="password" autocomplete="current-password" required></label>
+<label>Codice di attivazione (solo al primo accesso)<input name="activation" autocomplete="off" maxlength="32"></label>
+<button class="primary" type="submit">Accedi</button>
+<button class="quiet" type="button" id="teacher-register">Crea account docente</button>
+<p class="note">Per creare l'account: email e password di almeno 8 caratteri, poi «Crea account docente»; conferma la mail e accedi con il codice di attivazione personale che ti dà chi gestisce il sito.</p>
+</form>
+<p id="teacher-status" class="class-status" role="status"></p>
+<section id="teacher-area" hidden>
+<div class="teacher-row"><button type="button" class="quiet" id="logout">Esci</button></div>
+<section class="class-manager">
+<h2>Le mie classi</h2>
+<form id="class-create" class="class-form"><label>Nuova classe<input name="name" maxlength="60" required placeholder="2B" autocomplete="off"></label><button class="quiet">Aggiungi la classe</button></form>
+<ul id="class-list" class="class-list"></ul>
+<label class="class-archived"><input type="checkbox" id="show-archived"> Mostra anche le classi archiviate</label>
+</section>
+<section class="roster-panel">
+<h2>Studenti della classe</h2>
+<label class="teacher-select">Classe<select id="roster-class"></select></label>
+<form id="student-add" class="class-form">
+<label>Aggiungi studenti (uno per riga, oppure separati da virgola)<textarea name="aliases" rows="4" maxlength="2000" placeholder="Lupo&#10;Volpe 7&#10;Studente 12"></textarea></label>
+<p class="note">Scrivi pseudonimi o numeri, non nome e cognome (massimo 24 caratteri, 60 studenti per classe). Ogni studente riceve una scheda con un QR personale: entra con un tocco, senza scrivere niente.</p>
+<button class="quiet">Aggiungi alla classe</button>
+</form>
+<div id="class-access" class="qr-panel class-access" hidden>
+<h3>QR della classe (da proiettare)</h3>
+<div id="class-qr"></div>
+<p id="class-code" class="qr-code"></p>
+<p class="note">Chi inquadra questo QR con il telefono entra nella classe scegliendo pseudonimo e PIN. Gli studenti dell'elenco qui sotto possono usare invece il loro link personale.</p>
+<div class="teacher-row"><button class="quiet" type="button" id="class-qr-full">Ingrandisci QR</button><button type="button" class="quiet" id="class-copy-link">Copia link della classe</button></div>
+</div>
+<p id="class-activate-box" class="note" hidden>Questa classe non ha ancora QR e link attivi. <button type="button" class="quiet" id="class-activate">Attiva QR e link della classe</button></p>
+<p id="roster-state" class="note"></p>
+<ul id="roster" class="roster-list"></ul>
+<div class="teacher-row"><button type="button" class="quiet" id="copy-links">Copia tutti i link</button><button type="button" class="quiet" id="print-links">Stampa l'elenco dei link</button><button type="button" class="quiet" id="print-cards">Stampa le schede con QR</button></div>
+<p class="note">«Copia tutti i link» copia una riga per studente (pseudonimo: link): incollala nel registro elettronico, in Classroom o in un documento, così ognuno apre il suo sul computer della scuola. Sul computer condiviso, il link di uno studente sostituisce chi era entrato prima: la partita di ciascuno resta salvata in classe.</p>
+</section>
+<form id="session-create" class="class-form">
+<h2>Nuova sessione (facoltativa)</h2>
+<p class="note">Serve solo per ricominciare da zero con una classifica nuova: la nuova sessione cambia il QR e tutti i link degli studenti.</p>
+<label>Classe<select name="class" id="class-select"></select></label>
+<label>Nome della sessione<input name="label" maxlength="60" placeholder="Lezione 1"></label>
+<button class="primary">Crea sessione e mostra il QR</button>
+</form>
+<h2>Classifica</h2>
+<label class="teacher-select">Sessione (raggruppate per classe)<select id="sessions"></select></label>
+<div id="qr-panel" class="qr-panel" hidden>
+<h2>Inquadra per entrare in classe</h2>
+<div id="session-qr"></div>
+<p id="session-code" class="qr-code"></p>
+<div class="teacher-row"><button class="quiet" type="button" id="qr-full">Ingrandisci QR</button><button type="button" class="quiet" id="copy-link">Copia link</button><a id="session-link" class="note-link" target="_blank" rel="noopener">Apri il link studenti</a></div>
+</div>
+<p id="qr-missing" class="note" hidden>Il QR di questa sessione non è disponibile: è stata creata prima del salvataggio dei codici. Crea una nuova sessione per averlo.</p>
+<div class="teacher-row"><button type="button" class="quiet" id="refresh">Aggiorna</button><button type="button" class="quiet" id="close-session">Chiudi sessione</button><button type="button" class="quiet" id="export">Esporta CSV</button></div>
+<div class="table-wrap"><table class="rank-table"><thead><tr><th>Posizione</th><th>Pseudonimo</th><th>Punti / 100</th></tr></thead><tbody id="rank"></tbody></table></div>
+<p class="note">Il punteggio: 12 punti per ogni capitolo riuscito (5 capitoli), fino a 20 per il livello raggiunto (città moderna = 20) e fino a 20 per la concordia finale. Se la città crolla contano solo i capitoli. Ogni studente invia un solo risultato: la prima partita finita.</p>
+<p class="note">Risultati di gioco, non voti. Pseudonimi, niente nomi completi. La sessione resta aperta finché non la chiudi; la classifica si aggiorna ogni 5 secondi.</p>
+<!-- Test finale: non ancora scritto per la modernità (contenuti in test-finale.js, come in Anno Mille). Pannello nascosto. -->
+<section id="test-panel" class="test-panel" hidden>
+<h2>Test finale: risposte degli studenti</h2>
+<p class="note">Le risposte della sessione scelta qui sopra («Sessione»). Le domande chiuse sono esercizi: aiuti e soluzione vista servono a te per capire dove c'è difficoltà, non sono un voto. Le tre domande aperte (R1–R3) le valuti tu: voto e commento sono facoltativi e lo studente vede solo il commento.</p>
+<div class="teacher-row"><button type="button" class="quiet" id="test-load">Carica le risposte</button><button type="button" class="quiet" id="test-pdf" disabled>PDF per studente</button><button type="button" class="quiet" id="test-csv-students" disabled>CSV per studente</button><button type="button" class="quiet" id="test-csv-answers" disabled>CSV per risposta</button></div>
+<p id="test-status" class="note" role="status"></p>
+<div class="table-wrap" id="test-summary" hidden><table class="rank-table"><thead><tr><th>Studente</th><th>Tappe</th><th>Chiuse giuste al 1° tentativo</th><th>Soluzioni viste</th><th>Aperte scritte</th><th>Voti</th></tr></thead><tbody id="test-rows"></tbody></table></div>
+<details id="test-grid" class="test-grid" hidden><summary>Griglia di riferimento per le risposte aperte (solo per te, non calcola voti)</summary><ul id="test-grid-list"></ul></details>
+<div id="test-students"></div>
+<p class="note">«PDF per studente» apre la stampa con una pagina per studente: scegli «Salva come PDF» come stampante. Le risposte restano nel database finché non le cancelli o non cancelli la sessione.</p>
+<div class="teacher-row"><button type="button" class="quiet" id="test-clear" disabled>Cancella le risposte di questa sessione</button></div>
+</section>
+</section>
+</section>
+<section id="cards" class="cards" hidden></section>
+</main>
+<script src="classifica.js?v=1"></script>
+<script src="qrcode.js?v=1"></script>
+<script src="docente.js?v=3"></script>
+</body>
+</html>
